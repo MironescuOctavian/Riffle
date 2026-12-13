@@ -8,13 +8,13 @@
 }
 
 .grid-item {
+  position: relative;
   cursor: grab;
   touch-action: manipulation;
   user-select: none;
 }
 
 .grid-item.is-dragging {
-  position: relative;
   z-index: 1;
   cursor: grabbing;
   opacity: 0.85;
@@ -22,4 +22,66 @@
 
 .grid-item.is-dragging .thumb-paper {
   box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+}
+
+.grid-item.is-selected .thumb-paper {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+/* Per-page controls stay out of the way until you point at a page. */
+.pick,
+.page-actions {
+  position: absolute;
+  top: 0.4rem;
+  opacity: 0;
+  transition: opacity 100ms;
+}
+
+.pick {
+  left: 0.4rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--mark);
+  cursor: pointer;
+}
+
+.page-actions {
+  right: 0.4rem;
+  display: flex;
+  gap: 0.2rem;
+}
+
+.page-actions button {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--paper-raised);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.page-actions button:hover {
+  border-color: var(--ink);
+}
+
+.grid-item:hover .pick,
+.grid-item:hover .page-actions,
+.grid-item:focus-within .pick,
+.grid-item:focus-within .page-actions,
+.grid-item.is-selected .pick {
+  opacity: 1;
+}
+
+/* Touch screens have no hover, so show the controls all the time. */
+@media (hover: none) {
+  .pick,
+  .page-actions {
+    opacity: 1;
+  }
 }

@@ -29,9 +29,13 @@ export function PageThumb({ page, number }: Props) {
       const pdfPage = await doc.getPage(page.pageIndex + 1)
       if (cancelled) return
 
-      const base = pdfPage.getViewport({ scale: 1 })
+      // Some PDFs carry their own rotation, ours is applied on top of it.
+      const rotation = (pdfPage.rotate + page.rotation) % 360      const base = pdfPage.getViewport({ scale: 1, rotation })
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const viewport = pdfPage.getViewport({ scale: (THUMB_WIDTH * dpr) / base.width })
+      const viewport = pdfPage.getViewport({
+        scale: (THUMB_WIDTH * dpr) / base.width,
+        rotation,
+      })
 
       canvasEl.width = Math.floor(viewport.width)
       canvasEl.height = Math.floor(viewport.height)
@@ -64,7 +68,7 @@ export function PageThumb({ page, number }: Props) {
       observer.disconnect()
       render?.cancel()
     }
-  }, [page.sourceId, page.pageIndex])
+  }, [page.sourceId, page.pageIndex, page.rotation])
 
   return (
     <figure className="thumb">

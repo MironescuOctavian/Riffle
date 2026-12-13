@@ -1,6 +1,8 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { usePages } from '../store/pagesStore'
 import type { PageItem } from '../store/types'
+import { RotateLeftIcon, RotateRightIcon, TrashIcon } from './icons'
 import { PageThumb } from './PageThumb'
 
 type Props = {
@@ -12,15 +14,63 @@ export function SortableThumb({ page, number }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: page.id })
 
+  const selected = usePages((s) => s.selected.includes(page.id))
+  const toggleSelected = usePages((s) => s.toggleSelected)
+  const rotate = usePages((s) => s.rotate)
+  const remove = usePages((s) => s.remove)
+
+  // The little buttons sit inside the draggable item, so they must not
+  // let their clicks reach it and flip the selection.
+  const act = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    fn()
+  }
+
   return (
     <li
       ref={setNodeRef}
-      className={`grid-item${isDragging ? ' is-dragging' : ''}`}
+      className={`grid-item${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
+      onClick={() => toggleSelected(page.id)}
       {...attributes}
       {...listeners}
     >
       <PageThumb page={page} number={number} />
+
+      <input
+        type="checkbox"
+        className="pick"
+        checked={selected}
+        onChange={() => toggleSelected(page.id)}
+        onClick={(e) => e.stopPropagation()}
+        aria-label={`Select page ${number}`}
+      />
+      <div className="page-actions">
+        <button
+          type="button"
+          onClick={act(() => rotate([page.id], -90))}
+          aria-label={`Rotate page ${number} left`}
+          title="Rotate left"
+        >
+          <RotateLeftIcon />
+        </button>
+        <button
+          type="button"
+          onClick={act(() => rotate([page.id], 90))}
+          aria-label={`Rotate page ${number} right`}
+          title="Rotate right"
+        >
+          <RotateRightIcon />
+        </button>
+        <button
+          type="button"
+          onClick={act(() => remove([page.id]))}
+          aria-label={`Delete page ${number}`}
+          title="Delete"
+        >
+          <TrashIcon />
+        </button>
+      </div>
     </li>
   )
 }
