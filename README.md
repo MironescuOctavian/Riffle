@@ -6,12 +6,16 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 
 ## Using it
 
-- Drop files anywhere on the page, or use "Choose PDFs". Anything that is not a PDF is skipped and named in a message.
+- Drop files anywhere on the page, or use "Choose files". PDFs and images (JPG, PNG, WebP, GIF) are accepted; anything else is skipped and named in a message.
+- An image becomes a page of its own: A4, turned to match the image, with a margin. Phone photos are straightened using their EXIF orientation, so they are not sideways.
 - Drag a page to move it. With the keyboard, focus a page, press Space, use the arrow keys, press Space again.
 - Click a page to select it. Selected pages can be rotated or deleted from the toolbar.
+- "Select" picks everything, odd or even pages, or inverts the selection.
+- "Arrange" duplicates the selected pages, inserts a blank page after them, reverses the order (of the selected pages if there are two or more, otherwise of the whole document) and extracts the selected pages into a new PDF.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
 - "Download PDF" writes the result in the order shown.
 - "Split…" cuts the pages, in the order shown, into several files: one per page, a new file every N pages, or custom ranges such as `1-3, 5, 7-9`. The parts come back in a ZIP.
+- "Images…" renders pages (all of them or the selection) as PNG or JPG at 72, 150 or 300 dpi. One page is downloaded as an image, several as a ZIP.
 
 When pages from several files are in the grid, each page shows which file it came from, with a tint per file. The page asks before you leave it while there are edits, since nothing is saved between visits.
 
@@ -24,7 +28,9 @@ Two libraries, because they do different jobs:
 - [pdf.js](https://mozilla.github.io/pdf.js/) draws the thumbnails. A page is only rendered once it scrolls close to the viewport.
 - [pdf-lib](https://pdf-lib.js.org/) builds the output file.
 
-The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
+The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates, duplicates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
+
+Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. Exporting as images renders each page with pdf.js onto a canvas, using the print intent, because the default display renders are paced with `requestAnimationFrame` and stall when the tab is in the background.
 
 State lives in a small [Zustand](https://zustand.docs.pmnd.rs/) store (`src/store`). Drag and drop uses [dnd-kit](https://dndkit.com/).
 
@@ -43,6 +49,8 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
+- HEIC photos and SVGs are not accepted, since browsers cannot decode them into a canvas
+- Pages larger than about 8000 px at the chosen resolution are rendered smaller, to stay under the canvas limit
 
 ## Design
 
