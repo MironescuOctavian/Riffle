@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -8,7 +8,16 @@
       name="description"
       content="Reorder, rotate, merge and split PDF pages in your browser. Files never leave your device."
     />
-    <title>riffle</title>
+    <title>Riffle: reorder, merge and split PDF pages</title>
+    <script>
+      // Set the theme before first paint so there is no flash of the wrong one.
+      try {
+        var pref = localStorage.getItem('riffle-theme') || 'system'
+        var dark = matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.dataset.theme =
+          pref === 'system' ? (dark ? 'dark' : 'light') : pref
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

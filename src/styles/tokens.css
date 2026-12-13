@@ -1,0 +1,90 @@
+/*
+ * Design tokens, taken from octavianmironescu.com so the two sites read as
+ * one: black surfaces, a single amber accent, Noto Sans with JetBrains Mono
+ * for small technical details.
+ *
+ * Dark is the default. A data-theme attribute on <html> switches it, set
+ * before first paint by the script in index.html.
+ */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #000;
+  --surface: #070707;
+  --surface-2: #101010;
+  --line: #1a1a1a;
+  --line-strong: #2a2a2a;
+
+  --text: #f5f5f5;
+  --text-soft: #a3a3a3;
+  --text-muted: rgb(245 245 245 / 0.55);
+
+  --accent: #ffbf00;
+  --accent-hover: #ffca24;
+  --accent-deep: #d99c00;
+  --accent-text: #ffbf00;
+  --on-accent: #000;
+  --accent-wash: #1c1400;
+  --accent-wash-strong: #302100;
+  --glow: 0 2px 12px #1c1400;
+
+  --danger: oklch(69% 0.168 25);
+  --danger-wash: oklch(20% 0.084 25);
+
+  --header-bg: rgb(0 0 0 / 0.92);
+  --scrim: rgb(0 0 0 / 0.7);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: #fff;
+  --surface: #f7f7f7;
+  --surface-2: #ececec;
+  --line: #dfdfdf;
+  --line-strong: #c4c4c4;
+
+  --text: #0a0a0a;
+  --text-soft: #525252;
+  --text-muted: rgb(10 10 10 / 0.6);
+
+  --accent: #ffbf00;
+  --accent-hover: #ffca24;
+  --accent-deep: #c79936;
+  --accent-text: #805000;
+  --on-accent: #000;
+  --accent-wash: #fff7e2;
+  --accent-wash-strong: #f6e7bf;
+  --glow: 0 2px 12px #f6e7bf;
+
+  --danger: oklch(44% 0.216 25);
+  --danger-wash: oklch(96.5% 0.06 25);
+
+  --header-bg: rgb(255 255 255 / 0.92);
+  --scrim: rgb(255 255 255 / 0.75);
+}
+
+:root {
+  --font-sans: 'Noto Sans Variable', 'Noto Sans', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --header-h: 4rem;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --container: 72rem;
+
+  /* Names the first version of the app used. Removed once every component
+     has moved to the tokens above. */
+  --paper: var(--bg);
+  --paper-raised: var(--surface);
+  --ink: var(--text);
+  --ink-soft: var(--text-soft);
+  --rule: var(--line);
+  --mark: var(--accent);
+  --mark-soft: var(--accent-wash);
+  --serif: var(--font-sans);
+  --sans: var(--font-sans);
+}
