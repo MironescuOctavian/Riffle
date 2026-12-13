@@ -9,7 +9,9 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 - Drop files anywhere on the page, or use "Choose files". PDFs and images (JPG, PNG, WebP, GIF) are accepted; anything else is skipped and named in a message.
 - An image becomes a page of its own: A4, turned to match the image, with a margin. Phone photos are straightened using their EXIF orientation, so they are not sideways.
 - Drag a page to move it. With the keyboard, focus a page, press Space, use the arrow keys, press Space again.
-- Click a page to select it. Selected pages can be rotated or deleted from the toolbar.
+- Click a page, or focus it and press Enter, to open it full size. The arrow keys move to the neighbouring pages and the page can be turned from there.
+- To select pages, tick the box in a page's corner, or hold Ctrl, Cmd or Shift while clicking. Selected pages can be rotated or deleted from the toolbar.
+- "Crop" in the full size view puts a frame over the page. Drag its edges, corners or the whole frame, or focus a handle and nudge it with the arrow keys (Shift for bigger steps). The size that is kept is shown in millimetres. "Use on all pages" applies the same cut everywhere, and each change is one undo step. The grid thumbnails and every export show the cropped page.
 - "Select" picks everything, odd or even pages, or inverts the selection.
 - "Arrange" duplicates the selected pages, inserts a blank page after them, reverses the order (of the selected pages if there are two or more, otherwise of the whole document) and extracts the selected pages into a new PDF.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
@@ -31,7 +33,9 @@ Two libraries, because they do different jobs:
 
 The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates, duplicates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
 
-Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. Page numbers and the watermark are drawn onto the pages while the output is built, which is why the preview can be the real thing: it runs the same export on one page and renders it. Pages carrying a rotation flag turn what is drawn on them, so positions are converted from how the page looks to the page's own coordinates (`toPageSpace`, covered by tests).
+Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. A crop is a fraction of each edge, stored on the page entry and measured on the page as the PDF itself shows it, before our rotation, so turning a cropped page keeps the crop on the same part of the content. On export it becomes the page's crop box. The thumbnails, the full size view and the image export all draw the whole page at the right scale and offset it so that only the kept part lands on the canvas (`renderRegion` in `src/lib/pageView.ts`).
+
+Page numbers and the watermark are drawn onto the pages while the output is built, which is why the preview can be the real thing: it runs the same export on one page and renders it. Pages carrying a rotation flag turn what is drawn on them, so positions are converted from how the page looks to the page's own coordinates (`toPageSpace`, covered by tests).
 
 Exporting as images renders each page with pdf.js onto a canvas, using the print intent, because the default display renders are paced with `requestAnimationFrame` and stall when the tab is in the background.
 
@@ -47,6 +51,8 @@ pnpm dev
 Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 
 ## Not done yet
+
+- A crop only hides the outer part of a page. It sets the page's crop box, and the content outside it is still in the file, where a PDF tool could recover it. It is for trimming, not for removing something sensitive
 
 - Exporting and zipping run on the main thread, so a very large merge or split will freeze the page for a moment (splitting does yield between files to show progress)
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
