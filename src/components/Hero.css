@@ -1,4 +1,5 @@
 .hero {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   align-items: center;
@@ -37,95 +38,168 @@
   margin-top: 0.5rem;
 }
 
-.hero-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.hero-formats {
+  margin: -0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
 }
 
-.hero-chips li {
-  padding: 0.2rem 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--accent-deep) 70%, transparent);
-  border-radius: var(--radius-pill);
-  color: var(--text-soft);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-/* The fanned pages on the right. */
-.fan {
+/* The deck of sheets on the right. */
+.deck {
   position: relative;
-  min-height: 24rem;
+  min-height: 26rem;
 }
 
-.fan-page {
+/* A soft pool of amber light behind the sheets. */
+.deck::before {
+  content: '';
+  position: absolute;
+  inset: 8% 0;
+  background: radial-gradient(closest-side, var(--accent-wash-strong), transparent);
+  opacity: 0.7;
+}
+
+.sheet {
+  --x: 0rem;
+  --y: 0rem;
+  --r: 0deg;
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 13rem;
+  width: 12rem;
   aspect-ratio: 1 / 1.414;
-  margin: -9.2rem 0 0 -6.5rem;
-  padding: 1.5rem 1.25rem;
+  margin: -8.5rem 0 0 -6rem;
+  padding: 1.1rem 1rem;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: #fff;
-  color: #9a9a9a;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  color: #8a8a8a;
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Stacked first, then each sheet fans out to the position above. Only
+     transforms move, so it stays on the compositor. */
+  animation: riffle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(0.15s + var(--i) * 0.09s);
+}
+
+:root[data-theme='light'] .sheet {
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
+}
+
+.sheet-1 {
+  --i: 0;
+  --x: -6.5rem;
+  --y: 1.5rem;
+  --r: -11deg;
+}
+
+.sheet-2 {
+  --i: 1;
+  --x: -2.25rem;
+  --y: 0.4rem;
+  --r: -4deg;
+}
+
+.sheet-3 {
+  --i: 2;
+  --x: 2.25rem;
+  --y: -0.2rem;
+  --r: 3deg;
+}
+
+.sheet-4 {
+  --i: 3;
+  --x: 6.5rem;
+  --y: 0.6rem;
+  --r: 9deg;
+  border: 2px solid var(--accent);
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 0.4),
+    var(--glow);
+}
+
+:root[data-theme='light'] .sheet-4 {
+  box-shadow:
+    0 8px 22px rgb(0 0 0 / 0.14),
+    var(--glow);
+}
+
+@media (hover: hover) {
+  .deck:hover .sheet {
+    transform: translate(calc(var(--x) * 1.25), var(--y)) rotate(calc(var(--r) * 1.2));
+  }
+}
+
+.sheet-number {
+  position: absolute;
+  top: 0.8rem;
+  right: 0.9rem;
+  font-size: 0.6875rem;
+}
+
+.sheet-title {
+  display: block;
+  width: 55%;
+  height: 0.55rem;
+  border-radius: 2px;
+  background: #2a2a2a;
 }
 
 /* Ruled lines standing in for text. */
-.fan-page::after {
-  content: '';
+.sheet-body {
   position: absolute;
-  inset: 4.5rem 1.25rem 1.5rem;
-  background: repeating-linear-gradient(
-    to bottom,
-    #e3e3e3 0 0.35rem,
-    transparent 0.35rem 1.1rem
-  );
+  inset: 3.4rem 1rem 1.2rem;
+  background: repeating-linear-gradient(to bottom, #e6e6e6 0 0.32rem, transparent 0.32rem 1rem);
 }
 
-.fan-number {
-  font-size: 0.75rem;
-  font-weight: 500;
+/* A search match. */
+.sheet-found {
+  position: absolute;
+  top: 4.4rem;
+  left: 1rem;
+  width: 5.2rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  background: rgb(255 191 0 / 0.55);
 }
 
-.fan-back {
-  transform: translate(-4rem, 1.25rem) rotate(-10deg);
-  opacity: 0.55;
+/* A stamp from the Text tool. */
+.sheet-stamp {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 3.4rem;
+  padding: 0 0.45rem;
+  border: 2px solid #d93025;
+  border-radius: 4px;
+  color: #d93025;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transform: rotate(-12deg);
 }
 
-.fan-mid {
-  transform: translate(-1rem, 0.25rem) rotate(-3deg);
-  opacity: 0.8;
+/* A signature. */
+.sheet-signature {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  width: 7.5rem;
 }
 
-.fan-front {
-  transform: translate(2.25rem, -0.5rem) rotate(6deg);
-  border: 2px solid var(--accent);
-  box-shadow: var(--glow);
-  animation: drift 6s var(--ease) infinite;
-}
-
-.fan-fold {
+.sheet-fold {
   position: absolute;
   top: -2px;
   right: -2px;
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 1.6rem;
+  height: 1.6rem;
   background: linear-gradient(225deg, var(--bg) 50%, var(--accent) 50%);
   border-bottom-left-radius: 4px;
 }
 
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate(2.25rem, -0.5rem) rotate(6deg);
-  }
-  50% {
-    transform: translate(2.25rem, -1.1rem) rotate(7.5deg);
+@keyframes riffle {
+  from {
+    transform: translate(0, 0) rotate(0deg);
   }
 }
 
@@ -135,7 +209,7 @@
     padding-top: 3rem;
   }
 
-  .fan {
+  .deck {
     display: none;
   }
 }

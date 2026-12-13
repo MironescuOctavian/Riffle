@@ -7,22 +7,6 @@ type Props = {
   dragging: boolean
 }
 
-const THINGS_YOU_CAN_DO = [
-  'Merge',
-  'Reorder',
-  'Rotate',
-  'Crop',
-  'Add text',
-  'Draw',
-  'Sign',
-  'Find text',
-  'Page numbers',
-  'Watermark',
-  'Images to PDF',
-  'Split to ZIP',
-  'Undo anything',
-]
-
 export function Hero({ onFiles, busy, dragging }: Props) {
   return (
     <section className="hero">
@@ -38,32 +22,53 @@ export function Hero({ onFiles, busy, dragging }: Props) {
         </p>
 
         <DropZone onFiles={onFiles} busy={busy} dragging={dragging} />
-
-        <ul className="hero-chips" aria-label="What you can do">
-          {THINGS_YOU_CAN_DO.map((thing) => (
-            <li key={thing}>{thing}</li>
-          ))}
-        </ul>
+        <p className="hero-formats mono">PDF, JPG, PNG, WebP or GIF · as many files as you like</p>
       </div>
 
-      <PageFan />
+      <Deck />
     </section>
   )
 }
 
-// Three fanned sheets, purely decorative.
-function PageFan() {
+// A few sheets that fan out once when the page loads and spread a little on
+// hover. Each one shows something the app does. Purely decorative.
+function Deck() {
   return (
-    <div className="fan" aria-hidden="true">
-      <div className="fan-page fan-back">
-        <span className="fan-number mono">01</span>
+    <div className="deck" aria-hidden="true">
+      <div className="sheet sheet-1">
+        <span className="sheet-number mono">01</span>
+        <span className="sheet-title" />
+        <span className="sheet-body" />
       </div>
-      <div className="fan-page fan-mid">
-        <span className="fan-number mono">02</span>
+
+      <div className="sheet sheet-2">
+        <span className="sheet-number mono">02</span>
+        <span className="sheet-title" />
+        <span className="sheet-body" />
+        <span className="sheet-found" />
       </div>
-      <div className="fan-page fan-front">
-        <span className="fan-number mono">03</span>
-        <span className="fan-fold" />
+
+      <div className="sheet sheet-3">
+        <span className="sheet-number mono">03</span>
+        <span className="sheet-title" />
+        <span className="sheet-body" />
+        <span className="sheet-stamp mono">PAID</span>
+      </div>
+
+      <div className="sheet sheet-4">
+        <span className="sheet-number mono">04</span>
+        <span className="sheet-title" />
+        <span className="sheet-body" />
+        <svg className="sheet-signature" viewBox="0 0 120 40" fill="none">
+          <path
+            d="M4 30c8-4 12-22 17-22 5 0 0 24 6 24 7 0 8-16 15-16 6 0 2 14 9 14 8 0 12-8 24-10 6-1 14 0 20 2"
+            stroke="#1a73e8"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="sheet-fold" />
       </div>
     </div>
   )
