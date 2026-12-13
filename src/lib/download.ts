@@ -1,5 +1,9 @@
-export function download(bytes: Uint8Array<ArrayBuffer>, filename: string) {
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
+export function download(
+  bytes: Uint8Array<ArrayBuffer>,
+  filename: string,
+  type = 'application/pdf',
+) {
+  const url = URL.createObjectURL(new Blob([bytes], { type }))
   const link = document.createElement('a')
   link.href = url
   link.download = filename
