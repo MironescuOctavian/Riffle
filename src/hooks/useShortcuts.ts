@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { usePages } from '../store/pagesStore'
+import { useSearch } from '../store/searchStore'
 
 function isTyping(target: EventTarget | null) {
   return (
@@ -13,14 +14,24 @@ function isTyping(target: EventTarget | null) {
 export function useShortcuts() {
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      if (isTyping(e.target)) return
       const state = usePages.getState()
       const mod = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()
+      const dialogOpen = document.querySelector('dialog[open]') !== null
+
+      // Find takes over the browser's own when there are pages to search,
+      // even from inside the find box itself.
+      if (mod && key === 'f' && !dialogOpen && state.pages.length > 0) {
+        e.preventDefault()
+        useSearch.getState().show()
+        document.getElementById('find-input')?.focus()
+        return
+      }
+
+      if (isTyping(e.target)) return
 
       // With a dialog open, only undo and redo reach through to the pages
       // behind it. Delete, Select all and Escape belong to the dialog.
-      const dialogOpen = document.querySelector('dialog[open]') !== null
       if (dialogOpen && !(mod && (key === 'z' || key === 'y'))) return
 
       if (mod && key === 'z' && !e.shiftKey) {

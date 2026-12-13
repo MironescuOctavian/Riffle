@@ -289,3 +289,19 @@
 .text-editor--invalid {
   border-color: var(--danger);
 }
+
+/* ---- Search matches ---- */
+
+.find-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.find-hit {
+  position: absolute;
+  border-radius: 2px;
+  background: rgb(255 193 7 / 0.4);
+  mix-blend-mode: multiply;
+}

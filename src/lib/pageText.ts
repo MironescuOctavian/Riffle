@@ -78,8 +78,16 @@ export function buildPageText(content: Content, viewport: Viewport): PageText {
   return { text, runs }
 }
 
-/** Boxes around the given ranges of the page's text, as fractions of the page. */
-export function matchRects(page: PageText, ranges: Range[]): Rect[] {
+/**
+ * Boxes around the given ranges of the page's text, as fractions of the page.
+ * `measure` gives the width of a piece of text, which places a match inside
+ * a run; without it every letter is taken to be as wide as the next.
+ */
+export function matchRects(
+  page: PageText,
+  ranges: Range[],
+  measure: (text: string) => number = (text) => text.length,
+): Rect[] {
   const rects: Rect[] = []
   for (const range of ranges) {
     for (const run of page.runs) {
@@ -87,11 +95,10 @@ export function matchRects(page: PageText, ranges: Range[]): Rect[] {
       const end = Math.min(range.end, run.end)
       if (start >= end) continue
 
-      // Letters are taken to be about equally wide, which is near enough
-      // to show where a word is.
-      const length = run.end - run.start
-      const from = (start - run.start) / length
-      const to = (end - run.start) / length
+      const whole = page.text.slice(run.start, run.end)
+      const total = measure(whole) || 1
+      const from = measure(whole.slice(0, start - run.start)) / total
+      const to = measure(whole.slice(0, end - run.start)) / total
       const corners = [
         [from, 0],
         [to, 0],

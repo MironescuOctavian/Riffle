@@ -4,6 +4,7 @@
 
 /* Pages stay white in both themes, like real paper. */
 .thumb-paper {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 4px;

@@ -5,10 +5,12 @@ import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
 import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
+import { useSearch } from '../store/searchStore'
 import { activeCount } from '../lib/stamp'
 import { DocumentDialog } from './DocumentDialog'
 import { ImagesDialog } from './ImagesDialog'
 import { Menu, MenuDivider, MenuItem } from './Menu'
+import { FindBar } from './FindBar'
 import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'
 
@@ -25,6 +27,7 @@ export function Toolbar() {
   const [imaging, setImaging] = useState(false)
   const [documenting, setDocumenting] = useState(false)
   const active = useOptions((s) => activeCount(s.options))
+  const finding = useSearch((s) => s.open)
 
   const hasSelection = selected.length > 0
 
@@ -141,6 +144,15 @@ export function Toolbar() {
         <button
           type="button"
           className="btn"
+          aria-pressed={finding}
+          title="Find text in the pages (Ctrl+F)"
+          onClick={() => (finding ? useSearch.getState().hide() : useSearch.getState().show())}
+        >
+          Find
+        </button>
+        <button
+          type="button"
+          className="btn"
           title="Page numbers, watermark and file details"
           onClick={() => setDocumenting(true)}
         >
@@ -173,6 +185,8 @@ export function Toolbar() {
       <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
       {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
       {documenting && <DocumentDialog open onClose={() => setDocumenting(false)} />}
+
+      {finding && <FindBar />}
 
       {error && (
         <p className="toolbar-error" role="alert">

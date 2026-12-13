@@ -59,6 +59,16 @@ describe('matchRects', () => {
     expect(rect.bottom).toBeCloseTo((100 - 47.8) / 100)
   })
 
+  it('places a match by the width of the letters before it when it can', () => {
+    // In this font an i is 1 wide and everything else 3.
+    const measure = (s: string) => [...s].reduce((sum, ch) => sum + (ch === 'i' ? 1 : 3), 0)
+    const word = buildPageText({ items: [item('iiabc', 0, 50, 100)] }, viewport)
+    // Before 'abc' come 2 narrow letters, 2 of 11 units, not 2 of 5 letters.
+    const [rect] = matchRects(word, [{ start: 2, end: 5 }], measure)
+    expect(rect.left).toBeCloseTo(100 * (2 / 11) / 200)
+    expect(rect.right).toBeCloseTo(100 / 200)
+  })
+
   it('makes one box for each piece a match runs through', () => {
     const two = buildPageText(
       { items: [item('abc', 10, 50, 30), item('def', 40, 50, 30)] },

@@ -11,9 +11,11 @@ type Props = {
   number: number
   // Only given when more than one file is loaded.
   origin?: { name: string; color: string }
+  // How many times the search matches on this page, if it does.
+  matches?: number
 }
 
-export function PageThumb({ page, number, origin }: Props) {
+export function PageThumb({ page, number, origin, matches }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   // Until the page is measured, guess A4 so the grid does not jump around.
@@ -73,6 +75,11 @@ export function PageThumb({ page, number, origin }: Props) {
     <figure className="thumb">
       <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
         <canvas ref={canvas} />
+        {matches !== undefined && (
+          <span className="thumb-hits mono" title={`${matches} ${matches === 1 ? 'match' : 'matches'}`}>
+            {matches}
+          </span>
+        )}
       </div>
       <figcaption>
         <span className="thumb-number mono">{number}</span>

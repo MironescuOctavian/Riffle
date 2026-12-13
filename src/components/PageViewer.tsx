@@ -24,9 +24,12 @@ import {
   type Placement,
 } from '../lib/pageView'
 import { getOpenDocument } from '../lib/pdfjs'
+import { getPageText, matchRects, type Rect } from '../lib/pageText'
+import type { Range } from '../lib/search'
 import { loadSignature, placeSignature, saveSignature, type Signature } from '../lib/signature'
 import { usePages } from '../store/pagesStore'
 import type { Crop, DrawMark, Mark, PageItem, TextMark } from '../store/types'
+import { pageKey, useMatches, useSearch } from '../store/searchStore'
 import { useViewer } from '../store/viewerStore'
 import { CropOverlay } from './CropOverlay'
 import { CloseIcon, RotateLeftIcon, RotateRightIcon } from './icons'
@@ -53,6 +56,7 @@ const HINTS: Record<Mode, string> = {
 }
 
 const EMPTY: Mark[] = []
+const NO_RECTS: Rect[] = []
 
 const mm = (points: number) => Math.round((points * 25.4) / 72)
 
@@ -149,6 +153,11 @@ function ViewerDialog({ page, index, total }: Props) {
   const [edit, setEdit] = useState<Edit | null>(null)
 
   const marks = page.marks ?? EMPTY
+
+  // Where the search matches are on this page, once its text has been read.
+  const ranges = useMatches(page)
+  const [found, setFound] = useState<{ ranges: Range[]; rects: Rect[] } | null>(null)
+  const hits = found && found.ranges === ranges ? found.rects : NO_RECTS
   const activeEdit = edit && edit.pageId === page.id ? edit : null
   const editingId = activeEdit?.markId ?? null
   const selected = mode === 'select' ? marks.find((m) => m.id === selectedId) : undefined
@@ -168,6 +177,18 @@ function ViewerDialog({ page, index, total }: Props) {
     watcher.observe(el)
     return () => watcher.disconnect()
   }, [])
+
+  useEffect(() => {
+    if (!ranges) return
+    let cancelled = false
+    getPageText(page.sourceId, page.pageIndex).then(
+      (text) => !cancelled && setFound({ ranges, rects: matchRects(text, ranges, (piece) => measureLine(piece, 10)) }),
+      () => {},
+    )
+    return () => {
+      cancelled = true
+    }
+  }, [ranges, page.sourceId, page.pageIndex])
 
   /* ---- Drawing the page ---- */
 
@@ -577,6 +598,17 @@ function ViewerDialog({ page, index, total }: Props) {
     else if (e.key === 'ArrowRight') go(index + 1)
   }
 
+  // Jumping between the pages that match the search, when there is one.
+  const allPages = usePages((s) => s.pages)
+  const allHits = useSearch((s) => s.results.hits)
+  const matchingIds = allPages.filter((p) => allHits.has(pageKey(p))).map((p) => p.id)
+  const at = matchingIds.indexOf(page.id)
+  const nextMatch = (by: 1 | -1) => {
+    if (matchingIds.length === 0 || !commitEdit()) return
+    const wrapped = at === -1 ? (by === 1 ? 0 : matchingIds.length - 1) : (at + by + matchingIds.length) % matchingIds.length
+    useViewer.getState().open(matchingIds[wrapped])
+  }
+
   const rotate = (by: 90 | -90) => usePages.getState().rotate([page.id], by)
 
   const kept = fullSize && {
@@ -639,11 +671,22 @@ function ViewerDialog({ page, index, total }: Props) {
             </strong>
             <span className="mono">
               {kept && ` · ${mm(kept.w)} × ${mm(kept.h)} mm`}
+            {ranges && ` · ${ranges.length} ${ranges.length === 1 ? 'match' : 'matches'}`}
               {sourceName && ` · ${sourceName}`}
             </span>
           </p>
   
           <div className="viewer-tools">
+          {matchingIds.length > 0 && (
+            <>
+              <button type="button" className="btn" onClick={() => nextMatch(-1)} title="The previous page that matches the search">
+                Previous match
+              </button>
+              <button type="button" className="btn" onClick={() => nextMatch(1)} title="The next page that matches the search">
+                Next match
+              </button>
+            </>
+          )}
             <button
               type="button"
               className="btn btn--icon"
@@ -801,6 +844,27 @@ function ViewerDialog({ page, index, total }: Props) {
             onDoubleClick={onDoubleClick}
           >
             <canvas ref={canvas} />
+
+          {hits.length > 0 && (
+            <div className="find-layer" aria-hidden="true">
+              {hits.map((r, i) => {
+                const a = toFrame([r.left, r.top])
+                const b = toFrame([r.right, r.bottom])
+                return (
+                  <i
+                    key={i}
+                    className="find-hit"
+                    style={{
+                      left: `${Math.min(a.left, b.left)}%`,
+                      top: `${Math.min(a.top, b.top)}%`,
+                      width: `${Math.abs(b.left - a.left)}%`,
+                      height: `${Math.abs(b.top - a.top)}%`,
+                    }}
+                  />
+                )
+              })}
+            </div>
+          )}
   
             {outline && <i className="mark-outline" style={outline} />}
   

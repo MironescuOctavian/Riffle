@@ -14,6 +14,7 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 - "Crop" in the full size view puts a frame over the page. Drag its edges, corners or the whole frame, or focus a handle and nudge it with the arrow keys (Shift for bigger steps). The size that is kept is shown in millimetres. "Use on all pages" applies the same cut everywhere, and each change is one undo step. The grid thumbnails and every export show the cropped page.
 - "Text" and "Draw" in the full size view add marks to a page. Click where the text should go and type (Enter finishes, Shift+Enter starts a new line). Draw with the mouse, a pen or a finger. In "Select", click a mark to select it, drag it to move it, nudge it with the arrow keys, double-click text to edit it, or press Delete. Colour and size can be changed for new marks and for the selected one. A mark is one undo step, and the marks show on the thumbnails and in every export.
 - "Sign" places a signature you draw once on a small pad. Click the page where it should go, then move it or change its size and colour like any other mark. It is kept in this browser (local storage, nothing is uploaded) so the next page is one click, and "Forget it" removes it. It is only a drawn image of a signature, not a digital signature that proves who signed.
+- "Find" (or Ctrl/Cmd+F) searches the text of every page. It ignores case, accents (so "soseaua" finds "Șoseaua") and the amount of whitespace. Pages that match get a count and the others fade. Enter opens the first match, "Select pages" selects them all so they can be extracted, rotated or deleted, and in the full size view the matches are highlighted with Previous and Next match buttons. Pages with no text layer, such as scans, are counted and mentioned, since they cannot be searched without OCR.
 - "Select" picks everything, odd or even pages, or inverts the selection.
 - "Arrange" duplicates the selected pages, inserts a blank page after them, reverses the order (of the selected pages if there are two or more, otherwise of the whole document) and extracts the selected pages into a new PDF.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
@@ -37,7 +38,9 @@ The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sou
 
 Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. A crop is a fraction of each edge, stored on the page entry and measured on the page as the PDF itself shows it, before our rotation, so turning a cropped page keeps the crop on the same part of the content. On export it becomes the page's crop box. The thumbnails, the full size view and the image export all draw the whole page at the right scale and offset it so that only the kept part lands on the canvas (`renderRegion` in `src/lib/pageView.ts`).
 
-Text and drawings are marks stored on the page entry too, with positions as fractions of the page as it was, before any crop or rotation of ours (`src/lib/marks.ts`). That keeps them attached to the content when the page is turned or cropped. They are painted over the pdf.js render with the same code for the thumbnails, the viewer and the image export (`paintMarks`), and on export they are written into the page (`src/lib/marksPdf.ts`) before the crop box and rotation are applied. A signature is a mark whose strokes are stored relative to its own box, so resizing is a single number; for painting and export it is expanded into plain strokes (`plainMarks`) and goes the same road as a drawing.
+Text and drawings are marks stored on the page entry too, with positions as fractions of the page as it was, before any crop or rotation of ours (`src/lib/marks.ts`). That keeps them attached to the content when the page is turned or cropped. They are painted over the pdf.js render with the same code for the thumbnails, the viewer and the image export (`paintMarks`), and on export they are written into the page (`src/lib/marksPdf.ts`) before the crop box and rotation are applied. Search reads each page once with pdf.js (`getTextContent`) and keeps the text (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
+
+A signature is a mark whose strokes are stored relative to its own box, so resizing is a single number; for painting and export it is expanded into plain strokes (`plainMarks`) and goes the same road as a drawing.
 
 While a mark is being drawn or dragged the live state stays in the component and goes into the store when the pointer is released, so each gesture is one undo step.
 
@@ -57,6 +60,8 @@ pnpm dev
 Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 
 ## Not done yet
+
+- Search needs a text layer. Scanned pages are reported but not searched, since that would need OCR
 
 - A crop only hides the outer part of a page. It sets the page's crop box, and the content outside it is still in the file, where a PDF tool could recover it. It is for trimming, not for removing something sensitive
 

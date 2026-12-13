@@ -1,6 +1,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { usePages } from '../store/pagesStore'
+import { useMatches, useSearch } from '../store/searchStore'
 import { useViewer } from '../store/viewerStore'
 import type { PageItem } from '../store/types'
 import { RotateLeftIcon, RotateRightIcon, TrashIcon } from './icons'
@@ -17,6 +18,9 @@ export function SortableThumb({ page, number, origin }: Props) {
     useSortable({ id: page.id })
 
   const selected = usePages((s) => s.selected.includes(page.id))
+  // Pages that match the search are marked, the rest fade once it is done.
+  const matches = useMatches(page)
+  const searched = useSearch((s) => s.results.done)
   const toggleSelected = usePages((s) => s.toggleSelected)
   const openViewer = useViewer((s) => s.open)
   const rotate = usePages((s) => s.rotate)
@@ -32,7 +36,7 @@ export function SortableThumb({ page, number, origin }: Props) {
   return (
     <li
       ref={setNodeRef}
-      className={`grid-item${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}`}
+      className={`grid-item${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}${matches ? ' is-match' : ''}${searched && !matches ? ' is-miss' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       title={`Open page ${number} (drag to move it)`}
       {...attributes}
@@ -48,7 +52,7 @@ export function SortableThumb({ page, number, origin }: Props) {
         if (e.key === 'Enter' && e.target === e.currentTarget) openViewer(page.id)
       }}
     >
-      <PageThumb page={page} number={number} origin={origin} />
+      <PageThumb page={page} number={number} origin={origin} matches={matches?.length} />
 
       <input
         type="checkbox"

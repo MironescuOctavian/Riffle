@@ -30,6 +30,8 @@ type PagesState = {
   reverse: (ids: string[]) => void
 
   toggleSelected: (id: string) => void
+  /** Makes exactly these pages the selection. */
+  select: (ids: string[]) => void
   selectAll: () => void
   selectParity: (parity: 'odd' | 'even') => void
   invertSelection: () => void
@@ -181,6 +183,8 @@ export const usePages = create<PagesState>((set) => {
           ? state.selected.filter((s) => s !== id)
           : [...state.selected, id],
       })),
+
+    select: (ids) => set({ selected: ids }),
 
     selectAll: () => set((state) => ({ selected: state.pages.map((p) => p.id) })),
 
