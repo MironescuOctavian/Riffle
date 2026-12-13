@@ -47,7 +47,25 @@ export type DrawMark = {
   color: string
 }
 
-export type Mark = TextMark | DrawMark
+// A saved signature placed on the page. The strokes are kept relative to the
+// signature's own box (0 to 1 across and down), so it can be resized freely.
+export type SignMark = {
+  id: string
+  kind: 'sign'
+  // Top left corner of the box.
+  x: number
+  y: number
+  // Width as a fraction of the page's width.
+  width: number
+  // Height of the box divided by its width.
+  ratio: number
+  strokes: [number, number][][]
+  // Pen thickness as a fraction of the box's width.
+  ink: number
+  color: string
+}
+
+export type Mark = TextMark | DrawMark | SignMark
 
 // One page in the working document. This is what the grid shows and what
 // export walks through; the PDFs themselves are only touched on export.

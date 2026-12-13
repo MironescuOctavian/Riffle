@@ -1,4 +1,4 @@
-import type { DrawMark, Mark, TextMark } from '../store/types'
+import type { DrawMark, Mark, SignMark, TextMark } from '../store/types'
 
 export type Point = [number, number]
 
@@ -12,6 +12,8 @@ export const COLORS = ['#111111', '#d93025', '#1a73e8', '#188038', '#f29900']
 
 export const TEXT_SIZES = { min: 8, max: 72, default: 18 }
 export const PEN_WIDTHS = { min: 1, max: 14, default: 3 }
+// Width of a signature as a percentage of the page's width.
+export const SIGN_WIDTHS = { min: 8, max: 80, default: 30 }
 
 /** The width in points of one line of text at the given size. */
 export type Measure = (line: string, size: number) => number
@@ -52,6 +54,28 @@ export function textExtent(mark: TextMark, measure: Measure) {
   }
 }
 
+/** Height of a signature in points. */
+export const signHeight = (mark: SignMark, page: PageSize) => mark.width * page.width * mark.ratio
+
+/**
+ * A signature as the plain strokes it is made of, placed on the page, so
+ * that painting it and writing it to the PDF take the same road as a drawing.
+ */
+export function signStrokes(mark: SignMark, page: PageSize): DrawMark[] {
+  const height = signHeight(mark, page) / page.height
+  return mark.strokes.map((stroke, i) => ({
+    id: `${mark.id}:${i}`,
+    kind: 'draw',
+    points: stroke.map(([x, y]): Point => [mark.x + x * mark.width, mark.y + y * height]),
+    width: mark.ink * mark.width * page.width,
+    color: mark.color,
+  }))
+}
+
+/** The marks with every signature replaced by its strokes. */
+export const plainMarks = (marks: Mark[], page: PageSize): (TextMark | DrawMark)[] =>
+  marks.flatMap((m) => (m.kind === 'sign' ? signStrokes(m, page) : [m]))
+
 /** The box around a mark, as fractions of the page. */
 export function markBounds(mark: Mark, measure: Measure, page: PageSize): Bounds {
   if (mark.kind === 'text') {
@@ -61,6 +85,15 @@ export function markBounds(mark: Mark, measure: Measure, page: PageSize): Bounds
       top: mark.y,
       right: mark.x + width / page.width,
       bottom: mark.y + height / page.height,
+    }
+  }
+
+  if (mark.kind === 'sign') {
+    return {
+      left: mark.x,
+      top: mark.y,
+      right: mark.x + mark.width,
+      bottom: mark.y + signHeight(mark, page) / page.height,
     }
   }
 
@@ -103,7 +136,7 @@ export function markAt(
   const at: Point = [point[0] * page.width, point[1] * page.height]
 
   for (const mark of [...marks].reverse()) {
-    if (mark.kind === 'text') {
+    if (mark.kind !== 'draw') {
       const b = markBounds(mark, measure, page)
       const reach = slack / 2
       if (
@@ -130,7 +163,7 @@ export function markAt(
 
 /** The mark moved by a fraction of the page's width and height. */
 export function moveMark<T extends Mark>(mark: T, dx: number, dy: number): T {
-  if (mark.kind === 'text') return { ...mark, x: mark.x + dx, y: mark.y + dy }
+  if (mark.kind !== 'draw') return { ...mark, x: mark.x + dx, y: mark.y + dy }
   return { ...mark, points: mark.points.map(([x, y]): Point => [x + dx, y + dy]) } as T
 }
 

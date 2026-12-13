@@ -114,4 +114,25 @@ describe('paintMarks', () => {
     paintMarks(ctx, [note], { ...place, rotation: 90 })
     expect(calls).toContainEqual(['rotate', Math.PI / 2])
   })
+
+  it('paints a signature as its strokes, sized from the page as stored', () => {
+    const { ctx, calls } = recorder()
+    const sign = {
+      id: 's',
+      kind: 'sign' as const,
+      x: 0.5,
+      y: 0.25,
+      width: 0.5,
+      ratio: 0.5,
+      strokes: [[[0, 0], [1, 1]]] as [number, number][][],
+      ink: 0.02,
+      color: '#111111',
+    }
+    // Page 200 wide: the box is 100 wide, so the line is 2 thick, drawn at
+    // twice the size on the canvas.
+    paintMarks(ctx, [sign], place)
+    expect(calls).toContainEqual(['set lineWidth', 4])
+    expect(calls).toContainEqual(['moveTo', 200, 200])
+    expect(calls).toContainEqual(['lineTo', 400, 300])
+  })
 })

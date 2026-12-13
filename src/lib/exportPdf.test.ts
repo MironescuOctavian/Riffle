@@ -355,3 +355,35 @@ describe('marks', () => {
     expect(fonts).toHaveLength(1)
   })
 })
+
+describe('signatures', () => {
+  const sign = {
+    id: 's',
+    kind: 'sign' as const,
+    x: 0.1,
+    y: 0.1,
+    width: 0.5,
+    ratio: 0.5,
+    strokes: [[[0, 0], [1, 1]], [[0, 1], [1, 0]]] as [number, number][][],
+    ink: 0.02,
+    color: '#1a73e8',
+  }
+
+  it('writes each stroke of a signature as lines in the page', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [sign] }], { a })
+    const doc = await PDFDocument.load(out)
+    const entry = doc.context.lookup(doc.getPage(0).node.get(PDFName.of('Contents')))
+    const streams =
+      entry instanceof PDFArray ? entry.asArray().map((r) => doc.context.lookup(r)) : [entry]
+    const content = streams
+      .map((s) => new TextDecoder('latin1').decode(decodePDFRawStream(s as PDFRawStream).decode()))
+      .join('\n')
+
+    expect((content.match(/ l\n/g) ?? []).length).toBe(2)
+    // The page is 300 wide, so ink of 0.02 of a box 150 wide is 3 points.
+    expect(content).toContain('3 w')
+    // Starts at x = 0.1 * 300 = 30 and y = 200 - 0.1 * 200 = 180.
+    expect(content).toMatch(/30 180 m/)
+  })
+})

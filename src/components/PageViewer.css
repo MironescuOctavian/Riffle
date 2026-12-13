@@ -122,7 +122,7 @@
   display: inline-block;
   min-width: 3.2rem;
   color: var(--text);
-  font-family: var(--mono, monospace);
+  font-family: var(--font-mono);
 }
 
 .viewer-slider input {
@@ -153,6 +153,7 @@
   cursor: text;
 }
 
+.viewer-frame--sign,
 .viewer-frame--draw {
   cursor: crosshair;
   touch-action: none;

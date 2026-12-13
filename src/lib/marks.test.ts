@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import type { DrawMark, TextMark } from '../store/types'
+import type { DrawMark, SignMark, TextMark } from '../store/types'
 import {
   markAt,
   markBounds,
   moveMark,
+  plainMarks,
+  signHeight,
+  signStrokes,
   parseColor,
   rotatePoint,
   textExtent,
@@ -141,5 +144,45 @@ describe('parseColor', () => {
     expect(r).toBeCloseTo(26 / 255)
     expect(g).toBeCloseTo(115 / 255)
     expect(b).toBeCloseTo(232 / 255)
+  })
+})
+
+describe('signatures', () => {
+  const sign: SignMark = {
+    id: 's',
+    kind: 'sign',
+    x: 0.1,
+    y: 0.2,
+    width: 0.5,
+    ratio: 0.25,
+    strokes: [[[0, 0], [1, 1]], [[0.5, 0.5]]],
+    ink: 0.02,
+    color: '#111111',
+  }
+
+  it('measures a box from its width and ratio', () => {
+    // 0.5 * 600 = 300 wide, 75 tall, which is 75/800 of the page's height.
+    expect(signHeight(sign, page)).toBe(75)
+    const b = markBounds(sign, measure, page)
+    expect(b.left).toBeCloseTo(0.1)
+    expect(b.right).toBeCloseTo(0.6)
+    expect(b.bottom).toBeCloseTo(0.2 + 75 / 800)
+  })
+
+  it('becomes plain strokes on the page', () => {
+    const [first, dot] = signStrokes(sign, page)
+    expect(first.points[0]).toEqual([0.1, 0.2])
+    expect(first.points[1][0]).toBeCloseTo(0.6)
+    expect(first.points[1][1]).toBeCloseTo(0.2 + 75 / 800)
+    // 0.02 of 300 points.
+    expect(first.width).toBeCloseTo(6)
+    expect(dot.points).toHaveLength(1)
+    expect(plainMarks([text(), sign], page)).toHaveLength(3)
+  })
+
+  it('is grabbed anywhere inside its box and moves as a whole', () => {
+    expect(markAt([sign], [0.3, 0.22], measure, page, 0)?.id).toBe('s')
+    expect(markAt([sign], [0.3, 0.5], measure, page, 0)).toBeUndefined()
+    expect(moveMark(sign, 0.1, 0.1)).toMatchObject({ x: 0.2, y: expect.closeTo(0.3) })
   })
 })

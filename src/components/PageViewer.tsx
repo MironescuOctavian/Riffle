@@ -4,6 +4,7 @@ import {
   COLORS,
   LINE_HEIGHT,
   PEN_WIDTHS,
+  SIGN_WIDTHS,
   TEXT_SIZES,
   markAt,
   markBounds,
@@ -23,20 +24,23 @@ import {
   type Placement,
 } from '../lib/pageView'
 import { getOpenDocument } from '../lib/pdfjs'
+import { loadSignature, placeSignature, saveSignature, type Signature } from '../lib/signature'
 import { usePages } from '../store/pagesStore'
 import type { Crop, DrawMark, Mark, PageItem, TextMark } from '../store/types'
 import { useViewer } from '../store/viewerStore'
 import { CropOverlay } from './CropOverlay'
 import { CloseIcon, RotateLeftIcon, RotateRightIcon } from './icons'
+import { SignatureDialog } from './SignatureDialog'
 import { TextEditor } from './TextEditor'
 import './PageViewer.css'
 
-type Mode = 'select' | 'text' | 'draw' | 'crop'
+type Mode = 'select' | 'text' | 'draw' | 'sign' | 'crop'
 
 const MODES: { mode: Mode; label: string }[] = [
   { mode: 'select', label: 'Select' },
   { mode: 'text', label: 'Text' },
   { mode: 'draw', label: 'Draw' },
+  { mode: 'sign', label: 'Sign' },
   { mode: 'crop', label: 'Crop' },
 ]
 
@@ -44,6 +48,7 @@ const HINTS: Record<Mode, string> = {
   select: 'Click a mark to select it and drag to move it. Double-click text to edit it.',
   text: 'Click on the page and type. Enter finishes, Shift+Enter starts a new line, Esc cancels.',
   draw: 'Draw on the page with the mouse, a pen or a finger.',
+  sign: 'Click the page where the signature should go. You can move and resize it afterwards.',
   crop: 'Drag the edges, the corners or the frame. With a handle focused, the arrow keys move it (Shift for bigger steps).',
 }
 
@@ -74,6 +79,8 @@ type Edit = {
   color: string
 }
 
+// A size being changed with the slider. `width` is in points for a drawing
+// and a fraction of the page for a signature.
 type Adjust = { id: string; patch: { size?: number; width?: number } }
 
 type Gesture =
@@ -132,6 +139,9 @@ function ViewerDialog({ page, index, total }: Props) {
   const [color, setColor] = useState(COLORS[0])
   const [textSize, setTextSize] = useState<number>(TEXT_SIZES.default)
   const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS.default)
+  const [signWidth, setSignWidth] = useState<number>(SIGN_WIDTHS.default)
+  const [signature, setSignature] = useState<Signature | null>(loadSignature)
+  const [padOpen, setPadOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [stroke, setStroke] = useState<Point[] | null>(null)
   const [moving, setMoving] = useState<{ id: string; dx: number; dy: number } | null>(null)
@@ -355,6 +365,20 @@ function ViewerDialog({ page, index, total }: Props) {
       return
     }
 
+    if (mode === 'sign') {
+      e.preventDefault()
+      if (!signature) {
+        setPadOpen(true)
+        return
+      }
+      const mark = placeSignature(signature, p, signWidth / 100, color, layout.page, crypto.randomUUID())
+      put([...marks, mark])
+      // Placed once, then it is an ordinary mark to move or resize.
+      setSelectedId(mark.id)
+      setMode('select')
+      return
+    }
+
     const hit = markAt(marks, p, measureLine, layout.page, 8 / layout.fit)
 
     if (mode === 'text') {
@@ -437,25 +461,30 @@ function ViewerDialog({ page, index, total }: Props) {
 
   /* ---- Colour and size ---- */
 
-  const controlKind: 'text' | 'draw' = activeEdit
+  const controlKind: 'text' | 'draw' | 'sign' = activeEdit
     ? 'text'
     : selected
       ? selected.kind
-      : mode === 'text'
-        ? 'text'
+      : mode === 'text' || mode === 'sign'
+        ? mode
         : 'draw'
 
   const activeColor = activeEdit?.color ?? selected?.color ?? color
-  const limits = controlKind === 'text' ? TEXT_SIZES : PEN_WIDTHS
+  const limits =
+    controlKind === 'text' ? TEXT_SIZES : controlKind === 'sign' ? SIGN_WIDTHS : PEN_WIDTHS
   const sizeNow = activeEdit
     ? activeEdit.size
     : selected
       ? selected.kind === 'text'
         ? (adjust?.patch.size ?? selected.size)
-        : (adjust?.patch.width ?? selected.width)
+        : selected.kind === 'sign'
+          ? Math.round((adjust?.patch.width ?? selected.width) * 100)
+          : (adjust?.patch.width ?? selected.width)
       : controlKind === 'text'
         ? textSize
-        : penWidth
+        : controlKind === 'sign'
+          ? signWidth
+          : penWidth
 
   function chooseColor(next: string) {
     if (activeEdit) setEdit({ ...activeEdit, color: next })
@@ -467,11 +496,19 @@ function ViewerDialog({ page, index, total }: Props) {
     if (activeEdit) {
       setEdit({ ...activeEdit, size: next })
     } else if (selected) {
-      const a: Adjust = { id: selected.id, patch: selected.kind === 'text' ? { size: next } : { width: next } }
+      const a: Adjust = {
+        id: selected.id,
+        patch:
+          selected.kind === 'text'
+            ? { size: next }
+            : { width: selected.kind === 'sign' ? next / 100 : next },
+      }
       adjustRef.current = a
       setAdjust(a)
     } else if (controlKind === 'text') {
       setTextSize(next)
+    } else if (controlKind === 'sign') {
+      setSignWidth(next)
     } else {
       setPenWidth(next)
     }
@@ -506,6 +543,8 @@ function ViewerDialog({ page, index, total }: Props) {
     onFrameCancel()
     if (next !== 'select') setSelectedId(null)
     setMode(next)
+    // The first time, there is nothing to place until one is drawn.
+    if (next === 'sign' && !signature) setPadOpen(true)
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
@@ -567,201 +606,235 @@ function ViewerDialog({ page, index, total }: Props) {
     }
   })()
 
-  const showOptions = mode === 'text' || mode === 'draw' || selected !== undefined || activeEdit !== null
+  const showOptions =
+    mode === 'text' || mode === 'draw' || mode === 'sign' || selected !== undefined || activeEdit !== null
 
   return (
-    <dialog
-      ref={dialog}
-      className="viewer"
-      aria-label={`Page ${index + 1} of ${total}`}
-      onClose={() => useViewer.getState().close()}
-      onKeyDown={onKeyDown}
-    >
-      <header className="viewer-bar">
-        <div className="viewer-nav">
-          <button type="button" className="btn" disabled={index === 0} onClick={() => go(index - 1)}>
-            Previous
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={index === total - 1}
-            onClick={() => go(index + 1)}
-          >
-            Next
-          </button>
-        </div>
-
-        <p className="viewer-title" aria-live="polite">
-          <strong>
-            Page {index + 1} of {total}
-          </strong>
-          <span className="mono">
-            {kept && ` · ${mm(kept.w)} × ${mm(kept.h)} mm`}
-            {sourceName && ` · ${sourceName}`}
-          </span>
-        </p>
-
-        <div className="viewer-tools">
-          <button
-            type="button"
-            className="btn btn--icon"
-            onClick={() => rotate(-90)}
-            aria-label="Rotate left"
-            title="Rotate left"
-          >
-            <RotateLeftIcon />
-          </button>
-          <button
-            type="button"
-            className="btn btn--icon"
-            onClick={() => rotate(90)}
-            aria-label="Rotate right"
-            title="Rotate right"
-          >
-            <RotateRightIcon />
-          </button>
-          <button
-            type="button"
-            className="btn btn--icon"
-            onClick={() => dialog.current?.close()}
-            aria-label="Close"
-            title="Close"
-          >
-            <CloseIcon />
-          </button>
-        </div>
-
-        <div className="viewer-toolrow">
-          <div className="viewer-modes" role="group" aria-label="Tool">
-            {MODES.map((m) => (
-              <button
-                key={m.mode}
-                type="button"
-                className={mode === m.mode ? 'btn btn--primary' : 'btn'}
-                aria-pressed={mode === m.mode}
-                onClick={() => chooseMode(m.mode)}
-              >
-                {m.label}
-              </button>
-            ))}
+    <>
+      <dialog
+        ref={dialog}
+        className="viewer"
+        aria-label={`Page ${index + 1} of ${total}`}
+        onClose={() => useViewer.getState().close()}
+        onKeyDown={onKeyDown}
+      >
+        <header className="viewer-bar">
+          <div className="viewer-nav">
+            <button type="button" className="btn" disabled={index === 0} onClick={() => go(index - 1)}>
+              Previous
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={index === total - 1}
+              onClick={() => go(index + 1)}
+            >
+              Next
+            </button>
           </div>
-
-          <p className="viewer-hint">{HINTS[mode]}</p>
-
-          {cropping && (
-            <div className="viewer-options">
-              <button
-                type="button"
-                className="btn"
-                disabled={!isCropped(page.crop)}
-                onClick={() => usePages.getState().setCrop([page.id], undefined)}
-              >
-                Reset crop
-              </button>
-              <button
-                type="button"
-                className="btn"
-                disabled={!isCropped(page.crop) || total < 2}
-                onClick={() =>
-                  usePages.getState().setCrop(
-                    usePages.getState().pages.map((p) => p.id),
-                    page.crop,
-                  )
-                }
-                title="Cut the same amount off every page"
-              >
-                Use on all pages
-              </button>
-            </div>
-          )}
-
-          {!cropping && showOptions && (
-            <div className="viewer-options">
-              <div className="swatches" role="group" aria-label="Colour">
-                {COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="swatch"
-                    style={{ background: c }}
-                    aria-label={`Colour ${c}`}
-                    aria-pressed={activeColor === c}
-                    // Keep text that is being typed from losing focus.
-                    onMouseDown={(e) => activeEdit && e.preventDefault()}
-                    onClick={() => chooseColor(c)}
-                  />
-                ))}
-              </div>
-              <label className="viewer-slider">
-                <span>
-                  {controlKind === 'text' ? 'Size' : 'Thickness'} <output>{sizeNow} pt</output>
-                </span>
-                <input
-                  type="range"
-                  min={limits.min}
-                  max={limits.max}
-                  step={1}
-                  value={sizeNow}
-                  onChange={(e) => chooseSize(Number(e.target.value))}
-                  onPointerUp={commitSize}
-                  onKeyUp={commitSize}
-                  onBlur={commitSize}
-                />
-              </label>
-              {selected && !activeEdit && (
-                <button type="button" className="btn" onClick={removeSelected}>
-                  Delete
+  
+          <p className="viewer-title" aria-live="polite">
+            <strong>
+              Page {index + 1} of {total}
+            </strong>
+            <span className="mono">
+              {kept && ` · ${mm(kept.w)} × ${mm(kept.h)} mm`}
+              {sourceName && ` · ${sourceName}`}
+            </span>
+          </p>
+  
+          <div className="viewer-tools">
+            <button
+              type="button"
+              className="btn btn--icon"
+              onClick={() => rotate(-90)}
+              aria-label="Rotate left"
+              title="Rotate left"
+            >
+              <RotateLeftIcon />
+            </button>
+            <button
+              type="button"
+              className="btn btn--icon"
+              onClick={() => rotate(90)}
+              aria-label="Rotate right"
+              title="Rotate right"
+            >
+              <RotateRightIcon />
+            </button>
+            <button
+              type="button"
+              className="btn btn--icon"
+              onClick={() => dialog.current?.close()}
+              aria-label="Close"
+              title="Close"
+            >
+              <CloseIcon />
+            </button>
+          </div>
+  
+          <div className="viewer-toolrow">
+            <div className="viewer-modes" role="group" aria-label="Tool">
+              {MODES.map((m) => (
+                <button
+                  key={m.mode}
+                  type="button"
+                  className={mode === m.mode ? 'btn btn--primary' : 'btn'}
+                  aria-pressed={mode === m.mode}
+                  onClick={() => chooseMode(m.mode)}
+                >
+                  {m.label}
                 </button>
-              )}
+              ))}
             </div>
-          )}
-
-          {badCharacters.length > 0 && (
-            <p className="viewer-warning" role="alert">
-              The PDF font cannot draw {badCharacters.join(' ')}. Letters such as ă, ș and ț are
-              not included.
-            </p>
-          )}
+  
+            <p className="viewer-hint">{HINTS[mode]}</p>
+  
+            {cropping && (
+              <div className="viewer-options">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!isCropped(page.crop)}
+                  onClick={() => usePages.getState().setCrop([page.id], undefined)}
+                >
+                  Reset crop
+                </button>
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!isCropped(page.crop) || total < 2}
+                  onClick={() =>
+                    usePages.getState().setCrop(
+                      usePages.getState().pages.map((p) => p.id),
+                      page.crop,
+                    )
+                  }
+                  title="Cut the same amount off every page"
+                >
+                  Use on all pages
+                </button>
+              </div>
+            )}
+  
+            {!cropping && showOptions && (
+              <div className="viewer-options">
+                <div className="swatches" role="group" aria-label="Colour">
+                  {COLORS.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      className="swatch"
+                      style={{ background: c }}
+                      aria-label={`Colour ${c}`}
+                      aria-pressed={activeColor === c}
+                      // Keep text that is being typed from losing focus.
+                      onMouseDown={(e) => activeEdit && e.preventDefault()}
+                      onClick={() => chooseColor(c)}
+                    />
+                  ))}
+                </div>
+                <label className="viewer-slider">
+                  <span>
+                    {controlKind === 'draw' ? 'Thickness' : 'Size'}{' '}
+                    <output>{sizeNow} {controlKind === 'sign' ? '%' : 'pt'}</output>
+                  </span>
+                  <input
+                    type="range"
+                    min={limits.min}
+                    max={limits.max}
+                    step={1}
+                    value={sizeNow}
+                    onChange={(e) => chooseSize(Number(e.target.value))}
+                    onPointerUp={commitSize}
+                    onKeyUp={commitSize}
+                    onBlur={commitSize}
+                  />
+                </label>
+                {mode === 'sign' && (
+                  <>
+                    <button type="button" className="btn" onClick={() => setPadOpen(true)}>
+                      {signature ? 'Draw a new signature' : 'Draw signature'}
+                    </button>
+                    {signature && (
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => {
+                          setSignature(null)
+                          saveSignature(null)
+                        }}
+                        title="Remove the signature saved in this browser"
+                      >
+                        Forget it
+                      </button>
+                    )}
+                  </>
+                )}
+                {selected && !activeEdit && (
+                  <button type="button" className="btn" onClick={removeSelected}>
+                    Delete
+                  </button>
+                )}
+              </div>
+            )}
+  
+            {badCharacters.length > 0 && (
+              <p className="viewer-warning" role="alert">
+                The PDF font cannot draw {badCharacters.join(' ')}. Letters such as ă, ș and ț are
+                not included.
+              </p>
+            )}
+          </div>
+        </header>
+  
+        <div ref={stage} className="viewer-stage">
+          {failed && <p className="viewer-error">Could not draw this page.</p>}
+          <div
+            ref={frame}
+            className={`viewer-frame viewer-frame--${mode}`}
+            style={shown ? { width: shown.w, height: shown.h } : { visibility: 'hidden' }}
+            onPointerDown={onFrameDown}
+            onPointerMove={onFrameMove}
+            onPointerUp={onFrameUp}
+            onPointerCancel={onFrameCancel}
+            onDoubleClick={onDoubleClick}
+          >
+            <canvas ref={canvas} />
+  
+            {outline && <i className="mark-outline" style={outline} />}
+  
+            {activeEdit && layout && (
+              <TextEditor
+                {...toFrame([activeEdit.x, activeEdit.y])}
+                rotation={layout.place.rotation}
+                size={activeEdit.size}
+                color={activeEdit.color}
+                fit={layout.fit}
+                text={activeEdit.text}
+                invalid={badCharacters.length > 0}
+                onChange={(text) => setEdit({ ...activeEdit, text })}
+                onCommit={commitEdit}
+                onCancel={() => setEdit(null)}
+              />
+            )}
+  
+            {cropping && (
+              <CropOverlay crop={current} frame={frame} onLive={setLive} onCommit={commitCrop} />
+            )}
+          </div>
         </div>
-      </header>
-
-      <div ref={stage} className="viewer-stage">
-        {failed && <p className="viewer-error">Could not draw this page.</p>}
-        <div
-          ref={frame}
-          className={`viewer-frame viewer-frame--${mode}`}
-          style={shown ? { width: shown.w, height: shown.h } : { visibility: 'hidden' }}
-          onPointerDown={onFrameDown}
-          onPointerMove={onFrameMove}
-          onPointerUp={onFrameUp}
-          onPointerCancel={onFrameCancel}
-          onDoubleClick={onDoubleClick}
-        >
-          <canvas ref={canvas} />
-
-          {outline && <i className="mark-outline" style={outline} />}
-
-          {activeEdit && layout && (
-            <TextEditor
-              {...toFrame([activeEdit.x, activeEdit.y])}
-              rotation={layout.place.rotation}
-              size={activeEdit.size}
-              color={activeEdit.color}
-              fit={layout.fit}
-              text={activeEdit.text}
-              invalid={badCharacters.length > 0}
-              onChange={(text) => setEdit({ ...activeEdit, text })}
-              onCommit={commitEdit}
-              onCancel={() => setEdit(null)}
-            />
-          )}
-
-          {cropping && (
-            <CropOverlay crop={current} frame={frame} onLive={setLive} onCommit={commitCrop} />
-          )}
-        </div>
-      </div>
-    </dialog>
+      </dialog>
+      {padOpen && (
+        <SignatureDialog
+          onClose={() => setPadOpen(false)}
+          onUse={(next, keep) => {
+            setSignature(next)
+            if (keep) saveSignature(next)
+            setPadOpen(false)
+          }}
+        />
+      )}
+    </>
   )
 }

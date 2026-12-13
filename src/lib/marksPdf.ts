@@ -1,5 +1,5 @@
 import { LineCapStyle, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
-import { BASELINE, LINE_HEIGHT, parseColor, textLines } from './marks'
+import { BASELINE, LINE_HEIGHT, parseColor, plainMarks, textLines } from './marks'
 import { toPageSpace, unsupportedCharacters, type Box } from './stamp'
 import type { Mark } from '../store/types'
 
@@ -35,7 +35,8 @@ export async function drawMarks(
   const place = (fx: number, fy: number, offset = 0, angle = 0) =>
     toPageSpace(box, rotation, { x: fx * width, y: height - fy * height - offset }, angle)
 
-  for (const mark of marks) {
+  // Signatures are written as the strokes they are made of.
+  for (const mark of plainMarks(marks, { width, height })) {
     const [r, g, b] = parseColor(mark.color)
     const color = rgb(r, g, b)
 

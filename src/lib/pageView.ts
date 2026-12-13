@@ -4,6 +4,7 @@ import { NO_CROP, rotateCrop } from './crop'
 import {
   BASELINE,
   LINE_HEIGHT,
+  plainMarks,
   rotatePoint,
   textLines,
   type Measure,
@@ -71,7 +72,11 @@ export function paintMarks(ctx: CanvasRenderingContext2D, marks: Mark[], place: 
     return [(x * place.width - place.originX) * place.scale, (y * place.height - place.originY) * place.scale]
   }
 
-  for (const mark of marks) {
+  // The page as it is stored, before our rotation, which marks are placed on.
+  const sideways = place.rotation % 180 !== 0
+  const stored = sideways ? { width: place.height, height: place.width } : { width: place.width, height: place.height }
+
+  for (const mark of plainMarks(marks, stored)) {
     ctx.save()
     ctx.fillStyle = mark.color
     ctx.strokeStyle = mark.color
