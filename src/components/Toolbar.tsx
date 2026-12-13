@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { download } from '../lib/download'
 import { exportPdf } from '../lib/exportPdf'
-import { suggestedName } from '../lib/naming'
-import { usePages } from '../store/pagesStore'
+import { loadBlank } from '../lib/loadFiles'
+import { baseName, suggestedName } from '../lib/naming'
+import { selectedInOrder, usePages } from '../store/pagesStore'
+import { Menu, MenuDivider, MenuItem } from './Menu'
 import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'
 
@@ -11,28 +13,52 @@ export function Toolbar() {
   const selected = usePages((s) => s.selected)
   const canUndo = usePages((s) => s.past.length > 0)
   const canRedo = usePages((s) => s.future.length > 0)
-  const { selectAll, clearSelection, rotate, remove, undo, redo } = usePages.getState()
+  const store = usePages.getState()
 
   const [exporting, setExporting] = useState(false)
-  const [exportError, setExportError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
   const [splitting, setSplitting] = useState(false)
 
   const hasSelection = selected.length > 0
 
-  async function save() {
-    const { pages, sources } = usePages.getState()
+  // Anything that builds a file shares the same busy and error handling.
+  async function build(task: () => Promise<void>, failure: string) {
     setExporting(true)
-    setExportError(null)
+    setError(null)
     try {
-      const bytes = await exportPdf(pages, sources)
-      download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
+      await task()
     } catch (err) {
       console.error(err)
-      setExportError('Could not build the PDF. One of the files may be damaged.')
+      setError(failure)
     } finally {
       setExporting(false)
     }
   }
+
+  const saveAll = () =>
+    build(async () => {
+      const { pages, sources } = usePages.getState()
+      const bytes = await exportPdf(pages, sources)
+      download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
+    }, 'Could not build the PDF. One of the files may be damaged.')
+
+  const extractSelected = () =>
+    build(async () => {
+      const { pages, sources, selected } = usePages.getState()
+      const chosen = selectedInOrder(pages, selected)
+      const bytes = await exportPdf(chosen, sources)
+      download(bytes as Uint8Array<ArrayBuffer>, `${baseName(chosen, sources)}-extract.pdf`)
+    }, 'Could not extract those pages. One of the files may be damaged.')
+
+  // A blank page goes after the last selected page, or at the end.
+  const addBlank = () =>
+    build(async () => {
+      const { pages, selected, addLoaded } = usePages.getState()
+      const chosen = selectedInOrder(pages, selected)
+      const at = chosen.length > 0 ? pages.indexOf(chosen[chosen.length - 1]) + 1 : pages.length
+      const blank = await loadBlank()
+      addLoaded(blank.sources, blank.pages, at)
+    }, 'Could not add a blank page.')
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Page actions">
@@ -42,14 +68,22 @@ export function Toolbar() {
       </p>
 
       <div className="toolbar-group">
-        <button type="button" className="btn" onClick={hasSelection ? clearSelection : selectAll}>
-          {hasSelection ? 'Clear selection' : 'Select all'}
-        </button>
+        <Menu label="Select">
+          <MenuItem onClick={store.selectAll}>Select all</MenuItem>
+          <MenuItem onClick={store.clearSelection} disabled={!hasSelection}>
+            Clear selection
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem onClick={() => store.selectParity('odd')}>Odd pages (1, 3, 5…)</MenuItem>
+          <MenuItem onClick={() => store.selectParity('even')}>Even pages (2, 4, 6…)</MenuItem>
+          <MenuItem onClick={store.invertSelection}>Invert selection</MenuItem>
+        </Menu>
+
         <button
           type="button"
           className="btn"
           disabled={!hasSelection}
-          onClick={() => rotate(selected, -90)}
+          onClick={() => store.rotate(selected, -90)}
         >
           Rotate left
         </button>
@@ -57,7 +91,7 @@ export function Toolbar() {
           type="button"
           className="btn"
           disabled={!hasSelection}
-          onClick={() => rotate(selected, 90)}
+          onClick={() => store.rotate(selected, 90)}
         >
           Rotate right
         </button>
@@ -65,17 +99,33 @@ export function Toolbar() {
           type="button"
           className="btn"
           disabled={!hasSelection}
-          onClick={() => remove(selected)}
+          onClick={() => store.remove(selected)}
         >
           Delete
         </button>
+
+        <Menu label="Arrange">
+          <MenuItem onClick={() => store.duplicate(selected)} disabled={!hasSelection}>
+            Duplicate selected
+          </MenuItem>
+          <MenuItem onClick={addBlank} disabled={exporting}>
+            Insert blank page
+          </MenuItem>
+          <MenuItem onClick={() => store.reverse(selected)} disabled={pageCount < 2}>
+            {selected.length >= 2 ? 'Reverse selected pages' : 'Reverse all pages'}
+          </MenuItem>
+          <MenuDivider />
+          <MenuItem onClick={extractSelected} disabled={!hasSelection || exporting}>
+            Extract selected as new PDF
+          </MenuItem>
+        </Menu>
       </div>
 
       <div className="toolbar-group">
-        <button type="button" className="btn" disabled={!canUndo} onClick={undo} title="Ctrl+Z">
+        <button type="button" className="btn" disabled={!canUndo} onClick={store.undo} title="Ctrl+Z">
           Undo
         </button>
-        <button type="button" className="btn" disabled={!canRedo} onClick={redo} title="Ctrl+Y">
+        <button type="button" className="btn" disabled={!canRedo} onClick={store.redo} title="Ctrl+Y">
           Redo
         </button>
       </div>
@@ -93,7 +143,7 @@ export function Toolbar() {
           type="button"
           className="btn btn--primary"
           disabled={pageCount === 0 || exporting}
-          onClick={save}
+          onClick={saveAll}
         >
           {exporting ? 'Building…' : 'Download PDF'}
         </button>
@@ -101,9 +151,9 @@ export function Toolbar() {
 
       <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
 
-      {exportError && (
+      {error && (
         <p className="toolbar-error" role="alert">
-          {exportError}
+          {error}
         </p>
       )}
     </div>
