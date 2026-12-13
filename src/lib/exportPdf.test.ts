@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import type { PageItem, Source } from '../store/types'
-import { exportPdf, suggestedName } from './exportPdf'
+import { exportGroups, exportPdf, suggestedName } from './exportPdf'
 
 // Each page gets its own width, which lets the tests tell pages apart
 // without having to read any text back out of the output.
@@ -48,6 +48,39 @@ describe('exportPdf', () => {
     const a = await makeSource('a', 'a.pdf', [100, 110])
     const out = await exportPdf([item('a', 0, 90), item('a', 1, 270)], { a })
     expect((await inspect(out)).map((p) => p.rotation)).toEqual([90, 270])
+  })
+})
+
+describe('exportGroups', () => {
+  it('writes one file per group, each in its own order', async () => {
+    const a = await makeSource('a', 'a.pdf', [100, 110, 120, 130])
+    const b = await makeSource('b', 'b.pdf', [200, 210])
+
+    const files = await exportGroups(
+      [
+        [item('a', 2), item('a', 0)],
+        [item('b', 1)],
+        [item('a', 3), item('b', 0)],
+      ],
+      { a, b },
+    )
+
+    expect(files).toHaveLength(3)
+    expect((await inspect(files[0])).map((p) => p.width)).toEqual([120, 100])
+    expect((await inspect(files[1])).map((p) => p.width)).toEqual([210])
+    expect((await inspect(files[2])).map((p) => p.width)).toEqual([130, 200])
+  })
+
+  it('reports progress after each file', async () => {
+    const a = await makeSource('a', 'a.pdf', [100, 110])
+    const seen: [number, number][] = []
+    await exportGroups([[item('a', 0)], [item('a', 1)]], { a }, (done, total) =>
+      seen.push([done, total]),
+    )
+    expect(seen).toEqual([
+      [1, 2],
+      [2, 2],
+    ])
   })
 })
 
