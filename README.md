@@ -6,12 +6,16 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 
 ## Using it
 
-- Drop files anywhere on the drop zone, or use "Choose files".
+- Drop files anywhere on the page, or use "Choose PDFs". Anything that is not a PDF is skipped and named in a message.
 - Drag a page to move it. With the keyboard, focus a page, press Space, use the arrow keys, press Space again.
 - Click a page to select it. Selected pages can be rotated or deleted from the toolbar.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
 - "Download PDF" writes the result in the order shown.
 - "Split…" cuts the pages, in the order shown, into several files: one per page, a new file every N pages, or custom ranges such as `1-3, 5, 7-9`. The parts come back in a ZIP.
+
+When pages from several files are in the grid, each page shows which file it came from, with a tint per file. The page asks before you leave it while there are edits, since nothing is saved between visits.
+
+The theme follows your system by default, and the button in the header cycles system, light and dark.
 
 ## How it works
 
@@ -40,6 +44,10 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
 
+## Design
+
+The colors, type and component style come from my portfolio, [octavianmironescu.com](https://octavianmironescu.com): black surfaces, one amber accent, Noto Sans with JetBrains Mono for small details, and pill-shaped outline buttons. The values live in `src/styles/tokens.css`, and the fonts are bundled rather than loaded from a CDN.
+
 ## Stack
 
-React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, fflate, Vitest.
+React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, fflate, Vitest, with Noto Sans and JetBrains Mono.
