@@ -1,0 +1,161 @@
+import type { DrawMark, Mark, TextMark } from '../store/types'
+
+export type Point = [number, number]
+
+// Where the first line's baseline sits below the top of a text mark, and
+// how far apart lines are, both as a multiple of the font size. The canvas,
+// the editor and the PDF all use these, so text lands in the same place.
+export const BASELINE = 0.95
+export const LINE_HEIGHT = 1.2
+
+export const COLORS = ['#111111', '#d93025', '#1a73e8', '#188038', '#f29900']
+
+export const TEXT_SIZES = { min: 8, max: 72, default: 18 }
+export const PEN_WIDTHS = { min: 1, max: 14, default: 3 }
+
+/** The width in points of one line of text at the given size. */
+export type Measure = (line: string, size: number) => number
+
+/** A page's size in points, as seen with no rotation of ours applied. */
+export type PageSize = { width: number; height: number }
+
+export type Bounds = { left: number; top: number; right: number; bottom: number }
+
+/**
+ * A point on the page as it looks after being turned clockwise by
+ * `degrees`. A top left corner ends up top right after a quarter turn.
+ */
+export function rotatePoint([x, y]: Point, degrees: number): Point {
+  switch (((degrees % 360) + 360) % 360) {
+    case 90:
+      return [1 - y, x]
+    case 180:
+      return [1 - x, 1 - y]
+    case 270:
+      return [y, 1 - x]
+    default:
+      return [x, y]
+  }
+}
+
+/** The opposite of `rotatePoint`: from the page as seen back to how it is stored. */
+export const unrotatePoint = (point: Point, degrees: number): Point => rotatePoint(point, 360 - degrees)
+
+export const textLines = (text: string) => text.split('\n')
+
+/** Size of a text mark in points. */
+export function textExtent(mark: TextMark, measure: Measure) {
+  const lines = textLines(mark.text)
+  return {
+    width: Math.max(...lines.map((line) => measure(line, mark.size)), 0),
+    height: lines.length * LINE_HEIGHT * mark.size,
+  }
+}
+
+/** The box around a mark, as fractions of the page. */
+export function markBounds(mark: Mark, measure: Measure, page: PageSize): Bounds {
+  if (mark.kind === 'text') {
+    const { width, height } = textExtent(mark, measure)
+    return {
+      left: mark.x,
+      top: mark.y,
+      right: mark.x + width / page.width,
+      bottom: mark.y + height / page.height,
+    }
+  }
+
+  const xs = mark.points.map((p) => p[0])
+  const ys = mark.points.map((p) => p[1])
+  const padX = mark.width / 2 / page.width
+  const padY = mark.width / 2 / page.height
+  return {
+    left: Math.min(...xs) - padX,
+    top: Math.min(...ys) - padY,
+    right: Math.max(...xs) + padX,
+    bottom: Math.max(...ys) + padY,
+  }
+}
+
+// Distance in points from a point to a line segment.
+function distanceToSegment(p: Point, a: Point, b: Point) {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const lengthSquared = dx * dx + dy * dy
+  const t =
+    lengthSquared === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / lengthSquared))
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+}
+
+/**
+ * The topmost mark under a point, if any. `slack` is how many points away
+ * from a line still counts as touching it, which makes thin strokes
+ * possible to grab.
+ */
+export function markAt(
+  marks: Mark[],
+  point: Point,
+  measure: Measure,
+  page: PageSize,
+  slack: number,
+): Mark | undefined {
+  const at: Point = [point[0] * page.width, point[1] * page.height]
+
+  for (const mark of [...marks].reverse()) {
+    if (mark.kind === 'text') {
+      const b = markBounds(mark, measure, page)
+      const reach = slack / 2
+      if (
+        at[0] >= b.left * page.width - reach &&
+        at[0] <= b.right * page.width + reach &&
+        at[1] >= b.top * page.height - reach &&
+        at[1] <= b.bottom * page.height + reach
+      ) {
+        return mark
+      }
+      continue
+    }
+
+    const points = mark.points.map((p): Point => [p[0] * page.width, p[1] * page.height])
+    const reach = mark.width / 2 + slack
+    const hit =
+      points.length === 1
+        ? Math.hypot(at[0] - points[0][0], at[1] - points[0][1]) <= reach
+        : points.some((p, i) => i > 0 && distanceToSegment(at, points[i - 1], p) <= reach)
+    if (hit) return mark
+  }
+  return undefined
+}
+
+/** The mark moved by a fraction of the page's width and height. */
+export function moveMark<T extends Mark>(mark: T, dx: number, dy: number): T {
+  if (mark.kind === 'text') return { ...mark, x: mark.x + dx, y: mark.y + dy }
+  return { ...mark, points: mark.points.map(([x, y]): Point => [x + dx, y + dy]) } as T
+}
+
+/**
+ * Drops points that are closer than `minDistance` (a fraction of the page)
+ * to the last one kept, so a stroke drawn with a mouse does not become
+ * thousands of tiny segments. The last point is always kept.
+ */
+export function thinStroke(points: Point[], minDistance: number): Point[] {
+  if (points.length < 3) return points
+  const kept: Point[] = [points[0]]
+  for (const p of points.slice(1, -1)) {
+    const last = kept[kept.length - 1]
+    if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= minDistance) kept.push(p)
+  }
+  kept.push(points[points.length - 1])
+  return kept
+}
+
+/** `#rrggbb` as red, green and blue between 0 and 1. */
+export function parseColor(hex: string): [number, number, number] {
+  const n = Number.parseInt(hex.replace('#', ''), 16)
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+export const isBlank = (mark: Mark) => mark.kind === 'text' && mark.text.trim() === ''
+
+export const isDrawMark = (mark: Mark): mark is DrawMark => mark.kind === 'draw'

@@ -24,6 +24,31 @@ export type Crop = {
   bottom: number
 }
 
+// Things added on top of a page. Positions are fractions of the page's
+// width and height, from its top left, measured on the page as the PDF
+// itself shows it and before our rotation, the same as `Crop`. Sizes are in
+// PDF points, so a mark keeps its size relative to the page.
+export type TextMark = {
+  id: string
+  kind: 'text'
+  // Top left corner of the first line.
+  x: number
+  y: number
+  text: string
+  size: number
+  color: string
+}
+
+export type DrawMark = {
+  id: string
+  kind: 'draw'
+  points: [number, number][]
+  width: number
+  color: string
+}
+
+export type Mark = TextMark | DrawMark
+
 // One page in the working document. This is what the grid shows and what
 // export walks through; the PDFs themselves are only touched on export.
 export type PageItem = {
@@ -32,4 +57,5 @@ export type PageItem = {
   pageIndex: number
   rotation: Rotation
   crop?: Crop
+  marks?: Mark[]
 }

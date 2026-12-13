@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { selectedInOrder, usePages } from './pagesStore'
-import type { PageItem } from './types'
+import type { Mark, PageItem } from './types'
 
 const page = (id: string, rotation: PageItem['rotation'] = 0): PageItem => ({
   id,
@@ -85,6 +85,42 @@ describe('setCrop', () => {
     expect(first.crop).toEqual(crop)
     expect(copy.crop).toEqual(crop)
     expect(copy.rotation).toBe(90)
+  })
+})
+
+describe('setMarks', () => {
+  const note: Mark = { id: 'm1', kind: 'text', x: 0.1, y: 0.1, text: 'hi', size: 18, color: '#111111' }
+
+  it('puts marks on one page and can be undone', () => {
+    usePages.getState().setMarks('b', [note])
+    expect(usePages.getState().pages.map((p) => p.marks?.length)).toEqual([undefined, 1, undefined, undefined])
+
+    usePages.getState().undo()
+    expect(usePages.getState().pages[1].marks).toBeUndefined()
+  })
+
+  it('leaves no empty list behind when the last mark goes', () => {
+    usePages.getState().setMarks('a', [note])
+    usePages.getState().setMarks('a', [])
+    expect('marks' in usePages.getState().pages[0]).toBe(false)
+  })
+
+  it('adds no history when the list is the same one', () => {
+    const marks = [note]
+    usePages.getState().setMarks('a', marks)
+    usePages.getState().setMarks('a', marks)
+    expect(usePages.getState().past).toHaveLength(1)
+  })
+
+  it('ignores a page that does not exist', () => {
+    usePages.getState().setMarks('nope', [note])
+    expect(usePages.getState().past).toHaveLength(0)
+  })
+
+  it('is copied along when a page is duplicated', () => {
+    usePages.getState().setMarks('a', [note])
+    usePages.getState().duplicate(['a'])
+    expect(usePages.getState().pages[1].marks).toEqual([note])
   })
 })
 

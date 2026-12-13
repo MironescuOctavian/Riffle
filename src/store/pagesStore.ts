@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { Crop, PageItem, Rotation, Source } from './types'
+import type { Crop, Mark, PageItem, Rotation, Source } from './types'
 
 const HISTORY_LIMIT = 100
 
@@ -18,6 +18,8 @@ type PagesState = {
   rotate: (ids: string[], by: 90 | -90) => void
   /** Sets the crop of the given pages, or clears it when none is given. */
   setCrop: (ids: string[], crop: Crop | undefined) => void
+  /** Replaces the marks drawn on one page. An empty list clears them. */
+  setMarks: (id: string, marks: Mark[]) => void
   remove: (ids: string[]) => void
   /** Puts a copy right after each given page and selects the copies. */
   duplicate: (ids: string[]) => void
@@ -116,6 +118,20 @@ export const usePages = create<PagesState>((set) => {
             if (!target.has(p.id)) return p
             const { crop: _old, ...rest } = p
             return crop ? { ...rest, crop } : rest
+          }),
+        )
+      }),
+
+    setMarks: (id, marks) =>
+      set((state) => {
+        const current = state.pages.find((p) => p.id === id)
+        if (!current || (current.marks ?? []) === marks) return state
+        return commit(
+          state,
+          state.pages.map((p) => {
+            if (p.id !== id) return p
+            const { marks: _old, ...rest } = p
+            return marks.length > 0 ? { ...rest, marks } : rest
           }),
         )
       }),
