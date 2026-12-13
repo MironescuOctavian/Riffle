@@ -65,20 +65,3 @@ async function build(pages: PageItem[], load: (id: string) => Promise<PDFDocumen
 
   return out.save()
 }
-
-// What to call the output: the original name for a single file, "merged"
-// when several files went in.
-export function baseName(pages: PageItem[], sources: Sources) {
-  const ids = new Set(pages.map((p) => p.sourceId))
-  if (ids.size === 1) {
-    const [id] = ids
-    return sources[id].name.replace(/\.pdf$/i, '')
-  }
-  return 'merged'
-}
-
-export function suggestedName(pages: PageItem[], sources: Sources) {
-  const single = new Set(pages.map((p) => p.sourceId)).size === 1
-  const base = baseName(pages, sources)
-  return single ? `${base}-edited.pdf` : `${base}.pdf`
-}

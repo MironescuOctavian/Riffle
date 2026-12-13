@@ -16,7 +16,7 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
       const bytes = new Uint8Array(await file.arrayBuffer())
       const doc = await openDocument(id, bytes)
 
-      result.sources.push({ id, name: file.name, bytes, pageCount: doc.numPages })
+      result.sources.push({ id, name: file.name, kind: 'pdf', bytes, pageCount: doc.numPages })
       for (let i = 0; i < doc.numPages; i++) {
         result.pages.push({
           id: crypto.randomUUID(),

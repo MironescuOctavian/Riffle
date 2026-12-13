@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { download } from '../lib/download'
-import { exportPdf, suggestedName } from '../lib/exportPdf'
+import { exportPdf } from '../lib/exportPdf'
+import { suggestedName } from '../lib/naming'
 import { usePages } from '../store/pagesStore'
 import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'

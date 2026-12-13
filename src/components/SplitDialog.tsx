@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { download } from '../lib/download'
-import { baseName, exportGroups } from '../lib/exportPdf'
+import { exportGroups } from '../lib/exportPdf'
+import { baseName } from '../lib/naming'
 import { planSplit, splitFileNames, type SplitMode } from '../lib/split'
 import { zipFiles } from '../lib/zip'
 import { usePages } from '../store/pagesStore'

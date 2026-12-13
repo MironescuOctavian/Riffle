@@ -1,14 +1,14 @@
 import { PDFDocument } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import type { PageItem, Source } from '../store/types'
-import { exportGroups, exportPdf, suggestedName } from './exportPdf'
+import { exportGroups, exportPdf } from './exportPdf'
 
 // Each page gets its own width, which lets the tests tell pages apart
 // without having to read any text back out of the output.
 async function makeSource(id: string, name: string, widths: number[]): Promise<Source> {
   const doc = await PDFDocument.create()
   for (const w of widths) doc.addPage([w, 200])
-  return { id, name, bytes: await doc.save(), pageCount: widths.length }
+  return { id, name, kind: 'pdf', bytes: await doc.save(), pageCount: widths.length }
 }
 
 const item = (
@@ -81,18 +81,5 @@ describe('exportGroups', () => {
       [1, 2],
       [2, 2],
     ])
-  })
-})
-
-describe('suggestedName', () => {
-  it('names a single-file edit after the original', async () => {
-    const a = await makeSource('a', 'Report.PDF', [100])
-    expect(suggestedName([item('a', 0)], { a })).toBe('Report-edited.pdf')
-  })
-
-  it('calls a multi-file result merged', async () => {
-    const a = await makeSource('a', 'a.pdf', [100])
-    const b = await makeSource('b', 'b.pdf', [100])
-    expect(suggestedName([item('a', 0), item('b', 0)], { a, b })).toBe('merged.pdf')
   })
 })

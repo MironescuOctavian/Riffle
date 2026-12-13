@@ -13,6 +13,7 @@ import {
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable'
 import { useMemo } from 'react'
+import { contentSourceIds } from '../lib/naming'
 import { sourceColor } from '../lib/sourceColor'
 import { usePages } from '../store/pagesStore'
 import { SortableThumb } from './SortableThumb'
@@ -25,7 +26,7 @@ export function PageGrid() {
 
   // Name the origin of each page only when it is not obvious, that is when
   // pages from more than one file are in the grid.
-  const showOrigin = useMemo(() => new Set(pages.map((p) => p.sourceId)).size > 1, [pages])
+  const showOrigin = useMemo(() => contentSourceIds(pages, sources).length > 1, [pages, sources])
   const sourceOrder = useMemo(() => Object.keys(sources), [sources])
 
   const sensors = useSensors(
