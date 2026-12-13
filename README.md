@@ -1,0 +1,45 @@
+# riffle
+
+Reorder, rotate, delete and merge PDF pages in the browser. Nothing is uploaded: the files are read, edited and saved on your own machine.
+
+Drop one PDF to rearrange its pages, or several to merge them. Every page is a thumbnail you can drag around.
+
+## Using it
+
+- Drop files anywhere on the drop zone, or use "Choose files".
+- Drag a page to move it. With the keyboard, focus a page, press Space, use the arrow keys, press Space again.
+- Click a page to select it. Selected pages can be rotated or deleted from the toolbar.
+- `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
+- "Download PDF" writes the result in the order shown.
+
+## How it works
+
+Two libraries, because they do different jobs:
+
+- [pdf.js](https://mozilla.github.io/pdf.js/) draws the thumbnails. A page is only rendered once it scrolls close to the viewport.
+- [pdf-lib](https://pdf-lib.js.org/) builds the output file.
+
+The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
+
+State lives in a small [Zustand](https://zustand.docs.pmnd.rs/) store (`src/store`). Drag and drop uses [dnd-kit](https://dndkit.com/).
+
+## Running it
+
+```
+pnpm install
+pnpm dev
+```
+
+Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
+
+## Not done yet
+
+- Splitting into several files, and ZIP download
+- Exporting runs on the main thread, so a very large merge will freeze the page for a moment
+- Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
+- Password-protected PDFs are rejected with a message instead of prompting for the password
+- Compression
+
+## Stack
+
+React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, Vitest.
