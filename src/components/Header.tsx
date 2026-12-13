@@ -1,10 +1,36 @@
+import { LockIcon } from './icons'
+import { ThemeToggle } from './ThemeToggle'
 import './Header.css'
+
+function Mark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M7 3h13l6 6v20H7z" fill="var(--accent)" />
+      <path d="M20 3v6h6z" fill="var(--accent-deep)" />
+      <path d="M11 15h11M11 19h11M11 23h7" stroke="#000" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
 
 export function Header() {
   return (
     <header className="header">
-      <span className="wordmark">riffle</span>
-      <span className="header-note">Files stay on your device.</span>
+      <div className="header-inner">
+        <a className="brand" href="/" aria-label="Riffle, home">
+          <Mark />
+          <span className="brand-name">
+            Riffle<span className="brand-dot">.</span>
+          </span>
+        </a>
+
+        <div className="header-actions">
+          <span className="privacy">
+            <LockIcon />
+            <span className="privacy-text">Files stay on your device</span>
+          </span>
+          <ThemeToggle />
+        </div>
+      </div>
     </header>
   )
 }

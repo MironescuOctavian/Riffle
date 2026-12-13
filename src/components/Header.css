@@ -1,19 +1,76 @@
 .header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-h);
+  border-bottom: 1px solid var(--line);
+  background: var(--header-bg);
+  backdrop-filter: blur(10px);
+}
+
+.header-inner {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
-  border-bottom: 1px solid var(--rule);
+  max-width: var(--container);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
 
-.wordmark {
-  font-family: var(--serif);
-  font-size: 1.5rem;
-  font-style: italic;
-  letter-spacing: -0.01em;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
 }
 
-.header-note {
-  color: var(--ink-soft);
-  font-size: 0.875rem;
+.brand-mark {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.brand-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand-dot {
+  color: var(--accent-text);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.privacy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--accent-deep) 70%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+}
+
+.privacy svg {
+  color: var(--accent-text);
+}
+
+@media (max-width: 36rem) {
+  .privacy {
+    width: 2.25rem;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .privacy-text {
+    display: none;
+  }
 }
