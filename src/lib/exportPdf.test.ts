@@ -51,6 +51,31 @@ describe('exportPdf', () => {
   })
 })
 
+describe('exportPdf with repeated pages', () => {
+  it('writes a page twice when it appears twice', async () => {
+    const a = await makeSource('a', 'a.pdf', [100, 110])
+    const out = await exportPdf(
+      [item('a', 0), { ...item('a', 0), id: 'copy' }, item('a', 1, 90)],
+      { a },
+    )
+
+    expect(await inspect(out)).toEqual([
+      { width: 100, rotation: 0 },
+      { width: 100, rotation: 0 },
+      { width: 110, rotation: 90 },
+    ])
+  })
+
+  it('rotates each copy on its own', async () => {
+    const a = await makeSource('a', 'a.pdf', [100])
+    const out = await exportPdf(
+      [item('a', 0, 90), { ...item('a', 0, 270), id: 'copy' }],
+      { a },
+    )
+    expect((await inspect(out)).map((p) => p.rotation)).toEqual([90, 270])
+  })
+})
+
 describe('exportGroups', () => {
   it('writes one file per group, each in its own order', async () => {
     const a = await makeSource('a', 'a.pdf', [100, 110, 120, 130])

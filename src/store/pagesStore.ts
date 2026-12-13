@@ -12,13 +12,23 @@ type PagesState = {
   past: PageItem[][]
   future: PageItem[][]
 
-  addLoaded: (sources: Source[], pages: PageItem[]) => void
+  /** Adds pages, at the end unless an index is given. */
+  addLoaded: (sources: Source[], pages: PageItem[], at?: number) => void
   movePage: (fromIndex: number, toIndex: number) => void
   rotate: (ids: string[], by: 90 | -90) => void
   remove: (ids: string[]) => void
+  /** Puts a copy right after each given page and selects the copies. */
+  duplicate: (ids: string[]) => void
+  /**
+   * Reverses the given pages among the places they occupy. With fewer than
+   * two pages given, reverses the whole document.
+   */
+  reverse: (ids: string[]) => void
 
   toggleSelected: (id: string) => void
   selectAll: () => void
+  selectParity: (parity: 'odd' | 'even') => void
+  invertSelection: () => void
   clearSelection: () => void
 
   undo: () => void
@@ -27,6 +37,12 @@ type PagesState = {
 
 const turn = (current: Rotation, by: 90 | -90) =>
   (((current + by) % 360) + 360) % 360 as Rotation
+
+/** The selected pages, in the order they appear in the grid. */
+export function selectedInOrder(pages: PageItem[], selected: string[]): PageItem[] {
+  const chosen = new Set(selected)
+  return pages.filter((p) => chosen.has(p.id))
+}
 
 export const usePages = create<PagesState>((set) => {
   // Every edit to the page list goes through here so it lands in history.
@@ -47,14 +63,19 @@ export const usePages = create<PagesState>((set) => {
     past: [],
     future: [],
 
-    addLoaded: (sources, pages) =>
-      set((state) => ({
-        sources: {
-          ...state.sources,
-          ...Object.fromEntries(sources.map((s) => [s.id, s])),
-        },
-        ...commit(state, [...state.pages, ...pages]),
-      })),
+    addLoaded: (sources, pages, at) =>
+      set((state) => {
+        const next = state.pages.slice()
+        const index = Math.min(Math.max(at ?? next.length, 0), next.length)
+        next.splice(index, 0, ...pages)
+        return {
+          sources: {
+            ...state.sources,
+            ...Object.fromEntries(sources.map((s) => [s.id, s])),
+          },
+          ...commit(state, next),
+        }
+      }),
 
     movePage: (fromIndex, toIndex) =>
       set((state) => {
@@ -87,6 +108,35 @@ export const usePages = create<PagesState>((set) => {
         )
       }),
 
+    duplicate: (ids) =>
+      set((state) => {
+        const target = new Set(ids)
+        const copies: string[] = []
+        const pages = state.pages.flatMap((p) => {
+          if (!target.has(p.id)) return [p]
+          const copy = { ...p, id: crypto.randomUUID() }
+          copies.push(copy.id)
+          return [p, copy]
+        })
+        if (copies.length === 0) return state
+        return { ...commit(state, pages), selected: copies }
+      }),
+
+    reverse: (ids) =>
+      set((state) => {
+        const target = new Set(ids)
+        const chosen = state.pages.flatMap((p, i) => (target.has(p.id) ? [i] : []))
+        const slots = chosen.length >= 2 ? chosen : state.pages.map((_, i) => i)
+        if (slots.length < 2) return state
+
+        const reversed = slots.map((i) => state.pages[i]).reverse()
+        const pages = state.pages.slice()
+        slots.forEach((slot, k) => {
+          pages[slot] = reversed[k]
+        })
+        return commit(state, pages)
+      }),
+
     toggleSelected: (id) =>
       set((state) => ({
         selected: state.selected.includes(id)
@@ -95,6 +145,20 @@ export const usePages = create<PagesState>((set) => {
       })),
 
     selectAll: () => set((state) => ({ selected: state.pages.map((p) => p.id) })),
+
+    // Parity counts positions as shown in the grid, starting at page 1.
+    selectParity: (parity) =>
+      set((state) => ({
+        selected: state.pages
+          .filter((_, i) => (parity === 'odd' ? i % 2 === 0 : i % 2 === 1))
+          .map((p) => p.id),
+      })),
+
+    invertSelection: () =>
+      set((state) => {
+        const chosen = new Set(state.selected)
+        return { selected: state.pages.filter((p) => !chosen.has(p.id)).map((p) => p.id) }
+      }),
 
     clearSelection: () => set({ selected: [] }),
 
