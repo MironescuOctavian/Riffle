@@ -1,0 +1,118 @@
+import { COLORS } from '../lib/marks'
+import { isCropped } from '../lib/crop'
+import type { Crop } from '../store/types'
+
+type CropProps = {
+  crop: Crop | undefined
+  // Whether there are other pages to copy the crop to.
+  canCopy: boolean
+  onReset: () => void
+  onCopyToAll: () => void
+}
+
+export function CropActions({ crop, canCopy, onReset, onCopyToAll }: CropProps) {
+  return (
+    <div className="viewer-options">
+      <button type="button" className="btn" disabled={!isCropped(crop)} onClick={onReset}>
+        Reset crop
+      </button>
+      <button
+        type="button"
+        className="btn"
+        disabled={!isCropped(crop) || !canCopy}
+        onClick={onCopyToAll}
+        title="Cut the same amount off every page"
+      >
+        Use on all pages
+      </button>
+    </div>
+  )
+}
+
+type MarkProps = {
+  color: string
+  onColor: (color: string) => void
+  // True while text is being typed, when clicking here must not take focus
+  // away from the box.
+  keepFocus: boolean
+  slider: { label: string; unit: string; min: number; max: number; value: number }
+  onSize: (value: number) => void
+  onSizeEnd: () => void
+  // Only in the signature tool.
+  signature?: { saved: boolean; onDraw: () => void; onForget: () => void }
+  onDelete?: () => void
+}
+
+// Colour, size and the buttons that go with the tool in use.
+export function MarkOptions({
+  color,
+  onColor,
+  keepFocus,
+  slider,
+  onSize,
+  onSizeEnd,
+  signature,
+  onDelete,
+}: MarkProps) {
+  return (
+    <div className="viewer-options">
+      <div className="swatches" role="group" aria-label="Colour">
+        {COLORS.map((c) => (
+          <button
+            key={c}
+            type="button"
+            className="swatch"
+            style={{ background: c }}
+            aria-label={`Colour ${c}`}
+            aria-pressed={color === c}
+            onMouseDown={(e) => keepFocus && e.preventDefault()}
+            onClick={() => onColor(c)}
+          />
+        ))}
+      </div>
+
+      <label className="viewer-slider">
+        <span>
+          {slider.label} <output>{slider.value} {slider.unit}</output>
+        </span>
+        <input
+          type="range"
+          aria-label={slider.label}
+          min={slider.min}
+          max={slider.max}
+          step={1}
+          value={slider.value}
+          onChange={(e) => onSize(Number(e.target.value))}
+          // A slider produces a value for every step. They are shown as they
+          // come and written to the page once, when it is let go.
+          onPointerUp={onSizeEnd}
+          onKeyUp={onSizeEnd}
+          onBlur={onSizeEnd}
+        />
+      </label>
+
+      {signature && (
+        <>
+          <button type="button" className="btn" onClick={signature.onDraw}>
+            {signature.saved ? 'Draw a new signature' : 'Draw signature'}
+          </button>
+          {signature.saved && (
+            <button
+              type="button"
+              className="btn"
+              onClick={signature.onForget}
+              title="Remove the signature saved in this browser"
+            >
+              Forget it
+            </button>
+          )}
+        </>
+      )}
+      {onDelete && (
+        <button type="button" className="btn" onClick={onDelete}>
+          Delete
+        </button>
+      )}
+    </div>
+  )
+}
