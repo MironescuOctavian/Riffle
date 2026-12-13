@@ -30,7 +30,8 @@ export function PageThumb({ page, number }: Props) {
       if (cancelled) return
 
       // Some PDFs carry their own rotation, ours is applied on top of it.
-      const rotation = (pdfPage.rotate + page.rotation) % 360      const base = pdfPage.getViewport({ scale: 1, rotation })
+      const rotation = (pdfPage.rotate + page.rotation) % 360
+      const base = pdfPage.getViewport({ scale: 1, rotation })
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       const viewport = pdfPage.getViewport({
         scale: (THUMB_WIDTH * dpr) / base.width,
