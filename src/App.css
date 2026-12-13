@@ -3,3 +3,12 @@
   margin: 0 auto;
   padding: 2rem 1.5rem 4rem;
 }
+
+.problems {
+  margin: 1rem 0 0;
+  padding: 0.6rem 0.9rem;
+  list-style: none;
+  border-left: 3px solid var(--mark);
+  background: var(--mark-soft);
+  font-size: 0.9375rem;
+}

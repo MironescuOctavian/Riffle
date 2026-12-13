@@ -1,0 +1,77 @@
+import { useEffect, useRef, useState } from 'react'
+import { getOpenDocument } from '../lib/pdfjs'
+import type { PageItem } from '../store/types'
+import './PageThumb.css'
+
+const THUMB_WIDTH = 220
+
+type Props = {
+  page: PageItem
+  number: number
+}
+
+export function PageThumb({ page, number }: Props) {
+  const box = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  // Until the page is measured, guess A4 so the grid does not jump around.
+  const [ratio, setRatio] = useState(1 / 1.414)
+
+  useEffect(() => {
+    const el = box.current
+    const target = canvas.current
+    if (!el || !target) return
+
+    let cancelled = false
+    let render: { cancel: () => void } | undefined
+
+    async function draw(canvasEl: HTMLCanvasElement) {
+      const doc = await getOpenDocument(page.sourceId)
+      const pdfPage = await doc.getPage(page.pageIndex + 1)
+      if (cancelled) return
+
+      const base = pdfPage.getViewport({ scale: 1 })
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const viewport = pdfPage.getViewport({ scale: (THUMB_WIDTH * dpr) / base.width })
+
+      canvasEl.width = Math.floor(viewport.width)
+      canvasEl.height = Math.floor(viewport.height)
+      setRatio(base.width / base.height)
+
+      const task = pdfPage.render({ canvas: canvasEl, viewport })
+      render = task
+      try {
+        await task.promise
+      } catch (err) {
+        if (err instanceof Error && err.name === 'RenderingCancelledException') return
+        throw err
+      }
+    }
+
+    // Only paint pages that are close to being on screen. A 300 page
+    // document would otherwise render everything up front.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        void draw(target)
+      },
+      { rootMargin: '300px' },
+    )
+    observer.observe(el)
+
+    return () => {
+      cancelled = true
+      observer.disconnect()
+      render?.cancel()
+    }
+  }, [page.sourceId, page.pageIndex])
+
+  return (
+    <figure className="thumb">
+      <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
+        <canvas ref={canvas} />
+      </div>
+      <figcaption>{number}</figcaption>
+    </figure>
+  )
+}
