@@ -1,5 +1,6 @@
 import type { PageItem } from '../store/types'
 import { getOpenDocument } from './pdfjs'
+import { yieldToBrowser } from './yieldToBrowser'
 
 export type ImageFormat = 'png' | 'jpeg'
 export type Dpi = 72 | 150 | 300
@@ -53,7 +54,14 @@ async function renderPage(
   canvas.height = Math.floor(viewport.height)
 
   // pdf.js paints onto white by default, which is also what JPEG needs.
-  await pdfPage.render({ canvas, viewport }).promise
+  //
+  // The print intent is deliberate. Display renders are paced with
+  // requestAnimationFrame, which browsers pause or slow to about one a
+  // second when the tab is in the background, so a long export would stall
+  // the moment the user switched tabs. Print renders are not paced that
+  // way. It also leaves out annotations that are marked as not printable,
+  // which is what you want in an exported image.
+  await pdfPage.render({ canvas, viewport, intent: 'print' }).promise
 
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
@@ -79,7 +87,7 @@ export async function exportImages(
     images.push(await renderPage(page, format, dpi))
     onProgress?.(images.length, pages.length)
     // Let the browser paint between pages so progress can show.
-    await new Promise((resolve) => setTimeout(resolve))
+    await yieldToBrowser()
   }
   return images
 }

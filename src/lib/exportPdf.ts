@@ -1,5 +1,6 @@
 import { PDFDocument, degrees } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
+import { yieldToBrowser } from './yieldToBrowser'
 
 type Sources = Record<string, Source>
 
@@ -32,7 +33,7 @@ export async function exportGroups(
     results.push(await build(group, load))
     onProgress?.(results.length, groups.length)
     // Let the browser paint between files so progress can actually show.
-    await new Promise((resolve) => setTimeout(resolve))
+    await yieldToBrowser()
   }
   return results
 }
