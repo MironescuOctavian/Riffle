@@ -11,8 +11,13 @@ const THINGS_YOU_CAN_DO = [
   'Merge',
   'Reorder',
   'Rotate',
-  'Delete',
-  'Duplicate',
+  'Crop',
+  'Add text',
+  'Draw',
+  'Sign',
+  'Find text',
+  'Page numbers',
+  'Watermark',
   'Images to PDF',
   'Split to ZIP',
   'Undo anything',
@@ -24,11 +29,12 @@ export function Hero({ onFiles, busy, dragging }: Props) {
       <div className="hero-copy">
         <p className="eyebrow">PDF toolkit · Runs in your browser</p>
         <h1>
-          Reorder, merge and split <span className="hero-accent">PDF pages.</span>
+          Rearrange, mark up and sign <span className="hero-accent">PDFs.</span>
         </h1>
         <p className="hero-lede">
-          Drop in one PDF to rearrange its pages, or several to merge them. Photos and scans
-          become pages too. Nothing is uploaded: every step happens on your device.
+          Reorder, merge and split pages. Crop them, write or draw on them, sign them, search
+          them. Photos and scans become pages too. Nothing is uploaded: every step happens on
+          your device.
         </p>
 
         <DropZone onFiles={onFiles} busy={busy} dragging={dragging} />

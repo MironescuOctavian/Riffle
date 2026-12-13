@@ -44,3 +44,8 @@ input {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* Behind a dialog the page should not scroll along. */
+body:has(dialog[open]) {
+  overflow: hidden;
+}

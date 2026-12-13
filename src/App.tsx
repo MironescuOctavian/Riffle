@@ -51,7 +51,12 @@ export default function App() {
         <main className="workspace">
           <DropZone onFiles={handleFiles} compact busy={loading} dragging={dragging} />
           <Problems items={problems} />
+          <h1 className="visually-hidden">Your pages</h1>
           <Toolbar />
+          <p className="workspace-hint">
+            Click a page to open it full size, where you can crop, write, draw and sign. Drag pages
+            to reorder them.
+          </p>
           <PageGrid />
           <PageViewer />
         </main>

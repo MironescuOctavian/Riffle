@@ -40,6 +40,7 @@ export function SortableThumb({ page, number, origin }: Props) {
       style={{ transform: CSS.Transform.toString(transform), transition }}
       title={`Open page ${number} (drag to move it)`}
       {...attributes}
+      aria-label={`Page ${number}${origin ? ` of ${origin.name}` : ''}${matches ? `, ${matches.length} ${matches.length === 1 ? 'match' : 'matches'}` : ''}`}
       {...listeners}
       // A plain click opens the page. Holding Ctrl, Cmd or Shift while
       // clicking selects it instead, like the checkbox does.

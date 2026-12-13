@@ -305,3 +305,8 @@
   background: rgb(255 193 7 / 0.4);
   mix-blend-mode: multiply;
 }
+
+/* Paper on a light background needs a lighter shadow. */
+:root[data-theme='light'] .viewer-frame {
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}

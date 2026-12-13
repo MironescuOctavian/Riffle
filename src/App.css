@@ -18,3 +18,9 @@
   background: var(--danger-wash);
   font-size: 0.9375rem;
 }
+
+.workspace-hint {
+  margin: 1rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}

@@ -74,7 +74,7 @@ export function PageThumb({ page, number, origin, matches }: Props) {
   return (
     <figure className="thumb">
       <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
-        <canvas ref={canvas} />
+        <canvas ref={canvas} aria-hidden="true" />
         {matches !== undefined && (
           <span className="thumb-hits mono" title={`${matches} ${matches === 1 ? 'match' : 'matches'}`}>
             {matches}
