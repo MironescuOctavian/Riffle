@@ -4,6 +4,7 @@ import { exportPdf } from '../lib/exportPdf'
 import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
 import { selectedInOrder, usePages } from '../store/pagesStore'
+import { ImagesDialog } from './ImagesDialog'
 import { Menu, MenuDivider, MenuItem } from './Menu'
 import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'
@@ -18,6 +19,7 @@ export function Toolbar() {
   const [exporting, setExporting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [splitting, setSplitting] = useState(false)
+  const [imaging, setImaging] = useState(false)
 
   const hasSelection = selected.length > 0
 
@@ -139,6 +141,9 @@ export function Toolbar() {
         >
           Split…
         </button>
+        <button type="button" className="btn" onClick={() => setImaging(true)}>
+          Images…
+        </button>
         <button
           type="button"
           className="btn btn--primary"
@@ -150,6 +155,7 @@ export function Toolbar() {
       </div>
 
       <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
+      {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
 
       {error && (
         <p className="toolbar-error" role="alert">
