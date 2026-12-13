@@ -237,3 +237,121 @@ describe('cropping', () => {
     expect(page.getCropBox().width).toBeCloseTo(210)
   })
 })
+
+describe('marks', () => {
+  const note = {
+    id: 'n',
+    kind: 'text' as const,
+    x: 0.1,
+    y: 0.2,
+    text: 'Hello\nworld',
+    size: 20,
+    color: '#d93025',
+  }
+  const line = {
+    id: 'l',
+    kind: 'draw' as const,
+    points: [[0.1, 0.1], [0.5, 0.1], [0.5, 0.5]] as [number, number][],
+    width: 4,
+    color: '#1a73e8',
+  }
+
+  async function drawnOn(bytes: Uint8Array, index = 0) {
+    const doc = await PDFDocument.load(bytes)
+    const entry = doc.context.lookup(doc.getPage(index).node.get(PDFName.of('Contents')))
+    if (!entry) return ''
+    const streams =
+      entry instanceof PDFArray ? entry.asArray().map((r) => doc.context.lookup(r)) : [entry]
+    return streams
+      .map((s) => new TextDecoder('latin1').decode(decodePDFRawStream(s as PDFRawStream).decode()))
+      .join('\n')
+  }
+  const hex = (text: string) =>
+    [...text].map((c) => c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).join('')
+
+  it('writes text, one line at a time, in its colour', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [note] }], { a })
+    const content = await drawnOn(out)
+
+    expect(content).toContain(hex('Hello'))
+    expect(content).toContain(hex('world'))
+    // 0xd9 = 217, so the red channel is 217/255.
+    expect(content).toMatch(/0\.85\d* 0\.1\d* 0\.1\d* rg/)
+  })
+
+  it('puts the first line where the top of the mark is, measured from the top of the page', async () => {
+    // The page is 200 tall. y = 0.2 puts the top 40 down, and the baseline
+    // 0.95 * 20 = 19 below that: 200 - 40 - 19 = 141.
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [note] }], { a })
+    const m = (await drawnOn(out)).match(/1 0 0 1 (\S+) (\S+) Tm/)
+    expect(Number(m![1])).toBeCloseTo(30)
+    expect(Number(m![2])).toBeCloseTo(141)
+  })
+
+  it('draws strokes as a line per segment', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [line] }], { a })
+    const content = await drawnOn(out)
+    expect((content.match(/ l\n/g) ?? []).length).toBe(2)
+    expect(content).toContain('4 w')
+  })
+
+  it('draws a stroke of one point as a dot', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const dot = { ...line, points: [[0.5, 0.5]] as [number, number][] }
+    const out = await exportPdf([{ ...item('a', 0), marks: [dot] }], { a })
+    expect(await drawnOn(out)).toContain(' c\n')
+  })
+
+  it('keeps marks where they were made when the page is also turned and cropped', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const turned = { ...item('a', 0, 90), crop: { left: 0.1, top: 0, right: 0, bottom: 0 }, marks: [note] }
+    const page = (await PDFDocument.load(await exportPdf([turned], { a }))).getPage(0)
+    expect(page.getRotation().angle).toBe(90)
+    // The marks are written in the page's own coordinates, so they are
+    // untouched by our turn: still upright in them.
+    const m = (await drawnOn(await exportPdf([turned], { a }))).match(/(\S+) (\S+) (\S+) (\S+) (\S+) (\S+) Tm/)
+    expect(Number(m![1])).toBeCloseTo(1)
+  })
+
+  it('turns text to match a page that the PDF itself turns', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([300, 200]).setRotation(degrees(90))
+    const a: Source = { id: 'a', name: 'a.pdf', kind: 'pdf', bytes: await doc.save(), pageCount: 1 }
+    const out = await exportPdf([{ ...item('a', 0), marks: [note] }], { a })
+    const m = (await drawnOn(out)).match(/(\S+) (\S+) (\S+) (\S+) (\S+) (\S+) Tm/)
+    // Text on a page turned a quarter has to run up the page itself.
+    expect(Number(m![1])).toBeCloseTo(0)
+    expect(Number(m![2])).toBeCloseTo(1)
+  })
+
+  it('refuses text the font cannot draw', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const bad = { ...note, text: 'Confidențial' }
+    await expect(exportPdf([{ ...item('a', 0), marks: [bad] }], { a })).rejects.toThrow('ț')
+  })
+
+  it('skips blank text without failing', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [{ ...note, text: '  ' }] }], { a })
+    expect(await drawnOn(out)).not.toContain('Tj')
+  })
+
+  it('shares one font between every text mark in the file', async () => {
+    const a = await makeSource('a', 'a.pdf', [300, 310])
+    const out = await exportPdf(
+      [
+        { ...item('a', 0), marks: [note] },
+        { ...item('a', 1), id: 'second', marks: [note] },
+      ],
+      { a },
+    )
+    const doc = await PDFDocument.load(out)
+    const fonts = doc.context
+      .enumerateIndirectObjects()
+      .filter(([, o]) => String(o).includes('/BaseFont /Helvetica'))
+    expect(fonts).toHaveLength(1)
+  })
+})

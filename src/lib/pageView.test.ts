@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PageItem } from '../store/types'
-import { describePage } from './pageView'
+import { describePage, paintMarks } from './pageView'
 
 // A page 300 wide and 200 tall, optionally turned by the PDF itself. Only
 // the part of pdf.js that describePage touches is imitated.
@@ -50,5 +50,68 @@ describe('describePage', () => {
   it('can ignore the crop to show the whole page', () => {
     const crop = { left: 0.5, top: 0, right: 0, bottom: 0 }
     expect(describePage(fakePage(), item({ crop }), false).cropWidth).toBe(300)
+  })
+})
+
+describe('paintMarks', () => {
+  // A context that only records what it is asked to do.
+  function recorder() {
+    const calls: [string, ...unknown[]][] = []
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_, name: string) => (...args: unknown[]) => {
+          calls.push([name, ...args])
+        },
+        set: (_, name: string, value) => {
+          calls.push([`set ${name}`, value])
+          return true
+        },
+      },
+    )
+    return { ctx: ctx as unknown as CanvasRenderingContext2D, calls }
+  }
+
+  const place = { rotation: 0, width: 200, height: 400, originX: 0, originY: 0, scale: 2 }
+  const line = { id: 'l', kind: 'draw' as const, points: [[0.25, 0.25], [0.5, 0.5]] as [number, number][], width: 3, color: '#ff0000' }
+  const note = { id: 'n', kind: 'text' as const, x: 0.5, y: 0.25, text: 'a\nb', size: 10, color: '#00ff00' }
+
+  it('scales a stroke from fractions of the page to canvas pixels', () => {
+    const { ctx, calls } = recorder()
+    paintMarks(ctx, [line], place)
+    expect(calls).toContainEqual(['moveTo', 100, 200])
+    expect(calls).toContainEqual(['lineTo', 200, 400])
+    expect(calls).toContainEqual(['set lineWidth', 6])
+  })
+
+  it('draws a one-point stroke as a dot', () => {
+    const { ctx, calls } = recorder()
+    paintMarks(ctx, [{ ...line, points: [[0.5, 0.5]] }], place)
+    expect(calls.some(([name]) => name === 'arc')).toBe(true)
+    expect(calls.some(([name]) => name === 'lineTo')).toBe(false)
+  })
+
+  it('draws each line of text below the last, at the baseline', () => {
+    const { ctx, calls } = recorder()
+    paintMarks(ctx, [note], place)
+    expect(calls).toContainEqual(['translate', 200, 200])
+    expect(calls).toContainEqual(['set font', expect.stringContaining('20px')])
+    // First baseline 0.95 * 10 * 2 = 19, the second 1.2 * 10 * 2 = 24 lower.
+    expect(calls).toContainEqual(['fillText', 'a', 0, 19])
+    expect(calls).toContainEqual(['fillText', 'b', 0, 43])
+  })
+
+  it('moves marks with the page when it is turned, and offsets by the crop', () => {
+    const { ctx, calls } = recorder()
+    // A quarter turn: a point at (0.25, 0.25) of the stored page is at
+    // (0.75, 0.25) of the displayed one, which is 100 wide and 200 tall.
+    paintMarks(ctx, [line], { rotation: 90, width: 100, height: 200, originX: 10, originY: 20, scale: 1 })
+    expect(calls).toContainEqual(['moveTo', 65, 30])
+  })
+
+  it('turns text about its own corner', () => {
+    const { ctx, calls } = recorder()
+    paintMarks(ctx, [note], { ...place, rotation: 90 })
+    expect(calls).toContainEqual(['rotate', Math.PI / 2])
   })
 })

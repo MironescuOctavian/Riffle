@@ -1,6 +1,14 @@
 import type { PDFPageProxy } from 'pdfjs-dist'
-import type { PageItem } from '../store/types'
+import type { Mark, PageItem } from '../store/types'
 import { NO_CROP, rotateCrop } from './crop'
+import {
+  BASELINE,
+  LINE_HEIGHT,
+  rotatePoint,
+  textLines,
+  type Measure,
+  type Point,
+} from './marks'
 
 /**
  * How a page looks once its rotation and crop are applied, in PDF points
@@ -27,18 +35,101 @@ export function describePage(
   }
 }
 
+/* ---- Marks on a canvas ---- */
+
+// Arial and Helvetica have the same letter widths, and the PDF uses
+// Helvetica, so text takes the same room here as in the file.
+export const MARK_FONT = 'Helvetica, Arial, "Liberation Sans", sans-serif'
+
+let ruler: CanvasRenderingContext2D | null | undefined
+
+/** Width of a line of mark text, for fitting boxes to it. */
+export const measureLine: Measure = (line, size) => {
+  ruler ??= document.createElement('canvas').getContext('2d')
+  if (!ruler) return line.length * size * 0.55
+  ruler.font = `${size}px ${MARK_FONT}`
+  return ruler.measureText(line).width
+}
+
+/** Where a page sits on a canvas, for drawing marks onto it. */
+export type Placement = {
+  // Our rotation of the page, which turns the marks with it.
+  rotation: number
+  // The whole page as displayed, in points.
+  width: number
+  height: number
+  // The top left of the part that is on the canvas, in points.
+  originX: number
+  originY: number
+  // Canvas pixels per point.
+  scale: number
+}
+
+export function paintMarks(ctx: CanvasRenderingContext2D, marks: Mark[], place: Placement) {
+  const to = (p: Point): Point => {
+    const [x, y] = rotatePoint(p, place.rotation)
+    return [(x * place.width - place.originX) * place.scale, (y * place.height - place.originY) * place.scale]
+  }
+
+  for (const mark of marks) {
+    ctx.save()
+    ctx.fillStyle = mark.color
+    ctx.strokeStyle = mark.color
+
+    if (mark.kind === 'draw') {
+      ctx.lineWidth = mark.width * place.scale
+      ctx.lineCap = 'round'
+      ctx.lineJoin = 'round'
+      const points = mark.points.map(to)
+      if (points.length === 1) {
+        ctx.beginPath()
+        ctx.arc(points[0][0], points[0][1], ctx.lineWidth / 2, 0, Math.PI * 2)
+        ctx.fill()
+      } else {
+        ctx.beginPath()
+        points.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)))
+        ctx.stroke()
+      }
+    } else {
+      // Text turns with the page, about its own top left corner.
+      const [x, y] = to([mark.x, mark.y])
+      ctx.translate(x, y)
+      ctx.rotate((place.rotation * Math.PI) / 180)
+      ctx.font = `${mark.size * place.scale}px ${MARK_FONT}`
+      ctx.textBaseline = 'alphabetic'
+      textLines(mark.text).forEach((line, i) => {
+        ctx.fillText(line, 0, (BASELINE + i * LINE_HEIGHT) * mark.size * place.scale)
+      })
+    }
+    ctx.restore()
+  }
+}
+
+export function placementFor(info: ReturnType<typeof describePage>, item: PageItem, scale: number): Placement {
+  return {
+    rotation: item.rotation,
+    width: info.width,
+    height: info.height,
+    originX: info.inset.left * info.width,
+    originY: info.inset.top * info.height,
+    scale,
+  }
+}
+
 /**
  * Draws the visible part of a page onto `canvas`, which is resized to fit.
  * The whole page is laid out at `scale` and shifted so that only the kept
- * part lands on the canvas. Pass `crop: false` to draw the whole page.
+ * part lands on the canvas. Pass `crop: false` to draw the whole page, and
+ * `marks: false` to leave the page's marks off, for a caller that draws
+ * them itself.
  */
 export function renderRegion(
   pdfPage: PDFPageProxy,
   item: PageItem,
   scale: number,
   canvas: HTMLCanvasElement,
-  options: { crop?: boolean; intent?: 'display' | 'print' } = {},
-) {
+  options: { crop?: boolean; marks?: boolean; intent?: 'display' | 'print' } = {},
+): { promise: Promise<void>; cancel: () => void } {
   const info = describePage(pdfPage, item, options.crop ?? true)
 
   canvas.width = Math.max(1, Math.round(info.cropWidth * scale))
@@ -50,5 +141,15 @@ export function renderRegion(
     offsetX: -info.inset.left * info.width * scale,
     offsetY: -info.inset.top * info.height * scale,
   })
-  return pdfPage.render({ canvas, viewport, intent: options.intent })
+  const task = pdfPage.render({ canvas, viewport, intent: options.intent })
+
+  return {
+    cancel: () => task.cancel(),
+    promise: task.promise.then(() => {
+      const ctx = canvas.getContext('2d')
+      if ((options.marks ?? true) && item.marks?.length && ctx) {
+        paintMarks(ctx, item.marks, placementFor(info, item, scale))
+      }
+    }),
+  }
 }

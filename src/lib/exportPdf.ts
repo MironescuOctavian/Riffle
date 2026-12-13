@@ -1,6 +1,7 @@
-import { PDFDocument, degrees } from 'pdf-lib'
+import { PDFDocument, StandardFonts, degrees, type PDFFont } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
 import { cropBox, isCropped } from './crop'
+import { drawMarks } from './marksPdf'
 import { DEFAULT_OPTIONS, applyOptions, type ExportOptions } from './stamp'
 import { yieldToBrowser } from './yieldToBrowser'
 
@@ -89,14 +90,25 @@ async function build(
     copies.set(id, await out.copyPages(await load(id), wanted))
   }
 
+  // One font for every text mark in the file.
+  let markFont: PDFFont | undefined
+  const getMarkFont = async () => (markFont ??= await out.embedFont(StandardFonts.Helvetica))
+
   for (const item of pages) {
     const page = copies.get(item.sourceId)!.shift()!
+
+    // Marks were made on the page as it came, before it was cropped or
+    // turned by us, so note how that looked first.
+    const frame = { box: page.getCropBox(), rotation: page.getRotation().angle }
     if (isCropped(item.crop)) {
-      const box = cropBox(item.crop, page.getRotation().angle, page.getCropBox())
+      const box = cropBox(item.crop, frame.rotation, frame.box)
       page.setCropBox(box.x, box.y, box.width, box.height)
     }
     if (item.rotation !== 0) {
       page.setRotation(degrees((page.getRotation().angle + item.rotation) % 360))
+    }
+    if (item.marks?.length) {
+      await drawMarks(page, item.marks, frame, getMarkFont)
     }
     out.addPage(page)
   }
