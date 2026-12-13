@@ -11,6 +11,7 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 - Click a page to select it. Selected pages can be rotated or deleted from the toolbar.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
 - "Download PDF" writes the result in the order shown.
+- "Split…" cuts the pages, in the order shown, into several files: one per page, a new file every N pages, or custom ranges such as `1-3, 5, 7-9`. The parts come back in a ZIP.
 
 ## How it works
 
@@ -34,12 +35,11 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 
 ## Not done yet
 
-- Splitting into several files, and ZIP download
-- Exporting runs on the main thread, so a very large merge will freeze the page for a moment
+- Exporting and zipping run on the main thread, so a very large merge or split will freeze the page for a moment (splitting does yield between files to show progress)
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
 
 ## Stack
 
-React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, Vitest.
+React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, fflate, Vitest.
