@@ -1,11 +1,17 @@
 import type { PageItem, Source, SourceKind } from '../store/types'
+import type { Details, Unlocked } from './decrypt'
+import { looksEncrypted } from './encrypted'
 import { fileKind } from './fileTypes'
 import { closeDocument, isPasswordError, openDocument } from './pdfjs'
+
+/** A PDF that needs a password before it can be read. */
+export type LockedFile = { id: string; name: string; bytes: Uint8Array }
 
 export type LoadResult = {
   sources: Source[]
   pages: PageItem[]
   failures: { name: string; reason: string }[]
+  locked: LockedFile[]
 }
 
 // Opens the bytes in pdf.js (which is what draws the thumbnails) and
@@ -33,25 +39,85 @@ async function toPdf(image: File) {
   return imageToPdf(image)
 }
 
-/** Loads PDFs and images. An image becomes a one-page PDF of its own. */
+// Turns a protected PDF into an ordinary one. pdf.js is asked first, since it
+// is the one that says whether the password is right, and it also reads the
+// title and author, which the decrypting library cannot.
+async function unlock(bytes: Uint8Array, password: string): Promise<Unlocked> {
+  const id = crypto.randomUUID()
+  const details: Details = {}
+  try {
+    const doc = await openDocument(id, bytes, password)
+    const info = (await doc.getMetadata()).info as Record<string, unknown>
+    const text = (key: string) => (typeof info[key] === 'string' ? (info[key] as string) : undefined)
+    details.title = text('Title')
+    details.author = text('Author')
+    details.subject = text('Subject')
+    details.keywords = text('Keywords')
+  } catch (err) {
+    return { ok: false, reason: isPasswordError(err) ? 'password' : 'unreadable' }
+  } finally {
+    closeDocument(id)
+  }
+  // The decrypting library is only fetched once a protected file turns up.
+  const { unlockPdf } = await import('./decrypt')
+  return unlockPdf(bytes, password, details)
+}
+
+export type UnlockOutcome =
+  | { status: 'ok'; sources: Source[]; pages: PageItem[] }
+  | { status: 'wrong' }
+  | { status: 'failed' }
+
+/** Opens a protected PDF with the password the person typed. */
+export async function loadUnlocked(file: LockedFile, password: string): Promise<UnlockOutcome> {
+  const opened = await unlock(file.bytes, password)
+  if (!opened.ok) return { status: opened.reason === 'password' ? 'wrong' : 'failed' }
+  try {
+    const { source, pages } = await register(file.name, 'pdf', opened.bytes)
+    return { status: 'ok', sources: [source], pages }
+  } catch {
+    return { status: 'failed' }
+  }
+}
+
+/**
+ * Loads PDFs and images. An image becomes a one-page PDF of its own. A PDF
+ * that needs a password is not an error: it comes back in `locked`, to be
+ * opened once the person has given the password.
+ */
 export async function loadFiles(files: File[]): Promise<LoadResult> {
-  const result: LoadResult = { sources: [], pages: [], failures: [] }
+  const result: LoadResult = { sources: [], pages: [], failures: [], locked: [] }
 
   for (const file of files) {
     const isPdf = fileKind(file) === 'pdf'
     try {
-      const bytes = isPdf ? new Uint8Array(await file.arrayBuffer()) : await toPdf(file)
+      let bytes = isPdf ? new Uint8Array(await file.arrayBuffer()) : await toPdf(file)
+
+      if (isPdf && looksEncrypted(bytes)) {
+        // Files that only restrict printing or copying open without a password,
+        // but the export could not read them, so they are decrypted here too.
+        const opened = await unlock(bytes, '')
+        if (!opened.ok && opened.reason === 'password') {
+          result.locked.push({ id: crypto.randomUUID(), name: file.name, bytes })
+          continue
+        }
+        if (!opened.ok) throw new Error('The file could not be decrypted')
+        bytes = opened.bytes
+      }
+
       const { source, pages } = await register(file.name, isPdf ? 'pdf' : 'image', bytes)
       result.sources.push(source)
       result.pages.push(...pages)
     } catch (err) {
+      if (isPdf && isPasswordError(err)) {
+        // Not spotted as encrypted from its bytes, but pdf.js wants a password.
+        const bytes = new Uint8Array(await file.arrayBuffer())
+        result.locked.push({ id: crypto.randomUUID(), name: file.name, bytes })
+        continue
+      }
       result.failures.push({
         name: file.name,
-        reason: isPasswordError(err)
-          ? 'It is password protected.'
-          : isPdf
-            ? 'It could not be read as a PDF.'
-            : 'It could not be read as an image.',
+        reason: isPdf ? 'It could not be read as a PDF.' : 'It could not be read as an image.',
       })
     }
   }

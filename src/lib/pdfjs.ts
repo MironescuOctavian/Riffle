@@ -8,8 +8,8 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 // for exporting later.
 const open = new Map<string, ReturnType<typeof pdfjs.getDocument>>()
 
-export function openDocument(id: string, bytes: Uint8Array) {
-  const task = pdfjs.getDocument({ data: bytes.slice() })
+export function openDocument(id: string, bytes: Uint8Array, password?: string) {
+  const task = pdfjs.getDocument({ data: bytes.slice(), password })
   open.set(id, task)
   return task.promise
 }

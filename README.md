@@ -13,6 +13,7 @@ A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop t
 ### The pages
 
 - Drop files anywhere on the page, or use "Choose files". PDFs and images (JPG, PNG, WebP, GIF) are accepted; anything else is skipped and named in a message.
+- A PDF with a password asks for it in a small dialog, with a wrong-password message and a "Skip this file" button when several are dropped together. The password stays in the tab. Files that only restrict printing or copying open without asking. Either way the pages you download come out unprotected.
 - An image becomes a page of its own: A4, turned to match the image, with a margin. Phone photos are straightened using their EXIF orientation, so they are not sideways.
 - Drag a page to move it. With the keyboard, focus a page, press Space, use the arrow keys, press Space again.
 - To select pages, tick the box in a page's corner, or hold Ctrl, Cmd or Shift while clicking. Selected pages can be rotated or deleted from the toolbar.
@@ -75,6 +76,10 @@ While a mark is being drawn or dragged the live state stays in the component and
 
 Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
 
+### Protected PDFs
+
+pdf.js can open a protected file once it has the password, but pdf-lib, which writes the output, cannot read one at all. So a protected file is decrypted once, when it is added: pdf.js checks the password (it reports a wrong one reliably) and reads the title and author, and [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), a fork of pdf-lib that can decrypt, copies the pages into a clean document. From then on it is an ordinary source. The fork is a separate chunk that is only fetched when a protected file turns up, and the regular pdf-lib still does all the exporting. A file is spotted by looking for `/Encrypt` in the first and last stretch of its bytes (`src/lib/encrypted.ts`), which is cheap for large files.
+
 ### Fonts
 
 Text is drawn with the standard Helvetica whenever it can be, which adds nothing to the file. Text with letters outside Windows-1252, such as the Romanian ă ș ț, is drawn with Noto Sans instead, embedded as a subset so only the letters used are stored (`src/lib/pdfFonts.ts`). Noto Sans comes as a Latin file and a Latin Extended file per weight, so a string is cut into runs and each run is drawn with the file that has its letters. The four font files and fontkit are only fetched when a PDF actually needs them. `src/lib/fontCoverage.ts` lists which code points the files cover so the editor can warn about the rest as you type, and a test checks that table against the font files.
@@ -104,7 +109,7 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`. The same three run on eve
 - A crop only hides the outer part of a page. It sets the page's crop box, and the content outside it is still in the file, where a PDF tool could recover it. It is for trimming, not for removing something sensitive
 - Exporting and zipping run on the main thread, so a very large merge or split will freeze the page for a moment (splitting does yield between files to show progress)
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
-- Password-protected PDFs are rejected with a message instead of prompting for the password
+- A protected PDF is opened once and saved without its password, so the downloaded file is not protected. There is no option to protect the output
 - Compression
 - The watermark and text marks cover the Latin alphabets (Romanian, Polish, Czech, Turkish, Vietnamese and so on) but not Cyrillic, Greek, Arabic or CJK. The dialog and the viewer say which character is the problem
 - Marks are drawn into the page content, so they cannot be edited again after the PDF is downloaded and opened here as a new file

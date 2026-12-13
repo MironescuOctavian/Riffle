@@ -4,11 +4,13 @@ import { Features } from './components/Features'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
+import { PasswordDialog } from './components/PasswordDialog'
 import { Problems } from './components/Problems'
 import { useFileDrag } from './hooks/useFileDrag'
 import { useLeaveWarning } from './hooks/useLeaveWarning'
 import { useShortcuts } from './hooks/useShortcuts'
 import { sortFiles } from './lib/fileTypes'
+import type { LockedFile } from './lib/loadFiles'
 import { usePages } from './store/pagesStore'
 import './App.css'
 
@@ -37,6 +39,8 @@ export default function App() {
   const addLoaded = usePages((s) => s.addLoaded)
   const [problems, setProblems] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
+  // Protected PDFs wait here for their password, one dialog at a time.
+  const [locked, setLocked] = useState<LockedFile[]>([])
   useShortcuts()
   useEffect(prefetchWhenIdle, [])
   useLeaveWarning(hasPages)
@@ -50,14 +54,28 @@ export default function App() {
       setLoading(true)
       try {
         const { loadFiles } = await loadFilesModule()
-        const { sources, pages, failures } = await loadFiles(accepted)
-        addLoaded(sources, pages)
+        const { sources, pages, failures, locked: needPassword } = await loadFiles(accepted)
+        if (pages.length > 0) addLoaded(sources, pages)
         issues.push(...failures.map((f) => `${f.name}: ${f.reason}`))
+        if (needPassword.length > 0) setLocked((queue) => [...queue, ...needPassword])
       } finally {
         setLoading(false)
       }
     }
     setProblems(issues)
+  }
+
+  // Tries the password on the file at the front of the queue. False means it
+  // was wrong, so the dialog stays for another go.
+  async function unlockCurrent(password: string) {
+    const file = locked[0]
+    const { loadUnlocked } = await loadFilesModule()
+    const outcome = await loadUnlocked(file, password)
+    if (outcome.status === 'wrong') return false
+    if (outcome.status === 'ok') addLoaded(outcome.sources, outcome.pages)
+    else setProblems((list) => [...list, `${file.name}: It could not be read as a PDF.`])
+    setLocked((queue) => queue.slice(1))
+    return true
   }
 
   const dragging = useFileDrag(handleFiles)
@@ -84,6 +102,16 @@ export default function App() {
           </div>
           <Features />
         </main>
+      )}
+
+      {locked.length > 0 && (
+        <PasswordDialog
+          key={locked[0].id}
+          name={locked[0].name}
+          more={locked.length - 1}
+          onUnlock={unlockCurrent}
+          onSkip={() => setLocked((queue) => queue.slice(1))}
+        />
       )}
 
       <Footer />
