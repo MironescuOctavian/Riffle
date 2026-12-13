@@ -5,6 +5,8 @@ import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
 import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
+import { activeCount } from '../lib/stamp'
+import { DocumentDialog } from './DocumentDialog'
 import { ImagesDialog } from './ImagesDialog'
 import { Menu, MenuDivider, MenuItem } from './Menu'
 import { SplitDialog } from './SplitDialog'
@@ -21,6 +23,8 @@ export function Toolbar() {
   const [error, setError] = useState<string | null>(null)
   const [splitting, setSplitting] = useState(false)
   const [imaging, setImaging] = useState(false)
+  const [documenting, setDocumenting] = useState(false)
+  const active = useOptions((s) => activeCount(s.options))
 
   const hasSelection = selected.length > 0
 
@@ -137,6 +141,17 @@ export function Toolbar() {
         <button
           type="button"
           className="btn"
+          title="Page numbers, watermark and file details"
+          onClick={() => setDocumenting(true)}
+        >
+          Document…
+          {active > 0 && (
+            <span className="btn-dot" role="img" aria-label={`${active} on`} />
+          )}
+        </button>
+        <button
+          type="button"
+          className="btn"
           disabled={pageCount < 2}
           onClick={() => setSplitting(true)}
         >
@@ -157,6 +172,7 @@ export function Toolbar() {
 
       <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
       {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
+      {documenting && <DocumentDialog open onClose={() => setDocumenting(false)} />}
 
       {error && (
         <p className="toolbar-error" role="alert">

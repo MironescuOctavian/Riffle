@@ -38,3 +38,14 @@
   color: var(--danger);
   font-size: 0.9375rem;
 }
+
+/* Marks a button whose setting is switched on. */
+.btn-dot {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-left: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
