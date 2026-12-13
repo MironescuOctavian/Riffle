@@ -31,9 +31,13 @@ export function PageGrid() {
 
   const sensors = useSensors(
     // A few pixels of travel before a drag starts, so plain clicks on a
-    // page (selecting it, later) are not swallowed.
+    // page (which open it) are not swallowed.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    // Enter opens the page, so only Space picks it up. Either puts it down.
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
   )
 
   function onDragEnd({ active, over }: DragEndEvent) {

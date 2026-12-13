@@ -1,0 +1,181 @@
+/* A page open full size. It fills the window, and the page inside is drawn
+   as large as will fit. */
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.viewer[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.viewer-nav,
+.viewer-tools,
+.viewer-croptools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.viewer-title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.viewer-title .mono {
+  color: var(--text-soft);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.viewer-croptools {
+  flex-basis: 100%;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.viewer-hint {
+  flex: 1 1 16rem;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.viewer-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.viewer-error {
+  color: var(--danger);
+}
+
+.viewer-frame {
+  position: relative;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+}
+
+.viewer-frame canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+
+/* ---- Crop overlay ---- */
+
+.crop-dim {
+  position: absolute;
+  background: rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.crop-rect {
+  position: absolute;
+  border: 2px solid var(--accent);
+  box-sizing: border-box;
+  cursor: move;
+  touch-action: none;
+}
+
+.crop-handle {
+  position: absolute;
+  width: 0.95rem;
+  height: 0.95rem;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--bg);
+  touch-action: none;
+}
+
+/* A larger area to grab than the square that is drawn. */
+.crop-handle::after {
+  content: '';
+  position: absolute;
+  inset: -0.55rem;
+}
+
+.crop-handle:hover {
+  background: var(--accent);
+}
+
+.crop-handle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  background: var(--accent);
+}
+
+.crop-handle--nw {
+  top: 0;
+  left: 0;
+  translate: -50% -50%;
+  cursor: nwse-resize;
+}
+.crop-handle--n {
+  top: 0;
+  left: 50%;
+  translate: -50% -50%;
+  cursor: ns-resize;
+}
+.crop-handle--ne {
+  top: 0;
+  left: 100%;
+  translate: -50% -50%;
+  cursor: nesw-resize;
+}
+.crop-handle--e {
+  top: 50%;
+  left: 100%;
+  translate: -50% -50%;
+  cursor: ew-resize;
+}
+.crop-handle--se {
+  top: 100%;
+  left: 100%;
+  translate: -50% -50%;
+  cursor: nwse-resize;
+}
+.crop-handle--s {
+  top: 100%;
+  left: 50%;
+  translate: -50% -50%;
+  cursor: ns-resize;
+}
+.crop-handle--sw {
+  top: 100%;
+  left: 0;
+  translate: -50% -50%;
+  cursor: nesw-resize;
+}
+.crop-handle--w {
+  top: 50%;
+  left: 0;
+  translate: -50% -50%;
+  cursor: ew-resize;
+}

@@ -4,6 +4,7 @@ import { DropZone } from './components/DropZone'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { PageGrid } from './components/PageGrid'
+import { PageViewer } from './components/PageViewer'
 import { Toolbar } from './components/Toolbar'
 import { useFileDrag } from './hooks/useFileDrag'
 import { useLeaveWarning } from './hooks/useLeaveWarning'
@@ -52,6 +53,7 @@ export default function App() {
           <Problems items={problems} />
           <Toolbar />
           <PageGrid />
+          <PageViewer />
         </main>
       ) : (
         <main>

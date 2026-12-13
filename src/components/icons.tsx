@@ -34,3 +34,6 @@ export const RotateRightIcon = () => <Icon path="M13 6V2.5M13 6H9.5M12.6 6A5 5 0
 export const TrashIcon = () => (
   <Icon path="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.5 8.5h6l.5-8.5M7 7v3.5M9 7v3.5" />
 )
+
+export const CropIcon = () => <Icon path="M4.5 1.5v10h10M1.5 4.5h10v10" />
+export const CloseIcon = () => <Icon path="M3.5 3.5l9 9M12.5 3.5l-9 9" />

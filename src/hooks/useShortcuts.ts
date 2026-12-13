@@ -18,6 +18,11 @@ export function useShortcuts() {
       const mod = e.ctrlKey || e.metaKey
       const key = e.key.toLowerCase()
 
+      // With a dialog open, only undo and redo reach through to the pages
+      // behind it. Delete, Select all and Escape belong to the dialog.
+      const dialogOpen = document.querySelector('dialog[open]') !== null
+      if (dialogOpen && !(mod && (key === 'z' || key === 'y'))) return
+
       if (mod && key === 'z' && !e.shiftKey) {
         e.preventDefault()
         state.undo()
