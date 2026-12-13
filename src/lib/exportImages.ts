@@ -1,4 +1,5 @@
 import type { PageItem } from '../store/types'
+import { describePage, renderRegion } from './pageView'
 import { getOpenDocument } from './pdfjs'
 import { yieldToBrowser } from './yieldToBrowser'
 
@@ -42,16 +43,10 @@ async function renderPage(
   const doc = await getOpenDocument(item.sourceId)
   const pdfPage = await doc.getPage(item.pageIndex + 1)
 
-  const rotation = (pdfPage.rotate + item.rotation) % 360
-  const base = pdfPage.getViewport({ scale: 1, rotation })
-  const viewport = pdfPage.getViewport({
-    scale: renderScale(base.width, base.height, dpi),
-    rotation,
-  })
-
+  // Only the part that is kept, so the image matches the cropped page.
+  const info = describePage(pdfPage, item)
+  const scale = renderScale(info.cropWidth, info.cropHeight, dpi)
   const canvas = document.createElement('canvas')
-  canvas.width = Math.floor(viewport.width)
-  canvas.height = Math.floor(viewport.height)
 
   // pdf.js paints onto white by default, which is also what JPEG needs.
   //
@@ -61,7 +56,7 @@ async function renderPage(
   // the moment the user switched tabs. Print renders are not paced that
   // way. It also leaves out annotations that are marked as not printable,
   // which is what you want in an exported image.
-  await pdfPage.render({ canvas, viewport, intent: 'print' }).promise
+  await renderRegion(pdfPage, item, scale, canvas, { intent: 'print' }).promise
 
   const blob = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(

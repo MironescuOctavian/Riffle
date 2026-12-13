@@ -1,5 +1,6 @@
 import { PDFDocument, degrees } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
+import { cropBox, isCropped } from './crop'
 import { DEFAULT_OPTIONS, applyOptions, type ExportOptions } from './stamp'
 import { yieldToBrowser } from './yieldToBrowser'
 
@@ -90,6 +91,10 @@ async function build(
 
   for (const item of pages) {
     const page = copies.get(item.sourceId)!.shift()!
+    if (isCropped(item.crop)) {
+      const box = cropBox(item.crop, page.getRotation().angle, page.getCropBox())
+      page.setCropBox(box.x, box.y, box.width, box.height)
+    }
     if (item.rotation !== 0) {
       page.setRotation(degrees((page.getRotation().angle + item.rotation) % 360))
     }

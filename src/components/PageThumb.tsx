@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { getOpenDocument } from '../lib/pdfjs'
+import { describePage, renderRegion } from '../lib/pageView'
 import type { PageItem } from '../store/types'
 import './PageThumb.css'
 
@@ -31,20 +32,13 @@ export function PageThumb({ page, number, origin }: Props) {
       const pdfPage = await doc.getPage(page.pageIndex + 1)
       if (cancelled) return
 
-      // Some PDFs carry their own rotation, ours is applied on top of it.
-      const rotation = (pdfPage.rotate + page.rotation) % 360
-      const base = pdfPage.getViewport({ scale: 1, rotation })
+      // Size the thumbnail by the part that is kept, so a cropped page
+      // shows as the shape it will have.
+      const info = describePage(pdfPage, page)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      const viewport = pdfPage.getViewport({
-        scale: (THUMB_WIDTH * dpr) / base.width,
-        rotation,
-      })
+      setRatio(info.cropWidth / info.cropHeight)
 
-      canvasEl.width = Math.floor(viewport.width)
-      canvasEl.height = Math.floor(viewport.height)
-      setRatio(base.width / base.height)
-
-      const task = pdfPage.render({ canvas: canvasEl, viewport })
+      const task = renderRegion(pdfPage, page, (THUMB_WIDTH * dpr) / info.cropWidth, canvasEl)
       render = task
       try {
         await task.promise
@@ -71,7 +65,9 @@ export function PageThumb({ page, number, origin }: Props) {
       observer.disconnect()
       render?.cancel()
     }
-  }, [page.sourceId, page.pageIndex, page.rotation])
+    // The store only replaces a page's object when that page is edited, so
+    // this redraws exactly when the picture could have changed.
+  }, [page])
 
   return (
     <figure className="thumb">

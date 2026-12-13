@@ -1,4 +1,4 @@
-import { PDFArray, PDFDocument, PDFName, decodePDFRawStream, type PDFRawStream } from 'pdf-lib'
+import { PDFArray, PDFDocument, PDFName, decodePDFRawStream, degrees, type PDFRawStream } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
 import type { PageItem, Source } from '../store/types'
 import { exportGroups, exportPdf, exportPreview } from './exportPdf'
@@ -178,5 +178,62 @@ describe('export options', () => {
 
     expect((await inspect(out)).map((p) => p.width)).toEqual([120])
     expect((await drawn(out))[0]).toContain(hex('3 / 4'))
+  })
+})
+
+describe('cropping', () => {
+  const crop = { left: 0.1, top: 0.25, right: 0.2, bottom: 0.25 }
+
+  it('writes the crop into the page', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), crop }], { a })
+    const box = (await PDFDocument.load(out)).getPage(0).getCropBox()
+
+    expect(box.x).toBeCloseTo(30)
+    expect(box.width).toBeCloseTo(210)
+    // The pages are 200 tall, and a quarter comes off each of top and bottom.
+    expect(box.y).toBeCloseTo(50)
+    expect(box.height).toBeCloseTo(100)
+  })
+
+  it('leaves uncropped pages with their full box', async () => {
+    const a = await makeSource('a', 'a.pdf', [300, 310])
+    const out = await exportPdf([{ ...item('a', 0), crop }, item('a', 1)], { a })
+    const second = (await PDFDocument.load(out)).getPage(1).getCropBox()
+    expect(second.width).toBe(310)
+    expect(second.height).toBe(200)
+  })
+
+  it('crops each copy of a repeated page on its own', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf(
+      [{ ...item('a', 0), id: 'one', crop }, { ...item('a', 0), id: 'two' }],
+      { a },
+    )
+    const pages = (await PDFDocument.load(out)).getPages()
+    expect(pages[0].getCropBox().width).toBeCloseTo(210)
+    expect(pages[1].getCropBox().width).toBe(300)
+  })
+
+  it('reads the crop on a page that the PDF itself turns', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([300, 200]).setRotation(degrees(90))
+    const a: Source = { id: 'a', name: 'a.pdf', kind: 'pdf', bytes: await doc.save(), pageCount: 1 }
+
+    // As seen, the page is 200 wide and 300 tall. Cutting 10% off the left
+    // of what is seen takes it off the bottom of the page itself.
+    const out = await exportPdf([{ ...item('a', 0), crop: { left: 0.1, top: 0, right: 0, bottom: 0 } }], { a })
+    const box = (await PDFDocument.load(out)).getPage(0).getCropBox()
+    expect(box.y).toBeCloseTo(20)
+    expect(box.height).toBeCloseTo(180)
+    expect(box.width).toBe(300)
+  })
+
+  it('keeps a crop when the page is also turned', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0, 90), crop }], { a })
+    const page = (await PDFDocument.load(out)).getPage(0)
+    expect(page.getRotation().angle).toBe(90)
+    expect(page.getCropBox().width).toBeCloseTo(210)
   })
 })
