@@ -8,12 +8,14 @@ type Props = {
   lede?: string
   // While work is running the dialog cannot be dismissed.
   busy?: boolean
+  // For dialogs that sit a form beside a preview.
+  wide?: boolean
   children: ReactNode
 }
 
 // A thin wrapper over the native <dialog> element, which already provides
 // the focus trap, the backdrop and closing with Escape.
-export function Modal({ open, onClose, title, lede, busy = false, children }: Props) {
+export function Modal({ open, onClose, title, lede, busy = false, wide = false, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -27,7 +29,7 @@ export function Modal({ open, onClose, title, lede, busy = false, children }: Pr
   return (
     <dialog
       ref={dialog}
-      className="modal"
+      className={wide ? 'modal modal--wide' : 'modal'}
       aria-labelledby={titleId}
       onClose={onClose}
       onCancel={(e) => busy && e.preventDefault()}
