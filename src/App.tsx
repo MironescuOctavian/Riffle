@@ -6,6 +6,7 @@ import { Hero } from './components/Hero'
 import { PageGrid } from './components/PageGrid'
 import { Toolbar } from './components/Toolbar'
 import { useFileDrag } from './hooks/useFileDrag'
+import { useLeaveWarning } from './hooks/useLeaveWarning'
 import { useShortcuts } from './hooks/useShortcuts'
 import { loadFiles } from './lib/loadFiles'
 import { splitPdfs } from './lib/pdfFiles'
@@ -18,6 +19,7 @@ export default function App() {
   const [problems, setProblems] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   useShortcuts()
+  useLeaveWarning(hasPages)
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
