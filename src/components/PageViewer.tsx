@@ -1,33 +1,89 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { NO_CROP, isCropped, rotateCrop, tidyCrop, unrotateCrop } from '../lib/crop'
 import {
-  NO_CROP,
-  dragCrop,
-  isCropped,
-  rotateCrop,
-  tidyCrop,
-  unrotateCrop,
-  type Handle,
-} from '../lib/crop'
-import { describePage, renderRegion } from '../lib/pageView'
+  COLORS,
+  LINE_HEIGHT,
+  PEN_WIDTHS,
+  TEXT_SIZES,
+  markAt,
+  markBounds,
+  moveMark,
+  rotatePoint,
+  thinStroke,
+  unrotatePoint,
+  type Point,
+} from '../lib/marks'
+import { unsupportedInMarks } from '../lib/marksPdf'
+import {
+  describePage,
+  measureLine,
+  paintMarks,
+  placementFor,
+  renderRegion,
+  type Placement,
+} from '../lib/pageView'
 import { getOpenDocument } from '../lib/pdfjs'
 import { usePages } from '../store/pagesStore'
-import type { Crop, PageItem } from '../store/types'
+import type { Crop, DrawMark, Mark, PageItem, TextMark } from '../store/types'
 import { useViewer } from '../store/viewerStore'
-import { CloseIcon, CropIcon, RotateLeftIcon, RotateRightIcon } from './icons'
+import { CropOverlay } from './CropOverlay'
+import { CloseIcon, RotateLeftIcon, RotateRightIcon } from './icons'
+import { TextEditor } from './TextEditor'
 import './PageViewer.css'
 
-const HANDLES: { handle: Exclude<Handle, 'move'>; label: string }[] = [
-  { handle: 'nw', label: 'top left corner' },
-  { handle: 'n', label: 'top edge' },
-  { handle: 'ne', label: 'top right corner' },
-  { handle: 'e', label: 'right edge' },
-  { handle: 'se', label: 'bottom right corner' },
-  { handle: 's', label: 'bottom edge' },
-  { handle: 'sw', label: 'bottom left corner' },
-  { handle: 'w', label: 'left edge' },
+type Mode = 'select' | 'text' | 'draw' | 'crop'
+
+const MODES: { mode: Mode; label: string }[] = [
+  { mode: 'select', label: 'Select' },
+  { mode: 'text', label: 'Text' },
+  { mode: 'draw', label: 'Draw' },
+  { mode: 'crop', label: 'Crop' },
 ]
 
+const HINTS: Record<Mode, string> = {
+  select: 'Click a mark to select it and drag to move it. Double-click text to edit it.',
+  text: 'Click on the page and type. Enter finishes, Shift+Enter starts a new line, Esc cancels.',
+  draw: 'Draw on the page with the mouse, a pen or a finger.',
+  crop: 'Drag the edges, the corners or the frame. With a handle focused, the arrow keys move it (Shift for bigger steps).',
+}
+
+const EMPTY: Mark[] = []
+
 const mm = (points: number) => Math.round((points * 25.4) / 72)
+
+// Where the drawn page sits, kept so that pointer positions on screen can be
+// turned back into positions on the page and the other way round.
+type Layout = {
+  place: Placement
+  // The part of the displayed page that is on screen, as fractions of it.
+  region: { left: number; top: number; width: number; height: number }
+  // Screen pixels per point.
+  fit: number
+  // The page as stored, before our rotation, in points.
+  page: { width: number; height: number }
+}
+
+type Edit = {
+  pageId: string
+  // The mark being edited, or null for a new one.
+  markId: string | null
+  x: number
+  y: number
+  text: string
+  size: number
+  color: string
+}
+
+type Adjust = { id: string; patch: { size?: number; width?: number } }
+
+type Gesture =
+  | { kind: 'draw' }
+  | { kind: 'move'; id: string; from: Point }
+
+function withPatch(mark: Mark, patch: Adjust['patch']): Mark {
+  if (mark.kind === 'text') return patch.size === undefined ? mark : { ...mark, size: patch.size }
+  return patch.width === undefined ? mark : { ...mark, width: patch.width }
+}
 
 // The page that is open, shown on top of everything else.
 export function PageViewer() {
@@ -48,18 +104,44 @@ function ViewerDialog({ page, index, total }: Props) {
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const frame = useRef<HTMLDivElement>(null)
-  const drag = useRef<{ handle: Handle; start: Crop; rect: DOMRect; x: number; y: number } | null>(null)
+  // The page as drawn by pdf.js, without marks. They are painted over it
+  // each time they change, which is much cheaper than rendering the page.
+  const base = useRef<HTMLCanvasElement | null>(null)
+  const gesture = useRef<Gesture | null>(null)
+  const strokeRef = useRef<Point[]>([])
+  const adjustRef = useRef<Adjust | null>(null)
 
   const sourceName = usePages((s) => s.sources[page.sourceId]?.name)
 
-  const [cropping, setCropping] = useState(false)
-  // The crop while a handle is being dragged. It only goes into the store,
-  // and so into undo, when the drag ends.
-  const [live, setLive] = useState<Crop | null>(null)
+  const [mode, setMode] = useState<Mode>('select')
+  const cropping = mode === 'crop'
+
   const [stageSize, setStageSize] = useState<{ w: number; h: number } | null>(null)
   const [shown, setShown] = useState<{ w: number; h: number } | null>(null)
   const [fullSize, setFullSize] = useState<{ w: number; h: number } | null>(null)
+  const [layout, setLayout] = useState<Layout | null>(null)
   const [failed, setFailed] = useState(false)
+
+  // The crop while a handle is being dragged. It only goes into the store,
+  // and so into undo, when the drag ends.
+  const [live, setLive] = useState<Crop | null>(null)
+
+  // Marks. What is in progress (a stroke being drawn, a mark being dragged,
+  // a size being adjusted) is kept here and only goes into the store when
+  // the gesture ends, so each one is a single undo step.
+  const [color, setColor] = useState(COLORS[0])
+  const [textSize, setTextSize] = useState<number>(TEXT_SIZES.default)
+  const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS.default)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [stroke, setStroke] = useState<Point[] | null>(null)
+  const [moving, setMoving] = useState<{ id: string; dx: number; dy: number } | null>(null)
+  const [adjust, setAdjust] = useState<Adjust | null>(null)
+  const [edit, setEdit] = useState<Edit | null>(null)
+
+  const marks = page.marks ?? EMPTY
+  const activeEdit = edit && edit.pageId === page.id ? edit : null
+  const editingId = activeEdit?.markId ?? null
+  const selected = mode === 'select' ? marks.find((m) => m.id === selectedId) : undefined
 
   // Mounted only while a page is open, so open it straight away.
   useEffect(() => {
@@ -77,8 +159,10 @@ function ViewerDialog({ page, index, total }: Props) {
     return () => watcher.disconnect()
   }, [])
 
-  // What is drawn. While cropping the whole page is shown, with the crop
-  // laid over it, so the stored crop is left out of the picture.
+  /* ---- Drawing the page ---- */
+
+  // While cropping the whole page is shown, with the crop laid over it, so
+  // the stored crop is left out of the picture.
   const storedCrop = page.crop
   const view: PageItem = useMemo(
     () => ({
@@ -109,17 +193,27 @@ function ViewerDialog({ page, index, total }: Props) {
         const longest = Math.max(info.cropWidth, info.cropHeight) * scale
         if (longest > 4000) scale *= 4000 / longest
 
-        // Drawn off screen and copied over at the end, so that a page that
-        // is replaced while the next one renders never flashes blank.
         const buffer = document.createElement('canvas')
-        const render = renderRegion(pdfPage, view, scale, buffer)
+        const render = renderRegion(pdfPage, view, scale, buffer, { marks: false })
         task = render
         await render.promise
-        if (cancelled || !canvas.current) return
+        if (cancelled) return
 
-        canvas.current.width = buffer.width
-        canvas.current.height = buffer.height
-        canvas.current.getContext('2d')?.drawImage(buffer, 0, 0)
+        const sideways = view.rotation % 180 !== 0
+        base.current = buffer
+        setLayout({
+          place: placementFor(info, view, scale),
+          region: {
+            left: info.inset.left,
+            top: info.inset.top,
+            width: 1 - info.inset.left - info.inset.right,
+            height: 1 - info.inset.top - info.inset.bottom,
+          },
+          fit,
+          page: sideways
+            ? { width: info.height, height: info.width }
+            : { width: info.width, height: info.height },
+        })
         setShown({ w: info.cropWidth * fit, h: info.cropHeight * fit })
         // The whole page, whatever is cropped.
         const whole = describePage(pdfPage, { ...view, crop: undefined })
@@ -139,66 +233,307 @@ function ViewerDialog({ page, index, total }: Props) {
     }
   }, [view, stageSize])
 
-  /* ---- Cropping ---- */
+  // The marks as they are right now, including what is half done.
+  const visible = useMemo(() => {
+    let list = editingId ? marks.filter((m) => m.id !== editingId) : marks
+    if (adjust) list = list.map((m) => (m.id === adjust.id ? withPatch(m, adjust.patch) : m))
+    if (moving) list = list.map((m) => (m.id === moving.id ? moveMark(m, moving.dx, moving.dy) : m))
+    if (stroke) {
+      const drawing: DrawMark = { id: 'drawing', kind: 'draw', points: stroke, width: penWidth, color }
+      list = [...list, drawing]
+    }
+    return list
+  }, [marks, editingId, adjust, moving, stroke, penWidth, color])
 
-  // The crop as it looks on the page on screen.
-  const current: Crop = live ?? rotateCrop(page.crop ?? NO_CROP, page.rotation)
+  useEffect(() => {
+    const target = canvas.current
+    const source = base.current
+    if (!target || !source || !layout) return
+    if (target.width !== source.width) target.width = source.width
+    if (target.height !== source.height) target.height = source.height
+    const ctx = target.getContext('2d')
+    if (!ctx) return
+    ctx.clearRect(0, 0, target.width, target.height)
+    ctx.drawImage(source, 0, 0)
+    paintMarks(ctx, visible, layout.place)
+  }, [layout, visible])
 
-  function commit(onScreen: Crop) {
-    usePages.getState().setCrop([page.id], tidyCrop(unrotateCrop(onScreen, page.rotation)))
+  /* ---- Positions ---- */
+
+  // A point on the screen as a fraction of the stored page.
+  function toStored(e: { clientX: number; clientY: number }): Point | null {
+    const el = frame.current
+    if (!el || !layout) return null
+    const r = el.getBoundingClientRect()
+    const shownPoint: Point = [
+      layout.region.left + ((e.clientX - r.left) / r.width) * layout.region.width,
+      layout.region.top + ((e.clientY - r.top) / r.height) * layout.region.height,
+    ]
+    return unrotatePoint(shownPoint, layout.place.rotation)
   }
 
-  const begin = (handle: Handle) => (e: React.PointerEvent<HTMLElement>) => {
-    if (e.button !== 0 || !frame.current) return
-    e.preventDefault()
-    e.stopPropagation()
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = {
-      handle,
-      start: current,
-      rect: frame.current.getBoundingClientRect(),
-      x: e.clientX,
-      y: e.clientY,
+  // A point on the stored page as percentages of the frame.
+  function toFrame(p: Point): { left: number; top: number } {
+    if (!layout) return { left: 0, top: 0 }
+    const [x, y] = rotatePoint(p, layout.place.rotation)
+    return {
+      left: ((x - layout.region.left) / layout.region.width) * 100,
+      top: ((y - layout.region.top) / layout.region.height) * 100,
     }
   }
 
-  const dragged = (e: React.PointerEvent) => {
-    const d = drag.current
-    if (!d) return null
-    return dragCrop(d.start, d.handle, (e.clientX - d.x) / d.rect.width, (e.clientY - d.y) / d.rect.height)
+  /* ---- Marks ---- */
+
+  const put = (next: Mark[]) => usePages.getState().setMarks(page.id, next)
+
+  const lastCharacters = (text: string) =>
+    unsupportedInMarks([{ id: '', kind: 'text', x: 0, y: 0, text, size: 1, color: '' }])
+  const badCharacters = activeEdit ? lastCharacters(activeEdit.text) : []
+
+  // Finishes the text being typed. Returns false if it has to stay open
+  // because of characters the PDF font cannot draw.
+  function commitEdit(): boolean {
+    if (!activeEdit) return true
+    const text = activeEdit.text.replace(/\s+$/, '')
+    if (lastCharacters(text).length > 0) return false
+
+    setEdit(null)
+    if (activeEdit.markId) {
+      const id = activeEdit.markId
+      put(
+        text === ''
+          ? marks.filter((m) => m.id !== id)
+          : marks.map((m) =>
+              m.id === id && m.kind === 'text'
+                ? { ...m, text, size: activeEdit.size, color: activeEdit.color }
+                : m,
+            ),
+      )
+    } else if (text.trim() !== '') {
+      const mark: TextMark = {
+        id: crypto.randomUUID(),
+        kind: 'text',
+        x: activeEdit.x,
+        y: activeEdit.y,
+        text,
+        size: activeEdit.size,
+        color: activeEdit.color,
+      }
+      put([...marks, mark])
+      setSelectedId(mark.id)
+    }
+    return true
   }
 
-  function move(e: React.PointerEvent) {
-    const next = dragged(e)
-    if (next) setLive(next)
+  function startEdit(mark: TextMark) {
+    setSelectedId(mark.id)
+    setEdit({
+      pageId: page.id,
+      markId: mark.id,
+      x: mark.x,
+      y: mark.y,
+      text: mark.text,
+      size: mark.size,
+      color: mark.color,
+    })
   }
 
-  function end(e: React.PointerEvent) {
-    const next = dragged(e)
-    drag.current = null
-    setLive(null)
-    if (next) commit(next)
+  function onFrameDown(e: React.PointerEvent) {
+    if (cropping || e.button !== 0 || !layout) return
+    const p = toStored(e)
+    if (!p) return
+
+    // Clicking away from text that is being typed finishes it first.
+    if (activeEdit && !commitEdit()) return
+
+    if (mode === 'draw') {
+      e.preventDefault()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      gesture.current = { kind: 'draw' }
+      strokeRef.current = [p]
+      setStroke([p])
+      return
+    }
+
+    const hit = markAt(marks, p, measureLine, layout.page, 8 / layout.fit)
+
+    if (mode === 'text') {
+      // Keep the browser from moving focus off the box that opens.
+      e.preventDefault()
+      if (hit?.kind === 'text') {
+        startEdit(hit)
+      } else {
+        // Centre the first line on the click rather than hanging it below.
+        const y = p[1] - (textSize * LINE_HEIGHT) / 2 / layout.page.height
+        setEdit({ pageId: page.id, markId: null, x: p[0], y: Math.max(0, y), text: '', size: textSize, color })
+      }
+      return
+    }
+
+    setSelectedId(hit?.id ?? null)
+    if (hit) {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      gesture.current = { kind: 'move', id: hit.id, from: p }
+      setMoving({ id: hit.id, dx: 0, dy: 0 })
+    }
   }
 
-  const nudge = (handle: Handle) => (e: React.KeyboardEvent) => {
-    const step = e.shiftKey ? 0.05 : 0.01
-    const dx = e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0
-    const dy = e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
-    if (dx === 0 && dy === 0) return
-    // Arrow keys on a handle move the handle, not the page.
-    e.preventDefault()
-    e.stopPropagation()
-    commit(dragCrop(current, handle, dx, dy))
+  function onFrameMove(e: React.PointerEvent) {
+    const g = gesture.current
+    const p = toStored(e)
+    if (!g || !p) return
+    if (g.kind === 'draw') {
+      strokeRef.current = [...strokeRef.current, p]
+      setStroke(strokeRef.current)
+    } else {
+      setMoving({ id: g.id, dx: p[0] - g.from[0], dy: p[1] - g.from[1] })
+    }
   }
 
-  /* ---- Moving between pages ---- */
+  function onFrameUp(e: React.PointerEvent) {
+    const g = gesture.current
+    gesture.current = null
+    if (!g) return
+
+    if (g.kind === 'draw') {
+      const points = thinStroke(strokeRef.current, 0.002)
+      strokeRef.current = []
+      setStroke(null)
+      const mark: DrawMark = { id: crypto.randomUUID(), kind: 'draw', points, width: penWidth, color }
+      put([...marks, mark])
+      return
+    }
+
+    const p = toStored(e)
+    setMoving(null)
+    if (!p) return
+    const dx = p[0] - g.from[0]
+    const dy = p[1] - g.from[1]
+    // A click that did not really move leaves the mark where it was.
+    if (Math.hypot(dx, dy) > 0.002) {
+      put(marks.map((m) => (m.id === g.id ? moveMark(m, dx, dy) : m)))
+    }
+  }
+
+  function onFrameCancel() {
+    gesture.current = null
+    strokeRef.current = []
+    setStroke(null)
+    setMoving(null)
+  }
+
+  function onDoubleClick(e: React.MouseEvent) {
+    if (mode !== 'select' || !layout) return
+    const p = toStored(e)
+    const hit = p && markAt(marks, p, measureLine, layout.page, 8 / layout.fit)
+    if (hit?.kind === 'text') startEdit(hit)
+  }
+
+  function removeSelected() {
+    if (!selected) return
+    setSelectedId(null)
+    put(marks.filter((m) => m.id !== selected.id))
+  }
+
+  /* ---- Colour and size ---- */
+
+  const controlKind: 'text' | 'draw' = activeEdit
+    ? 'text'
+    : selected
+      ? selected.kind
+      : mode === 'text'
+        ? 'text'
+        : 'draw'
+
+  const activeColor = activeEdit?.color ?? selected?.color ?? color
+  const limits = controlKind === 'text' ? TEXT_SIZES : PEN_WIDTHS
+  const sizeNow = activeEdit
+    ? activeEdit.size
+    : selected
+      ? selected.kind === 'text'
+        ? (adjust?.patch.size ?? selected.size)
+        : (adjust?.patch.width ?? selected.width)
+      : controlKind === 'text'
+        ? textSize
+        : penWidth
+
+  function chooseColor(next: string) {
+    if (activeEdit) setEdit({ ...activeEdit, color: next })
+    else if (selected) put(marks.map((m) => (m.id === selected.id ? { ...m, color: next } : m)))
+    else setColor(next)
+  }
+
+  function chooseSize(next: number) {
+    if (activeEdit) {
+      setEdit({ ...activeEdit, size: next })
+    } else if (selected) {
+      const a: Adjust = { id: selected.id, patch: selected.kind === 'text' ? { size: next } : { width: next } }
+      adjustRef.current = a
+      setAdjust(a)
+    } else if (controlKind === 'text') {
+      setTextSize(next)
+    } else {
+      setPenWidth(next)
+    }
+  }
+
+  // A slider produces a value for every step along the way. They are shown
+  // as they come and written to the page once, when it is let go.
+  function commitSize() {
+    const a = adjustRef.current
+    adjustRef.current = null
+    setAdjust(null)
+    if (a) put(marks.map((m) => (m.id === a.id ? withPatch(m, a.patch) : m)))
+  }
+
+  /* ---- Crop ---- */
+
+  const current: Crop = live ?? rotateCrop(page.crop ?? NO_CROP, page.rotation)
+
+  const commitCrop = (onScreen: Crop) =>
+    usePages.getState().setCrop([page.id], tidyCrop(unrotateCrop(onScreen, page.rotation)))
+
+  /* ---- Moving between pages and modes ---- */
 
   function go(to: number) {
+    if (!commitEdit()) return
     const target = usePages.getState().pages[to]
     if (target) useViewer.getState().open(target.id)
   }
 
+  function chooseMode(next: Mode) {
+    if (!commitEdit()) return
+    onFrameCancel()
+    if (next !== 'select') setSelectedId(null)
+    setMode(next)
+  }
+
   function onKeyDown(e: React.KeyboardEvent) {
+    // Sliders and text boxes use these keys themselves.
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+
+    if (selected && !activeEdit) {
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault()
+        removeSelected()
+        return
+      }
+      if (e.key === 'Enter' && selected.kind === 'text') {
+        e.preventDefault()
+        startEdit(selected)
+        return
+      }
+      // Arrow keys nudge the selected mark instead of changing page.
+      const step = e.shiftKey ? 0.02 : 0.005
+      const dx = e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0
+      const dy = e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0
+      if (dx !== 0 || dy !== 0) {
+        e.preventDefault()
+        put(marks.map((m) => (m.id === selected.id ? moveMark(m, dx, dy) : m)))
+        return
+      }
+    }
+
     if (e.key === 'ArrowLeft') go(index - 1)
     else if (e.key === 'ArrowRight') go(index + 1)
   }
@@ -209,6 +544,30 @@ function ViewerDialog({ page, index, total }: Props) {
     w: fullSize.w * (1 - current.left - current.right),
     h: fullSize.h * (1 - current.top - current.bottom),
   }
+
+  // A box around the selected mark.
+  const outline = (() => {
+    if (!layout || !selected || activeEdit) return null
+    const mark = visible.find((m) => m.id === selected.id)
+    if (!mark) return null
+    const b = markBounds(mark, measureLine, layout.page)
+    const corners = [
+      toFrame([b.left, b.top]),
+      toFrame([b.right, b.top]),
+      toFrame([b.right, b.bottom]),
+      toFrame([b.left, b.bottom]),
+    ]
+    const xs = corners.map((c) => c.left)
+    const ys = corners.map((c) => c.top)
+    return {
+      left: `${Math.min(...xs)}%`,
+      top: `${Math.min(...ys)}%`,
+      width: `${Math.max(...xs) - Math.min(...xs)}%`,
+      height: `${Math.max(...ys) - Math.min(...ys)}%`,
+    }
+  })()
+
+  const showOptions = mode === 'text' || mode === 'draw' || selected !== undefined || activeEdit !== null
 
   return (
     <dialog
@@ -264,14 +623,6 @@ function ViewerDialog({ page, index, total }: Props) {
           </button>
           <button
             type="button"
-            className={cropping ? 'btn btn--primary' : 'btn'}
-            aria-pressed={cropping}
-            onClick={() => setCropping((c) => !c)}
-          >
-            <CropIcon /> {cropping ? 'Done cropping' : 'Crop'}
-          </button>
-          <button
-            type="button"
             className="btn btn--icon"
             onClick={() => dialog.current?.close()}
             aria-label="Close"
@@ -281,96 +632,133 @@ function ViewerDialog({ page, index, total }: Props) {
           </button>
         </div>
 
-        {cropping && (
-          <div className="viewer-croptools">
-            <p className="viewer-hint">
-              Drag the edges, the corners or the frame. With a handle focused, the arrow keys move
-              it (Shift for bigger steps).
-            </p>
-            <button
-              type="button"
-              className="btn"
-              disabled={!isCropped(page.crop)}
-              onClick={() => usePages.getState().setCrop([page.id], undefined)}
-            >
-              Reset crop
-            </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={!isCropped(page.crop) || total < 2}
-              onClick={() =>
-                usePages
-                  .getState()
-                  .setCrop(
+        <div className="viewer-toolrow">
+          <div className="viewer-modes" role="group" aria-label="Tool">
+            {MODES.map((m) => (
+              <button
+                key={m.mode}
+                type="button"
+                className={mode === m.mode ? 'btn btn--primary' : 'btn'}
+                aria-pressed={mode === m.mode}
+                onClick={() => chooseMode(m.mode)}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          <p className="viewer-hint">{HINTS[mode]}</p>
+
+          {cropping && (
+            <div className="viewer-options">
+              <button
+                type="button"
+                className="btn"
+                disabled={!isCropped(page.crop)}
+                onClick={() => usePages.getState().setCrop([page.id], undefined)}
+              >
+                Reset crop
+              </button>
+              <button
+                type="button"
+                className="btn"
+                disabled={!isCropped(page.crop) || total < 2}
+                onClick={() =>
+                  usePages.getState().setCrop(
                     usePages.getState().pages.map((p) => p.id),
                     page.crop,
                   )
-              }
-              title="Cut the same amount off every page"
-            >
-              Use on all pages
-            </button>
-          </div>
-        )}
+                }
+                title="Cut the same amount off every page"
+              >
+                Use on all pages
+              </button>
+            </div>
+          )}
+
+          {!cropping && showOptions && (
+            <div className="viewer-options">
+              <div className="swatches" role="group" aria-label="Colour">
+                {COLORS.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="swatch"
+                    style={{ background: c }}
+                    aria-label={`Colour ${c}`}
+                    aria-pressed={activeColor === c}
+                    // Keep text that is being typed from losing focus.
+                    onMouseDown={(e) => activeEdit && e.preventDefault()}
+                    onClick={() => chooseColor(c)}
+                  />
+                ))}
+              </div>
+              <label className="viewer-slider">
+                <span>
+                  {controlKind === 'text' ? 'Size' : 'Thickness'} <output>{sizeNow} pt</output>
+                </span>
+                <input
+                  type="range"
+                  min={limits.min}
+                  max={limits.max}
+                  step={1}
+                  value={sizeNow}
+                  onChange={(e) => chooseSize(Number(e.target.value))}
+                  onPointerUp={commitSize}
+                  onKeyUp={commitSize}
+                  onBlur={commitSize}
+                />
+              </label>
+              {selected && !activeEdit && (
+                <button type="button" className="btn" onClick={removeSelected}>
+                  Delete
+                </button>
+              )}
+            </div>
+          )}
+
+          {badCharacters.length > 0 && (
+            <p className="viewer-warning" role="alert">
+              The PDF font cannot draw {badCharacters.join(' ')}. Letters such as ă, ș and ț are
+              not included.
+            </p>
+          )}
+        </div>
       </header>
 
       <div ref={stage} className="viewer-stage">
         {failed && <p className="viewer-error">Could not draw this page.</p>}
         <div
           ref={frame}
-          className="viewer-frame"
+          className={`viewer-frame viewer-frame--${mode}`}
           style={shown ? { width: shown.w, height: shown.h } : { visibility: 'hidden' }}
+          onPointerDown={onFrameDown}
+          onPointerMove={onFrameMove}
+          onPointerUp={onFrameUp}
+          onPointerCancel={onFrameCancel}
+          onDoubleClick={onDoubleClick}
         >
           <canvas ref={canvas} />
 
-          {cropping && (
-            <>
-              <i className="crop-dim" style={{ top: 0, left: 0, right: 0, height: `${current.top * 100}%` }} />
-              <i className="crop-dim" style={{ bottom: 0, left: 0, right: 0, height: `${current.bottom * 100}%` }} />
-              <i
-                className="crop-dim"
-                style={{ top: `${current.top * 100}%`, bottom: `${current.bottom * 100}%`, left: 0, width: `${current.left * 100}%` }}
-              />
-              <i
-                className="crop-dim"
-                style={{ top: `${current.top * 100}%`, bottom: `${current.bottom * 100}%`, right: 0, width: `${current.right * 100}%` }}
-              />
+          {outline && <i className="mark-outline" style={outline} />}
 
-              <div
-                className="crop-rect"
-                style={{
-                  left: `${current.left * 100}%`,
-                  top: `${current.top * 100}%`,
-                  right: `${current.right * 100}%`,
-                  bottom: `${current.bottom * 100}%`,
-                }}
-                onPointerDown={begin('move')}
-                onPointerMove={move}
-                onPointerUp={end}
-                onPointerCancel={() => {
-                  drag.current = null
-                  setLive(null)
-                }}
-              >
-                {HANDLES.map(({ handle, label }) => (
-                  <button
-                    key={handle}
-                    type="button"
-                    className={`crop-handle crop-handle--${handle}`}
-                    aria-label={`Crop ${label}`}
-                    onPointerDown={begin(handle)}
-                    onPointerMove={move}
-                    onPointerUp={end}
-                    onPointerCancel={() => {
-                      drag.current = null
-                      setLive(null)
-                    }}
-                    onKeyDown={nudge(handle)}
-                  />
-                ))}
-              </div>
-            </>
+          {activeEdit && layout && (
+            <TextEditor
+              {...toFrame([activeEdit.x, activeEdit.y])}
+              rotation={layout.place.rotation}
+              size={activeEdit.size}
+              color={activeEdit.color}
+              fit={layout.fit}
+              text={activeEdit.text}
+              invalid={badCharacters.length > 0}
+              onChange={(text) => setEdit({ ...activeEdit, text })}
+              onCommit={commitEdit}
+              onCancel={() => setEdit(null)}
+            />
+          )}
+
+          {cropping && (
+            <CropOverlay crop={current} frame={frame} onLive={setLive} onCommit={commitCrop} />
           )}
         </div>
       </div>

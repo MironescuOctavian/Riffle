@@ -48,10 +48,19 @@
   overflow-wrap: anywhere;
 }
 
-.viewer-croptools {
+.viewer-toolrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
   flex-basis: 100%;
   padding-top: 0.6rem;
   border-top: 1px solid var(--line);
+}
+
+.viewer-modes {
+  display: flex;
+  gap: 0.3rem;
 }
 
 .viewer-hint {
@@ -59,6 +68,66 @@
   margin: 0;
   color: var(--text-muted);
   font-size: 0.8125rem;
+}
+
+.viewer-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  flex-basis: 100%;
+}
+
+.viewer-warning {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8125rem;
+}
+
+.swatches {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.swatch {
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.swatch[aria-pressed="true"] {
+  border-color: var(--text);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.viewer-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--text-soft);
+}
+
+.viewer-slider output {
+  display: inline-block;
+  min-width: 3.2rem;
+  color: var(--text);
+  font-family: var(--mono, monospace);
+}
+
+.viewer-slider input {
+  width: 9rem;
+  accent-color: var(--accent);
 }
 
 .viewer-stage {
@@ -78,6 +147,20 @@
 .viewer-frame {
   position: relative;
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.5);
+}
+
+.viewer-frame--text {
+  cursor: text;
+}
+
+.viewer-frame--draw {
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Dragging a mark must not scroll the page on a touch screen. */
+.viewer-frame--select {
+  touch-action: none;
 }
 
 .viewer-frame canvas {
@@ -178,4 +261,30 @@
   left: 0;
   translate: -50% -50%;
   cursor: ew-resize;
+}
+
+/* ---- Marks ---- */
+
+.mark-outline {
+  position: absolute;
+  border: 1.5px dashed var(--accent);
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.text-editor {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1px dashed var(--accent);
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.55);
+  white-space: pre;
+  transform-origin: 0 0;
+}
+
+.text-editor--invalid {
+  border-color: var(--danger);
 }
