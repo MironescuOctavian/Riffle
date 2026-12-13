@@ -75,16 +75,4 @@
   --radius-md: 12px;
   --radius-pill: 999px;
   --container: 72rem;
-
-  /* Names the first version of the app used. Removed once every component
-     has moved to the tokens above. */
-  --paper: var(--bg);
-  --paper-raised: var(--surface);
-  --ink: var(--text);
-  --ink-soft: var(--text-soft);
-  --rule: var(--line);
-  --mark: var(--accent);
-  --mark-soft: var(--accent-wash);
-  --serif: var(--font-sans);
-  --sans: var(--font-sans);
 }

@@ -8,9 +8,10 @@ import { PageThumb } from './PageThumb'
 type Props = {
   page: PageItem
   number: number
+  origin?: { name: string; color: string }
 }
 
-export function SortableThumb({ page, number }: Props) {
+export function SortableThumb({ page, number, origin }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: page.id })
 
@@ -35,7 +36,7 @@ export function SortableThumb({ page, number }: Props) {
       {...attributes}
       {...listeners}
     >
-      <PageThumb page={page} number={number} />
+      <PageThumb page={page} number={number} origin={origin} />
 
       <input
         type="checkbox"
@@ -48,6 +49,7 @@ export function SortableThumb({ page, number }: Props) {
       <div className="page-actions">
         <button
           type="button"
+          className="mini"
           onClick={act(() => rotate([page.id], -90))}
           aria-label={`Rotate page ${number} left`}
           title="Rotate left"
@@ -56,6 +58,7 @@ export function SortableThumb({ page, number }: Props) {
         </button>
         <button
           type="button"
+          className="mini"
           onClick={act(() => rotate([page.id], 90))}
           aria-label={`Rotate page ${number} right`}
           title="Rotate right"
@@ -64,6 +67,7 @@ export function SortableThumb({ page, number }: Props) {
         </button>
         <button
           type="button"
+          className="mini mini--danger"
           onClick={act(() => remove([page.id]))}
           aria-label={`Delete page ${number}`}
           title="Delete"

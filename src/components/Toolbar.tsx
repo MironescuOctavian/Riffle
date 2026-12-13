@@ -35,42 +35,62 @@ export function Toolbar() {
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Page actions">
-      <p className="toolbar-count" aria-live="polite">
+      <p className="toolbar-count mono" aria-live="polite">
         {pageCount} {pageCount === 1 ? 'page' : 'pages'}
-        {hasSelection && <span> · {selected.length} selected</span>}
+        {hasSelection && <span className="toolbar-selected"> · {selected.length} selected</span>}
       </p>
 
       <div className="toolbar-group">
-        <button type="button" onClick={hasSelection ? clearSelection : selectAll}>
+        <button type="button" className="btn" onClick={hasSelection ? clearSelection : selectAll}>
           {hasSelection ? 'Clear selection' : 'Select all'}
         </button>
-        <button type="button" disabled={!hasSelection} onClick={() => rotate(selected, -90)}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!hasSelection}
+          onClick={() => rotate(selected, -90)}
+        >
           Rotate left
         </button>
-        <button type="button" disabled={!hasSelection} onClick={() => rotate(selected, 90)}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!hasSelection}
+          onClick={() => rotate(selected, 90)}
+        >
           Rotate right
         </button>
-        <button type="button" disabled={!hasSelection} onClick={() => remove(selected)}>
+        <button
+          type="button"
+          className="btn"
+          disabled={!hasSelection}
+          onClick={() => remove(selected)}
+        >
           Delete
         </button>
       </div>
 
       <div className="toolbar-group">
-        <button type="button" disabled={!canUndo} onClick={undo} title="Ctrl+Z">
+        <button type="button" className="btn" disabled={!canUndo} onClick={undo} title="Ctrl+Z">
           Undo
         </button>
-        <button type="button" disabled={!canRedo} onClick={redo} title="Ctrl+Y">
+        <button type="button" className="btn" disabled={!canRedo} onClick={redo} title="Ctrl+Y">
           Redo
         </button>
       </div>
 
       <div className="toolbar-group">
-        <button type="button" disabled={pageCount < 2} onClick={() => setSplitting(true)}>
+        <button
+          type="button"
+          className="btn"
+          disabled={pageCount < 2}
+          onClick={() => setSplitting(true)}
+        >
           Split…
         </button>
         <button
           type="button"
-          className="toolbar-primary"
+          className="btn btn--primary"
           disabled={pageCount === 0 || exporting}
           onClick={save}
         >

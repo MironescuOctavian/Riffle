@@ -12,13 +12,21 @@ import {
   rectSortingStrategy,
   sortableKeyboardCoordinates,
 } from '@dnd-kit/sortable'
+import { useMemo } from 'react'
+import { sourceColor } from '../lib/sourceColor'
 import { usePages } from '../store/pagesStore'
 import { SortableThumb } from './SortableThumb'
 import './PageGrid.css'
 
 export function PageGrid() {
   const pages = usePages((s) => s.pages)
+  const sources = usePages((s) => s.sources)
   const movePage = usePages((s) => s.movePage)
+
+  // Name the origin of each page only when it is not obvious, that is when
+  // pages from more than one file are in the grid.
+  const showOrigin = useMemo(() => new Set(pages.map((p) => p.sourceId)).size > 1, [pages])
+  const sourceOrder = useMemo(() => Object.keys(sources), [sources])
 
   const sensors = useSensors(
     // A few pixels of travel before a drag starts, so plain clicks on a
@@ -39,7 +47,19 @@ export function PageGrid() {
       <SortableContext items={pages.map((p) => p.id)} strategy={rectSortingStrategy}>
         <ol className="grid">
           {pages.map((page, i) => (
-            <SortableThumb key={page.id} page={page} number={i + 1} />
+            <SortableThumb
+              key={page.id}
+              page={page}
+              number={i + 1}
+              origin={
+                showOrigin
+                  ? {
+                      name: sources[page.sourceId].name,
+                      color: sourceColor(sourceOrder.indexOf(page.sourceId)),
+                    }
+                  : undefined
+              }
+            />
           ))}
         </ol>
       </SortableContext>

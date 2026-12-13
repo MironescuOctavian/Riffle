@@ -1,7 +1,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
-  gap: 1.5rem 1.25rem;
+  gap: 1.75rem 1.25rem;
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
@@ -9,65 +9,83 @@
 
 .grid-item {
   position: relative;
+  min-width: 0;
   cursor: grab;
   touch-action: manipulation;
   user-select: none;
 }
 
+.grid-item:hover .thumb-paper {
+  border-color: var(--accent-deep);
+}
+
 .grid-item.is-dragging {
   z-index: 1;
   cursor: grabbing;
-  opacity: 0.85;
 }
 
 .grid-item.is-dragging .thumb-paper {
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+  border-color: var(--accent);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.45);
 }
 
+/* Selected pages use the same amber frame and glow as the cards on the
+   portfolio site. */
 .grid-item.is-selected .thumb-paper {
-  outline: 2px solid var(--mark);
-  outline-offset: 2px;
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--glow);
 }
 
 /* Per-page controls stay out of the way until you point at a page. */
 .pick,
 .page-actions {
   position: absolute;
-  top: 0.4rem;
+  top: 0.5rem;
   opacity: 0;
-  transition: opacity 100ms;
+  transition: opacity 0.2s var(--ease);
 }
 
 .pick {
-  left: 0.4rem;
-  width: 1.1rem;
-  height: 1.1rem;
+  left: 0.5rem;
+  width: 1.15rem;
+  height: 1.15rem;
   margin: 0;
-  accent-color: var(--mark);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
 .page-actions {
-  right: 0.4rem;
+  right: 0.5rem;
   display: flex;
-  gap: 0.2rem;
+  gap: 0.25rem;
 }
 
-.page-actions button {
+.mini {
   display: grid;
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
   padding: 0;
-  border: 1px solid var(--rule);
-  border-radius: 3px;
-  background: var(--paper-raised);
-  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
   cursor: pointer;
+  transition:
+    border-color 0.3s var(--ease),
+    color 0.3s var(--ease);
 }
 
-.page-actions button:hover {
-  border-color: var(--ink);
+.mini:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.mini--danger:hover {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .grid-item:hover .pick,

@@ -8,9 +8,11 @@ const THUMB_WIDTH = 220
 type Props = {
   page: PageItem
   number: number
+  // Only given when more than one file is loaded.
+  origin?: { name: string; color: string }
 }
 
-export function PageThumb({ page, number }: Props) {
+export function PageThumb({ page, number, origin }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   // Until the page is measured, guess A4 so the grid does not jump around.
@@ -76,7 +78,15 @@ export function PageThumb({ page, number }: Props) {
       <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
         <canvas ref={canvas} />
       </div>
-      <figcaption>{number}</figcaption>
+      <figcaption>
+        <span className="thumb-number mono">{number}</span>
+        {origin && (
+          <span className="thumb-origin" title={origin.name}>
+            <i className="thumb-dot" style={{ background: origin.color }} />
+            {origin.name}
+          </span>
+        )}
+      </figcaption>
     </figure>
   )
 }
