@@ -9,7 +9,7 @@ import { useFileDrag } from './hooks/useFileDrag'
 import { useLeaveWarning } from './hooks/useLeaveWarning'
 import { useShortcuts } from './hooks/useShortcuts'
 import { loadFiles } from './lib/loadFiles'
-import { splitPdfs } from './lib/pdfFiles'
+import { sortFiles } from './lib/fileTypes'
 import { usePages } from './store/pagesStore'
 import './App.css'
 
@@ -23,13 +23,13 @@ export default function App() {
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
-    const { pdfs, skipped } = splitPdfs(files)
-    const issues = skipped.map((name) => `${name}: only PDF files can be added.`)
+    const { accepted, skipped } = sortFiles(files)
+    const issues = skipped.map((name) => `${name}: only PDF and image files can be added.`)
 
-    if (pdfs.length > 0) {
+    if (accepted.length > 0) {
       setLoading(true)
       try {
-        const { sources, pages, failures } = await loadFiles(pdfs)
+        const { sources, pages, failures } = await loadFiles(accepted)
         addLoaded(sources, pages)
         issues.push(...failures.map((f) => `${f.name}: ${f.reason}`))
       } finally {

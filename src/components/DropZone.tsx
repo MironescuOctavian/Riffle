@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { ACCEPT } from '../lib/fileTypes'
 import { UploadIcon } from './icons'
 import './DropZone.css'
 
@@ -14,7 +15,11 @@ type Props = {
 export function DropZone({ onFiles, compact = false, busy = false, dragging = false }: Props) {
   const input = useRef<HTMLInputElement>(null)
 
-  const title = busy ? 'Reading your files…' : compact ? 'Add more PDFs' : 'Drop PDFs here'
+  const title = busy
+    ? 'Reading your files…'
+    : compact
+      ? 'Add more PDFs or images'
+      : 'Drop PDFs or images here'
 
   return (
     <div
@@ -42,12 +47,12 @@ export function DropZone({ onFiles, compact = false, busy = false, dragging = fa
         disabled={busy}
         onClick={() => input.current?.click()}
       >
-        Choose PDFs
+        Choose files
       </button>
       <input
         ref={input}
         type="file"
-        accept="application/pdf,.pdf"
+        accept={ACCEPT}
         multiple
         hidden
         onChange={(e) => {

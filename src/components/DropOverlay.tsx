@@ -7,7 +7,7 @@ export function DropOverlay({ show }: { show: boolean }) {
   return (
     <div className="drop-overlay" aria-hidden="true">
       <div className="drop-overlay-card">
-        <p>Drop PDFs to add them</p>
+        <p>Drop PDFs or images to add them</p>
       </div>
     </div>
   )

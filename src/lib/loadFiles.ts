@@ -1,5 +1,7 @@
 import type { PageItem, Source, SourceKind } from '../store/types'
 import { makeBlankPdf } from './blank'
+import { fileKind } from './fileTypes'
+import { imageToPdf } from './imagePdf'
 import { closeDocument, isPasswordError, openDocument } from './pdfjs'
 
 export type LoadResult = {
@@ -28,13 +30,15 @@ async function register(name: string, kind: SourceKind, bytes: Uint8Array) {
   }
 }
 
+/** Loads PDFs and images. An image becomes a one-page PDF of its own. */
 export async function loadFiles(files: File[]): Promise<LoadResult> {
   const result: LoadResult = { sources: [], pages: [], failures: [] }
 
   for (const file of files) {
+    const isPdf = fileKind(file) === 'pdf'
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      const { source, pages } = await register(file.name, 'pdf', bytes)
+      const bytes = isPdf ? new Uint8Array(await file.arrayBuffer()) : await imageToPdf(file)
+      const { source, pages } = await register(file.name, isPdf ? 'pdf' : 'image', bytes)
       result.sources.push(source)
       result.pages.push(...pages)
     } catch (err) {
@@ -42,7 +46,9 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
         name: file.name,
         reason: isPasswordError(err)
           ? 'It is password protected.'
-          : 'It could not be read as a PDF.',
+          : isPdf
+            ? 'It could not be read as a PDF.'
+            : 'It could not be read as an image.',
       })
     }
   }

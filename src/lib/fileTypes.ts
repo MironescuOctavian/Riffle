@@ -1,0 +1,42 @@
+export type FileKind = 'pdf' | 'jpeg' | 'png' | 'image'
+
+const IMAGE_EXTENSIONS = ['webp', 'gif', 'bmp', 'avif']
+const IMAGE_TYPES = ['image/webp', 'image/gif', 'image/bmp', 'image/avif']
+
+// Both the MIME type and the extension are checked, because dropped files
+// sometimes arrive with an empty type.
+export function fileKind(file: Pick<File, 'name' | 'type'>): FileKind | null {
+  const type = file.type.toLowerCase()
+  const ext = file.name.toLowerCase().split('.').pop() ?? ''
+
+  if (type === 'application/pdf' || ext === 'pdf') return 'pdf'
+  if (type === 'image/jpeg' || ext === 'jpg' || ext === 'jpeg') return 'jpeg'
+  if (type === 'image/png' || ext === 'png') return 'png'
+  if (IMAGE_TYPES.includes(type) || IMAGE_EXTENSIONS.includes(ext)) return 'image'
+  return null
+}
+
+// What the file picker should offer.
+export const ACCEPT = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  ...IMAGE_TYPES,
+  '.pdf',
+  '.jpg',
+  '.jpeg',
+  '.png',
+  ...IMAGE_EXTENSIONS.map((e) => `.${e}`),
+].join(',')
+
+// Dropping a mixed folder is normal, so what cannot be used is set aside
+// and reported instead of silently vanishing.
+export function sortFiles(files: ArrayLike<File>) {
+  const accepted: File[] = []
+  const skipped: string[] = []
+  for (const file of Array.from(files)) {
+    if (fileKind(file)) accepted.push(file)
+    else skipped.push(file.name)
+  }
+  return { accepted, skipped }
+}

@@ -7,7 +7,16 @@ type Props = {
   dragging: boolean
 }
 
-const THINGS_YOU_CAN_DO = ['Merge', 'Reorder', 'Rotate', 'Delete', 'Split to ZIP', 'Undo anything']
+const THINGS_YOU_CAN_DO = [
+  'Merge',
+  'Reorder',
+  'Rotate',
+  'Delete',
+  'Duplicate',
+  'Images to PDF',
+  'Split to ZIP',
+  'Undo anything',
+]
 
 export function Hero({ onFiles, busy, dragging }: Props) {
   return (
@@ -18,8 +27,8 @@ export function Hero({ onFiles, busy, dragging }: Props) {
           Reorder, merge and split <span className="hero-accent">PDF pages.</span>
         </h1>
         <p className="hero-lede">
-          Drop in one PDF to rearrange its pages, or several to merge them. Nothing is uploaded:
-          every step happens on your device.
+          Drop in one PDF to rearrange its pages, or several to merge them. Photos and scans
+          become pages too. Nothing is uploaded: every step happens on your device.
         </p>
 
         <DropZone onFiles={onFiles} busy={busy} dragging={dragging} />
