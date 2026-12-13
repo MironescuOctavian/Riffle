@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { download } from '../lib/download'
 import { exportGroups } from '../lib/exportPdf'
 import { baseName } from '../lib/naming'
 import { planSplit, splitFileNames, type SplitMode } from '../lib/split'
 import { zipFiles } from '../lib/zip'
 import { usePages } from '../store/pagesStore'
-import './SplitDialog.css'
+import { Modal } from './Modal'
 
 type Kind = SplitMode['kind']
 
@@ -15,7 +15,6 @@ type Props = {
 }
 
 export function SplitDialog({ open, onClose }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const pages = usePages((s) => s.pages)
 
   const [kind, setKind] = useState<Kind>('each')
@@ -32,13 +31,6 @@ export function SplitDialog({ open, onClose }: Props) {
 
   const plan = useMemo(() => planSplit(pages.length, mode), [pages.length, mode])
   const working = progress !== null
-
-  useEffect(() => {
-    const el = dialog.current
-    if (!el) return
-    if (open && !el.open) el.showModal()
-    if (!open && el.open) el.close()
-  }, [open])
 
   async function run(e: React.FormEvent) {
     e.preventDefault()
@@ -75,27 +67,18 @@ export function SplitDialog({ open, onClose }: Props) {
   const sizeProblem = kind === 'every' && !plan.ok
 
   return (
-    <dialog
-      ref={dialog}
-      className="split"
-      aria-labelledby="split-title"
+    <Modal
+      open={open}
       onClose={onClose}
-      onClick={(e) => {
-        // A click on the backdrop lands on the dialog element itself.
-        if (e.target === dialog.current && !working) onClose()
-      }}
+      busy={working}
+      title="Split into files"
+      lede="The pages are split in the order shown in the grid, and the files come back in one ZIP."
     >
       <form onSubmit={run}>
-        <h2 id="split-title">Split into files</h2>
-        <p className="split-lede">
-          The pages are split in the order shown in the grid, and the files come
-          back in one ZIP.
-        </p>
-
         <fieldset disabled={working}>
           <legend className="visually-hidden">How to split</legend>
 
-          <label className="split-option">
+          <label className="choice">
             <input
               type="radio"
               name="kind"
@@ -105,7 +88,7 @@ export function SplitDialog({ open, onClose }: Props) {
             <span>One file per page</span>
           </label>
 
-          <label className="split-option">
+          <label className="choice">
             <input
               type="radio"
               name="kind"
@@ -118,7 +101,7 @@ export function SplitDialog({ open, onClose }: Props) {
                 type="number"
                 min={1}
                 inputMode="numeric"
-                className="split-number"
+                className="field field--number"
                 value={size}
                 disabled={kind !== 'every'}
                 aria-label="Pages per file"
@@ -129,7 +112,7 @@ export function SplitDialog({ open, onClose }: Props) {
             </span>
           </label>
 
-          <label className="split-option">
+          <label className="choice">
             <input
               type="radio"
               name="kind"
@@ -140,7 +123,7 @@ export function SplitDialog({ open, onClose }: Props) {
           </label>
           <input
             type="text"
-            className="split-ranges"
+            className="field field--indented"
             placeholder="1-3, 5, 7-9"
             value={ranges}
             disabled={kind !== 'ranges'}
@@ -150,14 +133,19 @@ export function SplitDialog({ open, onClose }: Props) {
           />
         </fieldset>
 
-        <p className="split-status" aria-live="polite">
-          {working && progress && `Building file ${Math.min(progress[0] + 1, progress[1])} of ${progress[1]}…`}
+        <p className="modal-status" aria-live="polite">
+          {working &&
+            progress &&
+            `Building file ${Math.min(progress[0] + 1, progress[1])} of ${progress[1]}…`}
           {!working && failed && 'Could not build the files. One of the PDFs may be damaged.'}
-          {!working && !failed && plan.ok && `${plan.groups.length} ${plan.groups.length === 1 ? 'file' : 'files'} from ${pages.length} pages`}
+          {!working &&
+            !failed &&
+            plan.ok &&
+            `${plan.groups.length} ${plan.groups.length === 1 ? 'file' : 'files'} from ${pages.length} pages`}
           {!working && !failed && !plan.ok && (rangeProblem || sizeProblem) && plan.error}
         </p>
 
-        <div className="split-actions">
+        <div className="modal-actions">
           <button type="button" className="btn" onClick={onClose} disabled={working}>
             Cancel
           </button>
@@ -166,6 +154,6 @@ export function SplitDialog({ open, onClose }: Props) {
           </button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   )
 }

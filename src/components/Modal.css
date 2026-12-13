@@ -1,4 +1,4 @@
-.split {
+.modal {
   width: min(27rem, calc(100vw - 2rem));
   padding: 1.75rem;
   border: 2px solid var(--accent);
@@ -8,28 +8,43 @@
   color: var(--text);
 }
 
-.split::backdrop {
+.modal::backdrop {
   background: var(--scrim);
   backdrop-filter: blur(4px);
 }
 
-.split h2 {
+.modal h2 {
   font-size: 1.5rem;
 }
 
-.split-lede {
+.modal-lede {
   margin: 0.5rem 0 1.25rem;
   color: var(--text-muted);
   font-size: 0.9375rem;
 }
 
-.split fieldset {
-  margin: 0;
+.modal fieldset {
+  margin: 0 0 1rem;
   padding: 0;
   border: 0;
 }
 
-.split-option {
+.modal fieldset + fieldset {
+  margin-top: 1.25rem;
+}
+
+.modal legend {
+  margin-bottom: 0.4rem;
+  padding: 0;
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* A radio button with its label. */
+.choice {
   display: flex;
   align-items: center;
   gap: 0.7rem;
@@ -37,57 +52,60 @@
   cursor: pointer;
 }
 
-.split-option input[type='radio'] {
+.choice input[type='radio'] {
   width: 1.05rem;
   height: 1.05rem;
   margin: 0;
   accent-color: var(--accent);
 }
 
-.split input[type='number'],
-.split input[type='text'] {
+.choice:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.field {
   padding: 0.35rem 0.6rem;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: var(--bg);
+  font-family: var(--font-mono);
   transition: border-color 0.3s var(--ease);
 }
 
-.split input[type='number']:focus,
-.split input[type='text']:focus {
+.field:focus {
   border-color: var(--accent);
   outline: none;
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.split input:disabled {
+.field:disabled {
   opacity: 0.45;
 }
 
-.split input[aria-invalid='true'] {
+.field[aria-invalid='true'] {
   border-color: var(--danger);
   box-shadow: 0 0 0 1px var(--danger);
 }
 
-.split-number {
+.field--number {
   width: 4.25rem;
-  font-family: var(--font-mono);
 }
 
-.split-ranges {
+/* A text field that sits under a radio button, lined up with its label. */
+.field--indented {
   width: calc(100% - 1.75rem);
   margin: 0.2rem 0 0 1.75rem;
-  font-family: var(--font-mono);
 }
 
-.split-status {
+.modal-status {
   min-height: 1.5rem;
-  margin: 1.25rem 0 0;
+  margin: 0;
   color: var(--text-soft);
   font-size: 0.875rem;
 }
 
-.split-actions {
+.modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
