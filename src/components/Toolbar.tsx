@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import { download } from '../lib/download'
+import { exportPdf, suggestedName } from '../lib/exportPdf'
 import { usePages } from '../store/pagesStore'
 import './Toolbar.css'
 
@@ -8,7 +11,25 @@ export function Toolbar() {
   const canRedo = usePages((s) => s.future.length > 0)
   const { selectAll, clearSelection, rotate, remove, undo, redo } = usePages.getState()
 
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
+
   const hasSelection = selected.length > 0
+
+  async function save() {
+    const { pages, sources } = usePages.getState()
+    setExporting(true)
+    setExportError(null)
+    try {
+      const bytes = await exportPdf(pages, sources)
+      download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
+    } catch (err) {
+      console.error(err)
+      setExportError('Could not build the PDF. One of the files may be damaged.')
+    } finally {
+      setExporting(false)
+    }
+  }
 
   return (
     <div className="toolbar" role="toolbar" aria-label="Page actions">
@@ -40,6 +61,21 @@ export function Toolbar() {
           Redo
         </button>
       </div>
+
+      <button
+        type="button"
+        className="toolbar-primary"
+        disabled={pageCount === 0 || exporting}
+        onClick={save}
+      >
+        {exporting ? 'Building…' : 'Download PDF'}
+      </button>
+
+      {exportError && (
+        <p className="toolbar-error" role="alert">
+          {exportError}
+        </p>
+      )}
     </div>
   )
 }
