@@ -10,7 +10,6 @@ import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_OPTIONS,
   activeCount,
-  applyOptions,
   numberOrigin,
   pageLabel,
   toPageSpace,
@@ -18,6 +17,7 @@ import {
   watermarkFontSize,
   type ExportOptions,
 } from './stamp'
+import { applyOptions } from './stampPdf'
 
 const options = (patch: Partial<ExportOptions>): ExportOptions => ({ ...DEFAULT_OPTIONS, ...patch })
 

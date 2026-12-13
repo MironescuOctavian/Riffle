@@ -2,7 +2,8 @@ import { PDFDocument, StandardFonts, degrees, type PDFFont } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
 import { cropBox, isCropped } from './crop'
 import { drawMarks } from './marksPdf'
-import { DEFAULT_OPTIONS, applyOptions, type ExportOptions } from './stamp'
+import { DEFAULT_OPTIONS, type ExportOptions } from './stamp'
+import { applyOptions } from './stampPdf'
 import { yieldToBrowser } from './yieldToBrowser'
 
 type Sources = Record<string, Source>

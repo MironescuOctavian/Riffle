@@ -1,7 +1,5 @@
 import type { PageItem, Source, SourceKind } from '../store/types'
-import { makeBlankPdf } from './blank'
 import { fileKind } from './fileTypes'
-import { imageToPdf } from './imagePdf'
 import { closeDocument, isPasswordError, openDocument } from './pdfjs'
 
 export type LoadResult = {
@@ -30,6 +28,11 @@ async function register(name: string, kind: SourceKind, bytes: Uint8Array) {
   }
 }
 
+async function toPdf(image: File) {
+  const { imageToPdf } = await import('./imagePdf')
+  return imageToPdf(image)
+}
+
 /** Loads PDFs and images. An image becomes a one-page PDF of its own. */
 export async function loadFiles(files: File[]): Promise<LoadResult> {
   const result: LoadResult = { sources: [], pages: [], failures: [] }
@@ -37,7 +40,7 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
   for (const file of files) {
     const isPdf = fileKind(file) === 'pdf'
     try {
-      const bytes = isPdf ? new Uint8Array(await file.arrayBuffer()) : await imageToPdf(file)
+      const bytes = isPdf ? new Uint8Array(await file.arrayBuffer()) : await toPdf(file)
       const { source, pages } = await register(file.name, isPdf ? 'pdf' : 'image', bytes)
       result.sources.push(source)
       result.pages.push(...pages)
@@ -57,6 +60,8 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
 }
 
 export async function loadBlank(): Promise<{ sources: Source[]; pages: PageItem[] }> {
+  // pdf-lib is only fetched once something needs to write a PDF.
+  const { makeBlankPdf } = await import('./blank')
   const { source, pages } = await register('Blank page', 'blank', await makeBlankPdf())
   return { sources: [source], pages }
 }

@@ -1,14 +1,14 @@
 import { LineCapStyle, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
-import { BASELINE, LINE_HEIGHT, parseColor, plainMarks, textLines } from './marks'
-import { toPageSpace, unsupportedCharacters, type Box } from './stamp'
+import {
+  BASELINE,
+  LINE_HEIGHT,
+  parseColor,
+  plainMarks,
+  textLines,
+  unsupportedInMarks,
+} from './marks'
+import { toPageSpace, type Box } from './stamp'
 import type { Mark } from '../store/types'
-
-/** Characters in the text marks that the PDF font cannot draw. */
-export function unsupportedInMarks(marks: Mark[]): string[] {
-  // Line breaks split the text into lines and are never drawn themselves.
-  const text = marks.flatMap((m) => (m.kind === 'text' ? [m.text] : [])).join('')
-  return unsupportedCharacters(text.replace(/\n/g, ''))
-}
 
 /**
  * Writes the marks onto a page. `frame` says how the page was laid out when

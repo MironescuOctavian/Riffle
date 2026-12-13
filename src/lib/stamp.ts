@@ -1,5 +1,3 @@
-import { PDFDocument, StandardFonts, degrees, grayscale } from 'pdf-lib'
-
 export type NumberPosition =
   | 'top-left'
   | 'top-center'
@@ -45,9 +43,9 @@ export const DEFAULT_OPTIONS: ExportOptions = {
 }
 
 const MARGIN = 28
-const NUMBER_SIZE = 10
+export const NUMBER_SIZE = 10
 // Height of a capital letter in Helvetica, as a fraction of the font size.
-const CAP_HEIGHT = 0.72
+export const CAP_HEIGHT = 0.72
 
 export function watermarkText(options: ExportOptions): string {
   return options.watermark.enabled ? options.watermark.text.trim() : ''
@@ -155,104 +153,4 @@ export function watermarkFontSize(widthAt100: number, width: number, height: num
   const boxHeight = widthAt100 * s + textHeight * c
   const fit = Math.min((0.85 * width) / boxWidth, (0.85 * height) / boxHeight)
   return Math.min(Math.max(100 * fit, 8), 200)
-}
-
-/* ---- Applying it ---- */
-
-type Where = {
-  /** Position of the first page of `doc` within the finished document. */
-  first: number
-  /** Pages in the finished document. */
-  total: number
-}
-
-/**
- * Page numbers and the watermark are drawn on top of the pages, and the
- * properties are written to the document. `where` is for previewing a
- * single page of a larger document, so that its number comes out right.
- */
-export async function applyOptions(doc: PDFDocument, options: ExportOptions, where?: Where) {
-  const { numbers, properties } = options
-  const mark = watermarkText(options)
-  const pages = doc.getPages()
-  const position = where ?? { first: 0, total: pages.length }
-
-  const bad = unsupportedCharacters(mark)
-  if (bad.length > 0) {
-    throw new Error(`These characters cannot be drawn: ${bad.join(' ')}`)
-  }
-
-  if (numbers.enabled) {
-    const font = await doc.embedFont(StandardFonts.Helvetica)
-    const last = numbers.start + position.total - 1
-
-    pages.forEach((page, i) => {
-      const index = position.first + i
-      if (numbers.skipFirst && index === 0) return
-
-      const label = pageLabel(numbers.format, numbers.start + index, last)
-      const box = page.getCropBox()
-      const turn = page.getRotation().angle
-      const sideways = turn % 180 !== 0
-      const origin = numberOrigin(
-        numbers.position,
-        sideways ? box.height : box.width,
-        sideways ? box.width : box.height,
-        font.widthOfTextAtSize(label, NUMBER_SIZE),
-      )
-      const spot = toPageSpace(box, turn, origin, 0)
-      page.drawText(label, {
-        x: spot.x,
-        y: spot.y,
-        size: NUMBER_SIZE,
-        font,
-        color: grayscale(0.25),
-        rotate: degrees(spot.angle),
-      })
-    })
-  }
-
-  if (mark !== '') {
-    const font = await doc.embedFont(StandardFonts.HelveticaBold)
-    const angle = options.watermark.diagonal ? 45 : 0
-    const rad = (angle * Math.PI) / 180
-
-    for (const page of pages) {
-      const box = page.getCropBox()
-      const turn = page.getRotation().angle
-      const sideways = turn % 180 !== 0
-      const width = sideways ? box.height : box.width
-      const height = sideways ? box.width : box.height
-
-      const size = watermarkFontSize(font.widthOfTextAtSize(mark, 100), width, height, angle)
-      const textWidth = font.widthOfTextAtSize(mark, size)
-
-      // The text is drawn from its start, so back off from the page centre
-      // by half its length along the angle, and half its height across it.
-      const start = {
-        x: width / 2 - (textWidth / 2) * Math.cos(rad) + ((size * CAP_HEIGHT) / 2) * Math.sin(rad),
-        y: height / 2 - (textWidth / 2) * Math.sin(rad) - ((size * CAP_HEIGHT) / 2) * Math.cos(rad),
-      }
-      const spot = toPageSpace(box, turn, start, angle)
-      page.drawText(mark, {
-        x: spot.x,
-        y: spot.y,
-        size,
-        font,
-        color: grayscale(0.5),
-        opacity: options.watermark.opacity,
-        rotate: degrees(spot.angle),
-      })
-    }
-  }
-
-  const { title, author, subject, keywords } = properties
-  if (title.trim()) doc.setTitle(title.trim())
-  if (author.trim()) doc.setAuthor(author.trim())
-  if (subject.trim()) doc.setSubject(subject.trim())
-  const words = keywords
-    .split(',')
-    .map((k) => k.trim())
-    .filter(Boolean)
-  if (words.length > 0) doc.setKeywords(words)
 }

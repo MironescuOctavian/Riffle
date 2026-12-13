@@ -12,9 +12,9 @@ import {
   markBounds,
   moveMark,
   thinStroke,
+  unsupportedInMarks,
   type Point,
 } from '../lib/marks'
-import { unsupportedInMarks } from '../lib/marksPdf'
 import { measureLine, paintMarks } from '../lib/pageView'
 import { loadSignature, placeSignature, saveSignature, type Signature } from '../lib/signature'
 import { boxInFrame, pointInFrame, pointOnPage } from '../lib/viewLayout'

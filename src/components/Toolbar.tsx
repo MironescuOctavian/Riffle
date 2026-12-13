@@ -1,18 +1,19 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { download } from '../lib/download'
-import { exportPdf } from '../lib/exportPdf'
 import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
 import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
 import { useSearch } from '../store/searchStore'
 import { activeCount } from '../lib/stamp'
-import { DocumentDialog } from './DocumentDialog'
-import { ImagesDialog } from './ImagesDialog'
 import { Menu, MenuDivider, MenuItem } from './Menu'
 import { FindBar } from './FindBar'
-import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'
+
+// The dialogs and pdf-lib are only fetched when someone opens them.
+const DocumentDialog = lazy(() => import('./DocumentDialog').then((m) => ({ default: m.DocumentDialog })))
+const ImagesDialog = lazy(() => import('./ImagesDialog').then((m) => ({ default: m.ImagesDialog })))
+const SplitDialog = lazy(() => import('./SplitDialog').then((m) => ({ default: m.SplitDialog })))
 
 export function Toolbar() {
   const pageCount = usePages((s) => s.pages.length)
@@ -47,6 +48,7 @@ export function Toolbar() {
 
   const saveAll = () =>
     build(async () => {
+      const { exportPdf } = await import('../lib/exportPdf')
       const { pages, sources } = usePages.getState()
       const bytes = await exportPdf(pages, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
@@ -54,6 +56,7 @@ export function Toolbar() {
 
   const extractSelected = () =>
     build(async () => {
+      const { exportPdf } = await import('../lib/exportPdf')
       const { pages, sources, selected } = usePages.getState()
       const chosen = selectedInOrder(pages, selected)
       const bytes = await exportPdf(chosen, sources, useOptions.getState().options)
@@ -182,9 +185,11 @@ export function Toolbar() {
         </button>
       </div>
 
-      <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
-      {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
-      {documenting && <DocumentDialog open onClose={() => setDocumenting(false)} />}
+      <Suspense fallback={null}>
+        {splitting && <SplitDialog open onClose={() => setSplitting(false)} />}
+        {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
+        {documenting && <DocumentDialog open onClose={() => setDocumenting(false)} />}
+      </Suspense>
 
       {finding && <FindBar />}
 
