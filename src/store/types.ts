@@ -14,6 +14,16 @@ export type Source = {
   pageCount: number
 }
 
+// How much to cut from each edge, as a fraction of the page's width or
+// height. Measured on the page as it looks with the PDF's own rotation
+// applied but before ours, so turning a cropped page keeps its crop.
+export type Crop = {
+  left: number
+  top: number
+  right: number
+  bottom: number
+}
+
 // One page in the working document. This is what the grid shows and what
 // export walks through; the PDFs themselves are only touched on export.
 export type PageItem = {
@@ -21,4 +31,5 @@ export type PageItem = {
   sourceId: string
   pageIndex: number
   rotation: Rotation
+  crop?: Crop
 }

@@ -51,6 +51,43 @@ describe('rotate', () => {
   })
 })
 
+describe('setCrop', () => {
+  const crop = { left: 0.1, top: 0.1, right: 0.2, bottom: 0.2 }
+
+  it('crops the given pages and can be undone', () => {
+    usePages.getState().setCrop(['b', 'c'], crop)
+    expect(usePages.getState().pages.map((p) => p.crop)).toEqual([undefined, crop, crop, undefined])
+
+    usePages.getState().undo()
+    expect(usePages.getState().pages.every((p) => p.crop === undefined)).toBe(true)
+  })
+
+  it('clears a crop and leaves no empty property behind', () => {
+    usePages.getState().setCrop(['a'], crop)
+    usePages.getState().setCrop(['a'], undefined)
+    expect('crop' in usePages.getState().pages[0]).toBe(false)
+  })
+
+  it('adds no history when nothing changes', () => {
+    usePages.getState().setCrop(['a'], undefined)
+    expect(usePages.getState().past).toHaveLength(0)
+
+    usePages.getState().setCrop(['a'], crop)
+    usePages.getState().setCrop(['a'], { ...crop })
+    expect(usePages.getState().past).toHaveLength(1)
+  })
+
+  it('survives rotating and duplicating the page', () => {
+    usePages.getState().setCrop(['a'], crop)
+    usePages.getState().rotate(['a'], 90)
+    usePages.getState().duplicate(['a'])
+    const [first, copy] = usePages.getState().pages
+    expect(first.crop).toEqual(crop)
+    expect(copy.crop).toEqual(crop)
+    expect(copy.rotation).toBe(90)
+  })
+})
+
 describe('remove', () => {
   it('drops removed pages from the selection', () => {
     usePages.setState({ selected: ['a', 'b'] })

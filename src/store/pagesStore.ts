@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { PageItem, Rotation, Source } from './types'
+import type { Crop, PageItem, Rotation, Source } from './types'
 
 const HISTORY_LIMIT = 100
 
@@ -16,6 +16,8 @@ type PagesState = {
   addLoaded: (sources: Source[], pages: PageItem[], at?: number) => void
   movePage: (fromIndex: number, toIndex: number) => void
   rotate: (ids: string[], by: 90 | -90) => void
+  /** Sets the crop of the given pages, or clears it when none is given. */
+  setCrop: (ids: string[], crop: Crop | undefined) => void
   remove: (ids: string[]) => void
   /** Puts a copy right after each given page and selects the copies. */
   duplicate: (ids: string[]) => void
@@ -37,6 +39,11 @@ type PagesState = {
 
 const turn = (current: Rotation, by: 90 | -90) =>
   (((current + by) % 360) + 360) % 360 as Rotation
+
+function sameCrop(a: Crop | undefined, b: Crop | undefined) {
+  if (!a || !b) return a === b
+  return a.left === b.left && a.top === b.top && a.right === b.right && a.bottom === b.bottom
+}
 
 /** The selected pages, in the order they appear in the grid. */
 export function selectedInOrder(pages: PageItem[], selected: string[]): PageItem[] {
@@ -95,6 +102,21 @@ export const usePages = create<PagesState>((set) => {
           state.pages.map((p) =>
             target.has(p.id) ? { ...p, rotation: turn(p.rotation, by) } : p,
           ),
+        )
+      }),
+
+    setCrop: (ids, crop) =>
+      set((state) => {
+        const target = new Set(ids)
+        const changed = state.pages.some((p) => target.has(p.id) && !sameCrop(p.crop, crop))
+        if (!changed) return state
+        return commit(
+          state,
+          state.pages.map((p) => {
+            if (!target.has(p.id)) return p
+            const { crop: _old, ...rest } = p
+            return crop ? { ...rest, crop } : rest
+          }),
         )
       }),
 
