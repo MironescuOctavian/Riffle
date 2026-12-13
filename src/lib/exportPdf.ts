@@ -1,24 +1,51 @@
 import { PDFDocument, degrees } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
+import { DEFAULT_OPTIONS, applyOptions, type ExportOptions } from './stamp'
 import { yieldToBrowser } from './yieldToBrowser'
 
 type Sources = Record<string, Source>
 
 /** One output PDF from the pages in the order given. */
-export async function exportPdf(pages: PageItem[], sources: Sources): Promise<Uint8Array> {
-  const [bytes] = await exportGroups([pages], sources)
+export async function exportPdf(
+  pages: PageItem[],
+  sources: Sources,
+  options: ExportOptions = DEFAULT_OPTIONS,
+): Promise<Uint8Array> {
+  const [bytes] = await exportGroups([pages], sources, undefined, options)
   return bytes
+}
+
+/**
+ * One page of the finished document, for previewing page numbers and the
+ * watermark. `index` and `total` say where the page sits in the whole
+ * document, so that its number is the one it will really get.
+ */
+export async function exportPreview(
+  page: PageItem,
+  index: number,
+  total: number,
+  sources: Sources,
+  options: ExportOptions,
+): Promise<Uint8Array> {
+  const source = sources[page.sourceId]
+  if (!source) throw new Error(`Missing source ${page.sourceId}`)
+  const load = () => PDFDocument.load(source.bytes)
+  return build([page], load, options, { first: index, total })
 }
 
 /**
  * One output PDF per group of pages. The source files are parsed once and
  * shared between groups, which matters when a 200 page file is split into
  * 200 parts.
+ *
+ * Page numbers count within each file, so every part of a split starts again
+ * at the first number.
  */
 export async function exportGroups(
   groups: PageItem[][],
   sources: Sources,
   onProgress?: (done: number, total: number) => void,
+  options: ExportOptions = DEFAULT_OPTIONS,
 ): Promise<Uint8Array[]> {
   const loaded = new Map<string, Promise<PDFDocument>>()
   const load = (id: string) => {
@@ -30,7 +57,7 @@ export async function exportGroups(
 
   const results: Uint8Array[] = []
   for (const group of groups) {
-    results.push(await build(group, load))
+    results.push(await build(group, load, options))
     onProgress?.(results.length, groups.length)
     // Let the browser paint between files so progress can actually show.
     await yieldToBrowser()
@@ -43,7 +70,12 @@ export async function exportGroups(
  * pdf-lib copies the fonts and images a page uses along with it, and
  * doing that per page would store the same font again for every page.
  */
-async function build(pages: PageItem[], load: (id: string) => Promise<PDFDocument>) {
+async function build(
+  pages: PageItem[],
+  load: (id: string) => Promise<PDFDocument>,
+  options: ExportOptions,
+  where?: { first: number; total: number },
+) {
   const out = await PDFDocument.create()
   out.setProducer('riffle')
   out.setCreator('riffle')
@@ -64,5 +96,6 @@ async function build(pages: PageItem[], load: (id: string) => Promise<PDFDocumen
     out.addPage(page)
   }
 
+  await applyOptions(out, options, where)
   return out.save()
 }

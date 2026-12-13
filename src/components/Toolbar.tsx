@@ -3,6 +3,7 @@ import { download } from '../lib/download'
 import { exportPdf } from '../lib/exportPdf'
 import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
+import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
 import { ImagesDialog } from './ImagesDialog'
 import { Menu, MenuDivider, MenuItem } from './Menu'
@@ -40,7 +41,7 @@ export function Toolbar() {
   const saveAll = () =>
     build(async () => {
       const { pages, sources } = usePages.getState()
-      const bytes = await exportPdf(pages, sources)
+      const bytes = await exportPdf(pages, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
     }, 'Could not build the PDF. One of the files may be damaged.')
 
@@ -48,7 +49,7 @@ export function Toolbar() {
     build(async () => {
       const { pages, sources, selected } = usePages.getState()
       const chosen = selectedInOrder(pages, selected)
-      const bytes = await exportPdf(chosen, sources)
+      const bytes = await exportPdf(chosen, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, `${baseName(chosen, sources)}-extract.pdf`)
     }, 'Could not extract those pages. One of the files may be damaged.')
 

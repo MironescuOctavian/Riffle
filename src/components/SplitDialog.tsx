@@ -4,6 +4,7 @@ import { exportGroups } from '../lib/exportPdf'
 import { baseName } from '../lib/naming'
 import { planSplit, splitFileNames, type SplitMode } from '../lib/split'
 import { zipFiles } from '../lib/zip'
+import { useOptions } from '../store/optionsStore'
 import { usePages } from '../store/pagesStore'
 import { Modal } from './Modal'
 
@@ -43,8 +44,11 @@ export function SplitDialog({ open, onClose }: Props) {
     setFailed(false)
     setProgress([0, groups.length])
     try {
-      const files = await exportGroups(groups, sources, (done, total) =>
-        setProgress([done, total]),
+      const files = await exportGroups(
+        groups,
+        sources,
+        (done, total) => setProgress([done, total]),
+        useOptions.getState().options,
       )
 
       if (files.length === 1) {
