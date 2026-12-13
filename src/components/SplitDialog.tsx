@@ -157,10 +157,10 @@ export function SplitDialog({ open, onClose }: Props) {
         </p>
 
         <div className="split-actions">
-          <button type="button" onClick={onClose} disabled={working}>
+          <button type="button" className="btn" onClick={onClose} disabled={working}>
             Cancel
           </button>
-          <button type="submit" className="primary" disabled={!plan.ok || working}>
+          <button type="submit" className="btn btn--primary" disabled={!plan.ok || working}>
             {plan.ok && plan.groups.length === 1 ? 'Download PDF' : 'Download ZIP'}
           </button>
         </div>
