@@ -12,6 +12,7 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 - Click a page, or focus it and press Enter, to open it full size. The arrow keys move to the neighbouring pages and the page can be turned from there.
 - To select pages, tick the box in a page's corner, or hold Ctrl, Cmd or Shift while clicking. Selected pages can be rotated or deleted from the toolbar.
 - "Crop" in the full size view puts a frame over the page. Drag its edges, corners or the whole frame, or focus a handle and nudge it with the arrow keys (Shift for bigger steps). The size that is kept is shown in millimetres. "Use on all pages" applies the same cut everywhere, and each change is one undo step. The grid thumbnails and every export show the cropped page.
+- "Text" and "Draw" in the full size view add marks to a page. Click where the text should go and type (Enter finishes, Shift+Enter starts a new line). Draw with the mouse, a pen or a finger. In "Select", click a mark to select it, drag it to move it, nudge it with the arrow keys, double-click text to edit it, or press Delete. Colour and size can be changed for new marks and for the selected one. A mark is one undo step, and the marks show on the thumbnails and in every export.
 - "Select" picks everything, odd or even pages, or inverts the selection.
 - "Arrange" duplicates the selected pages, inserts a blank page after them, reverses the order (of the selected pages if there are two or more, otherwise of the whole document) and extracts the selected pages into a new PDF.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
@@ -34,6 +35,8 @@ Two libraries, because they do different jobs:
 The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates, duplicates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
 
 Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. A crop is a fraction of each edge, stored on the page entry and measured on the page as the PDF itself shows it, before our rotation, so turning a cropped page keeps the crop on the same part of the content. On export it becomes the page's crop box. The thumbnails, the full size view and the image export all draw the whole page at the right scale and offset it so that only the kept part lands on the canvas (`renderRegion` in `src/lib/pageView.ts`).
+
+Text and drawings are marks stored on the page entry too, with positions as fractions of the page as it was, before any crop or rotation of ours (`src/lib/marks.ts`). That keeps them attached to the content when the page is turned or cropped. They are painted over the pdf.js render with the same code for the thumbnails, the viewer and the image export (`paintMarks`), and on export they are written into the page (`src/lib/marksPdf.ts`) before the crop box and rotation are applied. While a mark is being drawn or dragged the live state stays in the component and goes into the store when the pointer is released, so each gesture is one undo step.
 
 Page numbers and the watermark are drawn onto the pages while the output is built, which is why the preview can be the real thing: it runs the same export on one page and renders it. Pages carrying a rotation flag turn what is drawn on them, so positions are converted from how the page looks to the page's own coordinates (`toPageSpace`, covered by tests).
 
@@ -59,6 +62,8 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
 - The watermark can only use the characters of the standard PDF fonts (Western European letters, no ă, ș or ț), because embedding a full font would add a lot of weight. The dialog says which character is the problem
+- Text marks have the same limit as the watermark: standard-font characters only. The viewer says which character is the problem
+- Marks are drawn into the page content, so they cannot be edited again after the PDF is downloaded and opened here as a new file
 - Page numbers and the watermark are not applied to the image export
 - HEIC photos and SVGs are not accepted, since browsers cannot decode them into a canvas
 - Pages larger than about 8000 px at the chosen resolution are rendered smaller, to stay under the canvas limit
