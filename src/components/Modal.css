@@ -228,3 +228,7 @@ select.field {
     width: 9rem;
   }
 }
+
+.labelled .field--number {
+  width: 5.5rem;
+}

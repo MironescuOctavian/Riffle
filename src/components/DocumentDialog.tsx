@@ -204,7 +204,9 @@ export function DocumentDialog({ open, onClose }: Props) {
                 </p>
               )}
               <label className="labelled">
-                Strength <output>{Math.round(watermark.opacity * 100)}%</output>
+                <span>
+                  Strength <output>{Math.round(watermark.opacity * 100)}%</output>
+                </span>
                 <input
                   type="range"
                   min={5}

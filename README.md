@@ -15,6 +15,7 @@ Drop one PDF to rearrange its pages, or several to merge them. Every page is a t
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
 - "Download PDF" writes the result in the order shown.
 - "Split…" cuts the pages, in the order shown, into several files: one per page, a new file every N pages, or custom ranges such as `1-3, 5, 7-9`. The parts come back in a ZIP.
+- "Document…" adds page numbers (position, style, start number, optionally skipping the first page), a text watermark (level or diagonal, with adjustable strength) and the file's title, author, subject and keywords. A preview shows the first page that will carry a number. The settings apply to every download, extract and split until switched off, and a dot on the button shows when something is on. Each file of a split starts counting from the first number again. When the first PDF already has a title or author they are filled in, since a rebuilt file would otherwise lose them.
 - "Images…" renders pages (all of them or the selection) as PNG or JPG at 72, 150 or 300 dpi. One page is downloaded as an image, several as a ZIP.
 
 When pages from several files are in the grid, each page shows which file it came from, with a tint per file. The page asks before you leave it while there are edits, since nothing is saved between visits.
@@ -30,7 +31,9 @@ Two libraries, because they do different jobs:
 
 The app does not edit PDFs while you work. It keeps a flat list of pages (`{ sourceId, pageIndex, rotation }`) and every action reorders, rotates, duplicates or removes entries in that list. The original files are only read again when you download. This keeps edits instant and makes undo simple: history is a stack of earlier lists.
 
-Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. Exporting as images renders each page with pdf.js onto a canvas, using the print intent, because the default display renders are paced with `requestAnimationFrame` and stall when the tab is in the background.
+Images and blank pages are turned into one-page PDFs when they are added, so from then on they are ordinary sources and the thumbnails and the export do not need to know about them. Page numbers and the watermark are drawn onto the pages while the output is built, which is why the preview can be the real thing: it runs the same export on one page and renders it. Pages carrying a rotation flag turn what is drawn on them, so positions are converted from how the page looks to the page's own coordinates (`toPageSpace`, covered by tests).
+
+Exporting as images renders each page with pdf.js onto a canvas, using the print intent, because the default display renders are paced with `requestAnimationFrame` and stall when the tab is in the background.
 
 State lives in a small [Zustand](https://zustand.docs.pmnd.rs/) store (`src/store`). Drag and drop uses [dnd-kit](https://dndkit.com/).
 
@@ -49,6 +52,8 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`.
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
+- The watermark can only use the characters of the standard PDF fonts (Western European letters, no ă, ș or ț), because embedding a full font would add a lot of weight. The dialog says which character is the problem
+- Page numbers and the watermark are not applied to the image export
 - HEIC photos and SVGs are not accepted, since browsers cannot decode them into a canvas
 - Pages larger than about 8000 px at the chosen resolution are rendered smaller, to stay under the canvas limit
 
