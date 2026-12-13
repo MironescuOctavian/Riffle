@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { download } from '../lib/download'
 import { exportPdf, suggestedName } from '../lib/exportPdf'
 import { usePages } from '../store/pagesStore'
+import { SplitDialog } from './SplitDialog'
 import './Toolbar.css'
 
 export function Toolbar() {
@@ -13,6 +14,7 @@ export function Toolbar() {
 
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
+  const [splitting, setSplitting] = useState(false)
 
   const hasSelection = selected.length > 0
 
@@ -62,14 +64,21 @@ export function Toolbar() {
         </button>
       </div>
 
-      <button
-        type="button"
-        className="toolbar-primary"
-        disabled={pageCount === 0 || exporting}
-        onClick={save}
-      >
-        {exporting ? 'Building…' : 'Download PDF'}
-      </button>
+      <div className="toolbar-group">
+        <button type="button" disabled={pageCount < 2} onClick={() => setSplitting(true)}>
+          Split…
+        </button>
+        <button
+          type="button"
+          className="toolbar-primary"
+          disabled={pageCount === 0 || exporting}
+          onClick={save}
+        >
+          {exporting ? 'Building…' : 'Download PDF'}
+        </button>
+      </div>
+
+      <SplitDialog open={splitting} onClose={() => setSplitting(false)} />
 
       {exportError && (
         <p className="toolbar-error" role="alert">
