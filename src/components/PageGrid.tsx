@@ -1,17 +1,48 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core'
+import {
+  SortableContext,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+} from '@dnd-kit/sortable'
 import { usePages } from '../store/pagesStore'
-import { PageThumb } from './PageThumb'
+import { SortableThumb } from './SortableThumb'
 import './PageGrid.css'
 
 export function PageGrid() {
   const pages = usePages((s) => s.pages)
+  const movePage = usePages((s) => s.movePage)
+
+  const sensors = useSensors(
+    // A few pixels of travel before a drag starts, so plain clicks on a
+    // page (selecting it, later) are not swallowed.
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  function onDragEnd({ active, over }: DragEndEvent) {
+    if (!over || active.id === over.id) return
+    const from = pages.findIndex((p) => p.id === active.id)
+    const to = pages.findIndex((p) => p.id === over.id)
+    if (from !== -1 && to !== -1) movePage(from, to)
+  }
 
   return (
-    <ol className="grid">
-      {pages.map((page, i) => (
-        <li key={page.id}>
-          <PageThumb page={page} number={i + 1} />
-        </li>
-      ))}
-    </ol>
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <SortableContext items={pages.map((p) => p.id)} strategy={rectSortingStrategy}>
+        <ol className="grid">
+          {pages.map((page, i) => (
+            <SortableThumb key={page.id} page={page} number={i + 1} />
+          ))}
+        </ol>
+      </SortableContext>
+    </DndContext>
   )
 }

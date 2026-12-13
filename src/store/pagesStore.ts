@@ -5,6 +5,7 @@ type PagesState = {
   sources: Record<string, Source>
   pages: PageItem[]
   addLoaded: (sources: Source[], pages: PageItem[]) => void
+  movePage: (fromIndex: number, toIndex: number) => void
 }
 
 export const usePages = create<PagesState>((set) => ({
@@ -19,4 +20,13 @@ export const usePages = create<PagesState>((set) => ({
       },
       pages: [...state.pages, ...pages],
     })),
+
+  movePage: (fromIndex, toIndex) =>
+    set((state) => {
+      if (fromIndex === toIndex) return state
+      const pages = state.pages.slice()
+      const [moved] = pages.splice(fromIndex, 1)
+      pages.splice(toIndex, 0, moved)
+      return { pages }
+    }),
 }))

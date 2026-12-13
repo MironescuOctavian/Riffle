@@ -6,3 +6,20 @@
   padding: 0;
   list-style: none;
 }
+
+.grid-item {
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.grid-item.is-dragging {
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+.grid-item.is-dragging .thumb-paper {
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+}
