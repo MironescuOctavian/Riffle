@@ -1,50 +1,48 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
+import { UploadIcon } from './icons'
 import './DropZone.css'
 
 type Props = {
   onFiles: (files: File[]) => void
   compact?: boolean
+  busy?: boolean
+  dragging?: boolean
 }
 
-function onlyPdfs(list: FileList | null): File[] {
-  return Array.from(list ?? []).filter(
-    (f) => f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf'),
-  )
-}
-
-export function DropZone({ onFiles, compact = false }: Props) {
-  const [over, setOver] = useState(false)
+// Dropping is handled for the whole window (see useFileDrag). This
+// component is the visible target and the "choose files" fallback.
+export function DropZone({ onFiles, compact = false, busy = false, dragging = false }: Props) {
   const input = useRef<HTMLInputElement>(null)
 
-  function take(list: FileList | null) {
-    const pdfs = onlyPdfs(list)
-    if (pdfs.length > 0) onFiles(pdfs)
-  }
+  const title = busy ? 'Reading your files…' : compact ? 'Add more PDFs' : 'Drop PDFs here'
 
   return (
     <div
-      className={`dropzone${over ? ' is-over' : ''}${compact ? ' is-compact' : ''}`}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => {
-        e.preventDefault()
-        setOver(false)
-        take(e.dataTransfer.files)
-      }}
+      className={`dropzone${dragging ? ' is-over' : ''}${compact ? ' is-compact' : ''}`}
+      aria-busy={busy}
     >
-      <p className="dropzone-title">
-        {compact ? 'Add more PDFs' : 'Drop PDFs here'}
-      </p>
       {!compact && (
-        <p className="dropzone-hint">
-          Drop one file to rearrange its pages, or several to merge them.
-        </p>
+        <span className="dropzone-icon">
+          <UploadIcon />
+        </span>
       )}
-      <button type="button" onClick={() => input.current?.click()}>
-        Choose files
+
+      <div className="dropzone-text">
+        <p className="dropzone-title">{title}</p>
+        {!compact && (
+          <p className="dropzone-hint">
+            Drop them anywhere on this page, or pick them from your computer.
+          </p>
+        )}
+      </div>
+
+      <button
+        type="button"
+        className={`btn${compact ? '' : ' btn--primary btn--lg'}`}
+        disabled={busy}
+        onClick={() => input.current?.click()}
+      >
+        Choose PDFs
       </button>
       <input
         ref={input}
@@ -53,7 +51,7 @@ export function DropZone({ onFiles, compact = false }: Props) {
         multiple
         hidden
         onChange={(e) => {
-          take(e.target.files)
+          onFiles(Array.from(e.target.files ?? []))
           e.target.value = ''
         }}
       />
