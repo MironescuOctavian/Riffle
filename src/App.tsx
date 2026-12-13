@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { DropOverlay } from './components/DropOverlay'
 import { DropZone } from './components/DropZone'
+import { Features } from './components/Features'
+import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { PageGrid } from './components/PageGrid'
@@ -43,7 +45,7 @@ export default function App() {
   const dragging = useFileDrag(handleFiles)
 
   return (
-    <>
+    <div className="app">
       <Header />
       <DropOverlay show={dragging} />
 
@@ -66,9 +68,12 @@ export default function App() {
           <div className="workspace workspace--bare">
             <Problems items={problems} />
           </div>
+          <Features />
         </main>
       )}
-    </>
+
+      <Footer />
+    </div>
   )
 }
 
