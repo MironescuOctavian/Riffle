@@ -1,4 +1,4 @@
-import { LineCapStyle, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib'
+import { LineCapStyle, degrees, rgb, type PDFPage } from 'pdf-lib'
 import {
   BASELINE,
   LINE_HEIGHT,
@@ -7,6 +7,7 @@ import {
   textLines,
   unsupportedInMarks,
 } from './marks'
+import type { Faces } from './pdfFonts'
 import { toPageSpace, type Box } from './stamp'
 import type { Mark } from '../store/types'
 
@@ -20,7 +21,7 @@ export async function drawMarks(
   page: PDFPage,
   marks: Mark[],
   frame: { box: Box; rotation: number },
-  getFont: () => Promise<PDFFont>,
+  faces: Faces,
 ) {
   const bad = unsupportedInMarks(marks)
   if (bad.length > 0) throw new Error(`These characters cannot be drawn: ${bad.join(' ')}`)
@@ -42,15 +43,14 @@ export async function drawMarks(
 
     if (mark.kind === 'text') {
       if (mark.text.trim() === '') continue
-      const font = await getFont()
+      const face = await faces.forText(mark.text)
       textLines(mark.text).forEach((line, i) => {
         if (line === '') return
         const spot = place(mark.x, mark.y, (BASELINE + i * LINE_HEIGHT) * mark.size)
-        page.drawText(line, {
+        face.draw(page, line, {
           x: spot.x,
           y: spot.y,
           size: mark.size,
-          font,
           color,
           rotate: degrees(spot.angle),
         })

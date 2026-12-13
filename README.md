@@ -75,6 +75,10 @@ While a mark is being drawn or dragged the live state stays in the component and
 
 Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
 
+### Fonts
+
+Text is drawn with the standard Helvetica whenever it can be, which adds nothing to the file. Text with letters outside Windows-1252, such as the Romanian ă ș ț, is drawn with Noto Sans instead, embedded as a subset so only the letters used are stored (`src/lib/pdfFonts.ts`). Noto Sans comes as a Latin file and a Latin Extended file per weight, so a string is cut into runs and each run is drawn with the file that has its letters. The four font files and fontkit are only fetched when a PDF actually needs them. `src/lib/fontCoverage.ts` lists which code points the files cover so the editor can warn about the rest as you type, and a test checks that table against the font files.
+
 ### Page numbers and watermark
 
 They are drawn onto the pages while the output is built, which is why the preview can be the real thing: it runs the same export on one page and renders it. Pages carrying a rotation flag turn what is drawn on them, so positions are converted from how the page looks to the page's own coordinates (`toPageSpace`, covered by tests).
@@ -102,7 +106,7 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`. The same three run on eve
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
 - Password-protected PDFs are rejected with a message instead of prompting for the password
 - Compression
-- The watermark and text marks can only use the characters of the standard PDF fonts (Western European letters, no ă, ș or ț), because embedding a full font would add a lot of weight. The dialog and the viewer say which character is the problem
+- The watermark and text marks cover the Latin alphabets (Romanian, Polish, Czech, Turkish, Vietnamese and so on) but not Cyrillic, Greek, Arabic or CJK. The dialog and the viewer say which character is the problem
 - Marks are drawn into the page content, so they cannot be edited again after the PDF is downloaded and opened here as a new file
 - Page numbers and the watermark are not applied to the image export
 - HEIC photos and SVGs are not accepted, since browsers cannot decode them into a canvas

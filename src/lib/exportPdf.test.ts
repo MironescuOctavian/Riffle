@@ -1,7 +1,9 @@
 import { PDFArray, PDFDocument, PDFName, decodePDFRawStream, degrees, type PDFRawStream } from 'pdf-lib'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import type { PageItem, Source } from '../store/types'
 import { exportGroups, exportPdf, exportPreview } from './exportPdf'
+import { setFontLoader } from './pdfFonts'
 import { DEFAULT_OPTIONS } from './stamp'
 
 // Each page gets its own width, which lets the tests tell pages apart
@@ -327,10 +329,26 @@ describe('marks', () => {
     expect(Number(m![2])).toBeCloseTo(1)
   })
 
-  it('refuses text the font cannot draw', async () => {
+  it('refuses text no bundled font can draw', async () => {
     const a = await makeSource('a', 'a.pdf', [300])
-    const bad = { ...note, text: 'Confidențial' }
-    await expect(exportPdf([{ ...item('a', 0), marks: [bad] }], { a })).rejects.toThrow('ț')
+    const bad = { ...note, text: 'Подпись' }
+    await expect(exportPdf([{ ...item('a', 0), marks: [bad] }], { a })).rejects.toThrow('П')
+  })
+
+  it('draws Romanian text with an embedded font', async () => {
+    setFontLoader(async (name) => readFileSync(new URL(`../../node_modules/@fontsource/noto-sans/files/noto-sans-${name}-normal.woff`, import.meta.url)))
+    try {
+      const a = await makeSource('a', 'a.pdf', [300])
+      const ro = { ...note, text: 'Confidențial\nPlătit în întregime' }
+      const out = await exportPdf([{ ...item('a', 0), marks: [ro] }], { a })
+      const doc = await PDFDocument.load(out)
+      const fonts = doc.context
+        .enumerateIndirectObjects()
+        .filter(([, o]) => /NotoSans/.test(String(o)))
+      expect(fonts.length).toBeGreaterThan(0)
+    } finally {
+      setFontLoader(undefined)
+    }
   })
 
   it('skips blank text without failing', async () => {

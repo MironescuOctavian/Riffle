@@ -144,8 +144,12 @@ describe('unsupportedCharacters', () => {
     expect(unsupportedCharacters('Confidential 2026 – draft “v2” é ü â î €')).toEqual([])
   })
 
+  it('accepts Romanian and other Latin alphabets, which Noto Sans covers', () => {
+    expect(unsupportedCharacters('Confidențial ț ă ș Șoseaua Łódź Ünlü')).toEqual([])
+  })
+
   it('names what cannot be drawn, once each', () => {
-    expect(unsupportedCharacters('Confidențial ț ă')).toEqual(['ț', 'ă'])
+    expect(unsupportedCharacters('Привет Привет 你好 ✓')).toEqual(['П', 'р', 'и', 'в', 'е', 'т', '你', '好', '✓'])
   })
 })
 
@@ -257,9 +261,9 @@ describe('applyOptions', () => {
     await expect(
       applyOptions(
         doc,
-        options({ watermark: { ...DEFAULT_OPTIONS.watermark, enabled: true, text: 'Confidențial' } }),
+        options({ watermark: { ...DEFAULT_OPTIONS.watermark, enabled: true, text: 'Подпись' } }),
       ),
-    ).rejects.toThrow('ț')
+    ).rejects.toThrow('П')
   })
 
   it('writes the properties, ignoring blank ones', async () => {

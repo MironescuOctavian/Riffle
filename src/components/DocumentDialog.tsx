@@ -199,8 +199,8 @@ export function DocumentDialog({ open, onClose }: Props) {
               </label>
               {badCharacters.length > 0 && (
                 <p className="field-note field-note--error" role="alert">
-                  The built-in font cannot draw {badCharacters.join(' ')}. Letters such as ă, ș and ț
-                  are not included, so use a spelling without them.
+                  The fonts cannot draw {badCharacters.join(' ')}. Latin letters, Romanian ones
+                  included, work. Cyrillic, Greek and other scripts do not.
                 </p>
               )}
               <label className="labelled">

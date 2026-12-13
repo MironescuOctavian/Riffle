@@ -479,7 +479,7 @@ function ViewerDialog({ page, index, total }: Props) {
           onClose={() => dialog.current?.close()}
           warning={
             badCharacters.length > 0
-              ? `The PDF font cannot draw ${badCharacters.join(' ')}. Letters such as ă, ș and ț are not included.`
+              ? `The fonts cannot draw ${badCharacters.join(' ')}. Latin letters, Romanian ones included, work; Cyrillic and Greek do not.`
               : undefined
           }
         >

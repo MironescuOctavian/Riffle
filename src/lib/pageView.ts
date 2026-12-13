@@ -10,6 +10,7 @@ import {
   type Measure,
   type Point,
 } from './marks'
+import { isStandard } from './stamp'
 
 /**
  * How a page looks once its rotation and crop are applied, in PDF points
@@ -42,13 +43,19 @@ export function describePage(
 // Helvetica, so text takes the same room here as in the file.
 export const MARK_FONT = 'Helvetica, Arial, "Liberation Sans", sans-serif'
 
+// Text with letters Helvetica lacks (Romanian ă ș ț, say) is written into the
+// PDF with Noto Sans, so it is shown with Noto Sans here too.
+const NOTO_FONT = '"Noto Sans Variable", "Noto Sans", sans-serif'
+export const markFont = (text: string) =>
+  [...text].every((c) => c === '\n' || isStandard(c)) ? MARK_FONT : NOTO_FONT
+
 let ruler: CanvasRenderingContext2D | null | undefined
 
 /** Width of a line of mark text, for fitting boxes to it. */
 export const measureLine: Measure = (line, size) => {
   ruler ??= document.createElement('canvas').getContext('2d')
   if (!ruler) return line.length * size * 0.55
-  ruler.font = `${size}px ${MARK_FONT}`
+  ruler.font = `${size}px ${markFont(line)}`
   return ruler.measureText(line).width
 }
 
@@ -100,7 +107,7 @@ export function paintMarks(ctx: CanvasRenderingContext2D, marks: Mark[], place: 
       const [x, y] = to([mark.x, mark.y])
       ctx.translate(x, y)
       ctx.rotate((place.rotation * Math.PI) / 180)
-      ctx.font = `${mark.size * place.scale}px ${MARK_FONT}`
+      ctx.font = `${mark.size * place.scale}px ${markFont(mark.text)}`
       ctx.textBaseline = 'alphabetic'
       textLines(mark.text).forEach((line, i) => {
         ctx.fillText(line, 0, (BASELINE + i * LINE_HEIGHT) * mark.size * place.scale)

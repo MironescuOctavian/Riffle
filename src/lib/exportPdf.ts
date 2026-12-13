@@ -1,7 +1,8 @@
-import { PDFDocument, StandardFonts, degrees, type PDFFont } from 'pdf-lib'
+import { PDFDocument, degrees } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
 import { cropBox, isCropped } from './crop'
 import { drawMarks } from './marksPdf'
+import { createFaces } from './pdfFonts'
 import { DEFAULT_OPTIONS, type ExportOptions } from './stamp'
 import { applyOptions } from './stampPdf'
 import { yieldToBrowser } from './yieldToBrowser'
@@ -91,9 +92,8 @@ async function build(
     copies.set(id, await out.copyPages(await load(id), wanted))
   }
 
-  // One font for every text mark in the file.
-  let markFont: PDFFont | undefined
-  const getMarkFont = async () => (markFont ??= await out.embedFont(StandardFonts.Helvetica))
+  // Fonts are embedded once per file, however many marks use them.
+  const faces = createFaces(out)
 
   for (const item of pages) {
     const page = copies.get(item.sourceId)!.shift()!
@@ -109,11 +109,11 @@ async function build(
       page.setRotation(degrees((page.getRotation().angle + item.rotation) % 360))
     }
     if (item.marks?.length) {
-      await drawMarks(page, item.marks, frame, getMarkFont)
+      await drawMarks(page, item.marks, frame, faces)
     }
     out.addPage(page)
   }
 
-  await applyOptions(out, options, where)
+  await applyOptions(out, options, where, faces)
   return out.save()
 }
