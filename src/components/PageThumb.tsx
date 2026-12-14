@@ -15,16 +15,32 @@ type Props = {
   matches?: number
 }
 
+// What is known about a page's shape, so a thumbnail that was scrolled
+// away keeps its space and the grid does not jump when it comes back.
+const shapes = new WeakMap<PageItem, number>()
+const A4 = 1 / 1.414
+
 export function PageThumb({ page, number, origin, matches }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  // Until the page is measured, guess A4 so the grid does not jump around.
-  const [ratio, setRatio] = useState(1 / 1.414)
+  const [ratio, setRatio] = useState(() => shapes.get(page) ?? A4)
+  // Only pages that are close to the screen get a canvas. A 900 page
+  // document would otherwise keep 900 bitmaps in memory.
+  const [near, setNear] = useState(false)
 
   useEffect(() => {
     const el = box.current
+    if (!el) return
+    const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+      rootMargin: '600px',
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
     const target = canvas.current
-    if (!el || !target) return
+    if (!near || !target) return
 
     let cancelled = false
     let render: { cancel: () => void } | undefined
@@ -38,7 +54,9 @@ export function PageThumb({ page, number, origin, matches }: Props) {
       // shows as the shape it will have.
       const info = describePage(pdfPage, page)
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      setRatio(info.cropWidth / info.cropHeight)
+      const shape = info.cropWidth / info.cropHeight
+      shapes.set(page, shape)
+      setRatio(shape)
 
       const task = renderRegion(pdfPage, page, (THUMB_WIDTH * dpr) / info.cropWidth, canvasEl)
       render = task
@@ -49,32 +67,20 @@ export function PageThumb({ page, number, origin, matches }: Props) {
         throw err
       }
     }
-
-    // Only paint pages that are close to being on screen. A 300 page
-    // document would otherwise render everything up front.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return
-        observer.disconnect()
-        void draw(target)
-      },
-      { rootMargin: '300px' },
-    )
-    observer.observe(el)
+    void draw(target)
 
     return () => {
       cancelled = true
-      observer.disconnect()
       render?.cancel()
     }
     // The store only replaces a page's object when that page is edited, so
     // this redraws exactly when the picture could have changed.
-  }, [page])
+  }, [page, near])
 
   return (
     <figure className="thumb">
       <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
-        <canvas ref={canvas} aria-hidden="true" />
+        {near && <canvas ref={canvas} aria-hidden="true" />}
         {matches !== undefined && (
           <span className="thumb-hits mono" title={`${matches} ${matches === 1 ? 'match' : 'matches'}`}>
             {matches}
