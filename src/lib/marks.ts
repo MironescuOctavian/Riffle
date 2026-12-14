@@ -106,7 +106,7 @@ export function markBounds(mark: Mark, measure: Measure, page: PageSize): Bounds
   }
 
   if (mark.kind === 'shape') {
-    const pad = mark.shape === 'highlight' ? 0 : mark.width / 2
+    const pad = mark.shape === 'highlight' || mark.shape === 'redact' ? 0 : mark.width / 2
     return {
       left: Math.min(mark.x1, mark.x2) - pad / page.width,
       top: Math.min(mark.y1, mark.y2) - pad / page.height,
@@ -154,7 +154,7 @@ export function markAt(
   const at: Point = [point[0] * page.width, point[1] * page.height]
 
   for (const mark of [...marks].reverse()) {
-    if (mark.kind === 'shape' && mark.shape !== 'highlight') {
+    if (mark.kind === 'shape' && mark.shape !== 'highlight' && mark.shape !== 'redact') {
       // Boxes are grabbed by their outline and arrows by their line, so
       // whatever is inside a box can still be clicked.
       const a: Point = [mark.x1 * page.width, mark.y1 * page.height]

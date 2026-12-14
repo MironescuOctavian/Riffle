@@ -22,6 +22,14 @@ type Pending = {
   onProgress?: (done: number, total: number) => void
 }
 
+// Pages with a redaction go over as pictures, made here because only the
+// page can draw them. The code for it loads only when it is needed.
+async function withRedactionsFlattened(groups: PageItem[][], sources: Sources) {
+  const redacted = (p: PageItem) => p.marks?.some((m) => m.kind === 'shape' && m.shape === 'redact')
+  if (!groups.some((g) => g.some(redacted))) return { groups, sources }
+  return (await import('./redact')).flattenRedacted(groups, sources)
+}
+
 export function createExportClient(makeTransport: () => Transport) {
   let transport: Transport | undefined
   let idle: ReturnType<typeof setTimeout> | undefined
@@ -107,13 +115,19 @@ export function createExportClient(makeTransport: () => Transport) {
     },
 
     /** One output PDF per group of pages. */
-    exportGroups(
+    async exportGroups(
       groups: PageItem[][],
       sources: Sources,
       onProgress?: (done: number, total: number) => void,
       options: ExportOptions = DEFAULT_OPTIONS,
     ): Promise<Uint8Array[]> {
-      return ask(sources, groups.flat(), (requestId) => ({ type: 'groups', requestId, groups, options }), onProgress)
+      const ready = await withRedactionsFlattened(groups, sources)
+      return ask(
+        ready.sources,
+        ready.groups.flat(),
+        (requestId) => ({ type: 'groups', requestId, groups: ready.groups, options }),
+        onProgress,
+      )
     },
 
     /** One page of the finished document, for previewing page numbers and the watermark. */
@@ -124,10 +138,11 @@ export function createExportClient(makeTransport: () => Transport) {
       sources: Sources,
       options: ExportOptions,
     ): Promise<Uint8Array> {
-      const [file] = await ask(sources, [page], (requestId) => ({
+      const ready = await withRedactionsFlattened([[page]], sources)
+      const [file] = await ask(ready.sources, ready.groups[0], (requestId) => ({
         type: 'preview',
         requestId,
-        page,
+        page: ready.groups[0][0],
         index,
         total,
         options,

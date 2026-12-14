@@ -111,7 +111,9 @@ export function paintMarks(ctx: CanvasRenderingContext2D, marks: Mark[], place: 
         const top = Math.min(a[1], b[1])
         const w = Math.abs(a[0] - b[0])
         const h = Math.abs(a[1] - b[1])
-        if (mark.shape === 'highlight') {
+        if (mark.shape === 'redact') {
+          ctx.fillRect(left, top, w, h)
+        } else if (mark.shape === 'highlight') {
           ctx.globalAlpha = HIGHLIGHT_OPACITY
           ctx.fillRect(left, top, w, h)
         } else {

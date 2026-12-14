@@ -72,7 +72,9 @@ export type SignMark = {
 // highlight is a see-through filled box; `width` is the line thickness of
 // a box or an arrow in points and is not used by a highlight. An arrow points
 // at (x2, y2).
-export type ShapeKind = 'highlight' | 'box' | 'arrow'
+// A redaction is a solid black box; on export the page is turned into a
+// picture so that what lies under the box is really gone.
+export type ShapeKind = 'highlight' | 'box' | 'arrow' | 'redact'
 
 export type ShapeMark = {
   id: string

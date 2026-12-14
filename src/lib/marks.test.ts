@@ -232,6 +232,12 @@ describe('shapes', () => {
     expect(markAt(marks, [0.9, 0.9], measure, page, 4)).toBeUndefined()
   })
 
+  it('grabs a redaction anywhere inside it, like a highlight', () => {
+    const marks = [shape({ shape: 'redact' })]
+    expect(markAt(marks, [0.4, 0.35], measure, page, 4)).toBe(marks[0])
+    expect(markAt(marks, [0.9, 0.9], measure, page, 4)).toBeUndefined()
+  })
+
   it('grabs an arrow along its line', () => {
     const marks = [shape({ shape: 'arrow', x1: 0.1, y1: 0.1, x2: 0.5, y2: 0.1 })]
     expect(markAt(marks, [0.3, 0.1], measure, page, 4)).toBe(marks[0])

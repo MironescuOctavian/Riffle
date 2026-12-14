@@ -156,6 +156,8 @@ describe('the export client', () => {
       close: () => {},
     }))
     const waiting = client.exportPdf([item('a', 0)], { a })
+    // Let the request reach the transport first.
+    await new Promise((resolve) => setTimeout(resolve))
     die()
     await expect(waiting).rejects.toThrow('stopped unexpectedly')
   })

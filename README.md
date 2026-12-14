@@ -1,6 +1,6 @@
 # Riffle
 
-A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop them, write, draw and highlight on them, sign them and search their text. Nothing is uploaded: the files are read, edited and saved on your own machine.
+A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop them, write, draw, highlight and redact them, sign them and search their text. Nothing is uploaded: the files are read, edited and saved on your own machine.
 
 ![The start page](docs/home.jpg)
 
@@ -39,6 +39,7 @@ Click a page, or focus it and press Enter, to open it full size. The arrow keys 
 - **Draw**: draw with the mouse, a pen or a finger.
 - **Highlight, Box, Arrow**: drag over the page. A highlight is a see-through fill (it has its own lighter colours), a box is an outline and an arrow points at where you let go. A box is picked up by its outline, so whatever is inside it can still be clicked, and any of them can be moved, recoloured or deleted afterwards.
 - **Sign**: place a signature you draw once on a small pad. It is kept in this browser (local storage, nothing is uploaded) so the next page is one click, and "Forget it" removes it. It is only a drawn image of a signature, not a digital signature that proves who signed.
+- **Redact**: drag a solid black box over what has to go. Unlike a plain box, it really removes the content: when you download, every page with a redaction is drawn to a picture (200 dpi) with the box burned in, so the text and images under it are not in the file at all. The rest of the pages keep their text. The cost is that a redacted page can no longer be searched or selected.
 - **Crop**: a frame over the page. Drag its edges, corners or the whole frame, or focus a handle and nudge it with the arrow keys (Shift for bigger steps). The size that is kept is shown in millimetres. "Use on all pages" applies the same cut everywhere.
 
 Every change is one undo step. The grid thumbnails and every export show the cropped page with its marks.

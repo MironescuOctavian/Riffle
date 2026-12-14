@@ -60,6 +60,7 @@
 
 .viewer-modes {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.3rem;
 }
 
@@ -157,6 +158,7 @@
 .viewer-frame--draw,
 .viewer-frame--highlight,
 .viewer-frame--box,
+.viewer-frame--redact,
 .viewer-frame--arrow {
   cursor: crosshair;
   touch-action: none;

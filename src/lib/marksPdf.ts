@@ -80,7 +80,9 @@ export async function drawMarks(
           width: Math.abs(a.x - b.x),
           height: Math.abs(a.y - b.y),
         }
-        if (mark.shape === 'highlight') {
+        if (mark.shape === 'redact') {
+          page.drawRectangle({ ...box, color, borderWidth: 0 })
+        } else if (mark.shape === 'highlight') {
           page.drawRectangle({ ...box, color, opacity: HIGHLIGHT_OPACITY, borderWidth: 0 })
         } else {
           page.drawRectangle({ ...box, borderColor: color, borderWidth: mark.width })

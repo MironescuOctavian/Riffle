@@ -332,6 +332,16 @@ describe('marks', () => {
     expect(JSON.stringify(doc.context.enumerateIndirectObjects().map(([, o]) => o.toString()))).toContain('/ca 0.35')
   })
 
+  it('covers a redaction with solid black', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [{ ...box, shape: 'redact' as const, color: '#000000' }] }], { a })
+    const doc = await PDFDocument.load(out)
+    const content = await drawnOn(out)
+    expect(content).toContain('1 0 0 1 30 100 cm')
+    expect(content).toMatch(/\nf\n/)
+    expect(JSON.stringify(doc.context.enumerateIndirectObjects().map(([, o]) => o.toString()))).not.toContain('/ca')
+  })
+
   it('outlines a box without filling it', async () => {
     const a = await makeSource('a', 'a.pdf', [300])
     const content = await drawnOn(await exportPdf([{ ...item('a', 0), marks: [box] }], { a }))

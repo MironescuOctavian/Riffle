@@ -141,7 +141,7 @@ function ViewerDialog({ page, index, total }: Props) {
       x2: d.to[0],
       y2: d.to[1],
       width: shapeWidth,
-      color: d.shape === 'highlight' ? highlightColor : color,
+      color: d.shape === 'redact' ? '#000000' : d.shape === 'highlight' ? highlightColor : color,
     }),
     [shapeWidth, highlightColor, color],
   )
@@ -529,12 +529,14 @@ function ViewerDialog({ page, index, total }: Props) {
   const outline =
     layout && selectedMark ? boxInFrame(layout, markBounds(selectedMark, measureLine, layout.page)) : null
 
+  // A redaction is always black and has no size, so there is nothing to set.
   const showOptions =
-    mode === 'text' ||
+    controlKind !== 'redact' &&
+    (mode === 'text' ||
     mode === 'draw' ||
     mode === 'sign' ||
     isShapeMode(mode) ||
-    selected !== undefined || activeEdit !== null
+    selected !== undefined || activeEdit !== null)
 
   return (
     <>
