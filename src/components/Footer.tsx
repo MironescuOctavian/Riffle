@@ -16,22 +16,36 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="footer-inner">
-        <Logo label={t('footer.portfolioLabel')} />
+        <div className="footer-col">
+          <Logo label={t('footer.portfolioLabel')} />
+          <p className="footer-note">© {YEAR} octavianmironescu.com</p>
+        </div>
 
-        <button
-          type="button"
-          className="footer-toggle"
-          aria-pressed={enabled}
-          title={enabled ? t('footer.autosaveTitleOn') : t('footer.autosaveTitleOff')}
-          onClick={() => {
-            const next = !enabled
-            useSession.getState().setEnabled(next)
-            // Turning it off also removes what was kept, including an old session.
-            if (!next) useSession.getState().settle()
-          }}
-        >
-          {t('footer.autosave', { state })}
-        </button>
+        <div className="footer-col footer-col--mid">
+          <button
+            type="button"
+            className="footer-toggle"
+            aria-pressed={enabled}
+            title={enabled ? t('footer.autosaveTitleOn') : t('footer.autosaveTitleOff')}
+            onClick={() => {
+              const next = !enabled
+              useSession.getState().setEnabled(next)
+              // Turning it off also removes what was kept, including an old session.
+              if (!next) useSession.getState().settle()
+            }}
+          >
+            {t('footer.autosave', { state })}
+          </button>
+          <p className="footer-note">
+            <Trans
+              i18nKey="footer.built"
+              components={{
+                pdfjs: <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener noreferrer" />,
+                pdflib: <a href="https://pdf-lib.js.org/" target="_blank" rel="noopener noreferrer" />,
+              }}
+            />
+          </p>
+        </div>
 
         <a
           className="footer-github"
@@ -44,20 +58,6 @@ export function Footer() {
           {t('footer.github')}
         </a>
       </div>
-
-      <p className="footer-note">
-        <span>© {YEAR} octavianmironescu.com</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          <Trans
-            i18nKey="footer.built"
-            components={{
-              pdfjs: <a href="https://mozilla.github.io/pdf.js/" target="_blank" rel="noopener noreferrer" />,
-              pdflib: <a href="https://pdf-lib.js.org/" target="_blank" rel="noopener noreferrer" />,
-            }}
-          />
-        </span>
-      </p>
     </footer>
   )
 }
