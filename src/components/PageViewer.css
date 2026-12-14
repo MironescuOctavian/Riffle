@@ -154,7 +154,10 @@
 }
 
 .viewer-frame--sign,
-.viewer-frame--draw {
+.viewer-frame--draw,
+.viewer-frame--highlight,
+.viewer-frame--box,
+.viewer-frame--arrow {
   cursor: crosshair;
   touch-action: none;
 }

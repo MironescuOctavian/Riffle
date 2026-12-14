@@ -135,4 +135,27 @@ describe('paintMarks', () => {
     expect(calls).toContainEqual(['moveTo', 200, 200])
     expect(calls).toContainEqual(['lineTo', 400, 300])
   })
+
+  it('fills a highlight see-through', () => {
+    const { ctx, calls } = recorder()
+    const hl = { id: 'h', kind: 'shape' as const, shape: 'highlight' as const, x1: 0.5, y1: 0.25, x2: 0.25, y2: 0.5, width: 2, color: '#ffeb3b' }
+    paintMarks(ctx, [hl], place)
+    expect(calls).toContainEqual(['set globalAlpha', 0.35])
+    // Dragged backwards, still drawn from its top left corner.
+    expect(calls).toContainEqual(['fillRect', 100, 200, 100, 200])
+  })
+
+  it('outlines a box and strokes an arrow with a head', () => {
+    const box = { id: 'b', kind: 'shape' as const, shape: 'box' as const, x1: 0.25, y1: 0.25, x2: 0.5, y2: 0.5, width: 3, color: '#ff0000' }
+    const first = recorder()
+    paintMarks(first.ctx, [box], place)
+    expect(first.calls).toContainEqual(['strokeRect', 100, 200, 100, 200])
+    expect(first.calls).toContainEqual(['set lineWidth', 6])
+
+    const second = recorder()
+    paintMarks(second.ctx, [{ ...box, shape: 'arrow' }], place)
+    // The shaft, then both barbs of the head meet at the tip.
+    expect(second.calls.filter(([name]) => name === 'lineTo')).toHaveLength(3)
+    expect(second.calls.filter(([name]) => name === 'moveTo')).toHaveLength(2)
+  })
 })

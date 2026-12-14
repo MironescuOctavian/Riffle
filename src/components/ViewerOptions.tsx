@@ -31,11 +31,14 @@ export function CropActions({ crop, canCopy, onReset, onCopyToAll }: CropProps) 
 
 type MarkProps = {
   color: string
+  // The colours to choose from, which are lighter for a highlighter.
+  colors?: readonly string[]
   onColor: (color: string) => void
   // True while text is being typed, when clicking here must not take focus
   // away from the box.
   keepFocus: boolean
-  slider: { label: string; unit: string; min: number; max: number; value: number }
+  // A highlight has no size to set.
+  slider?: { label: string; unit: string; min: number; max: number; value: number }
   onSize: (value: number) => void
   onSizeEnd: () => void
   // Only in the signature tool.
@@ -46,6 +49,7 @@ type MarkProps = {
 // Colour, size and the buttons that go with the tool in use.
 export function MarkOptions({
   color,
+  colors = COLORS,
   onColor,
   keepFocus,
   slider,
@@ -57,7 +61,7 @@ export function MarkOptions({
   return (
     <div className="viewer-options">
       <div className="swatches" role="group" aria-label="Colour">
-        {COLORS.map((c) => (
+        {colors.map((c) => (
           <button
             key={c}
             type="button"
@@ -71,6 +75,7 @@ export function MarkOptions({
         ))}
       </div>
 
+      {slider && (
       <label className="viewer-slider">
         <span>
           {slider.label} <output>{slider.value} {slider.unit}</output>
@@ -90,6 +95,7 @@ export function MarkOptions({
           onBlur={onSizeEnd}
         />
       </label>
+      )}
 
       {signature && (
         <>

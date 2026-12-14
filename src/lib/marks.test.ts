@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { DrawMark, SignMark, TextMark } from '../store/types'
+import type { DrawMark, ShapeMark, SignMark, TextMark } from '../store/types'
 import {
+  arrowHead,
+  isTiny,
   markAt,
   markBounds,
   moveMark,
@@ -184,5 +186,71 @@ describe('signatures', () => {
     expect(markAt([sign], [0.3, 0.22], measure, page, 0)?.id).toBe('s')
     expect(markAt([sign], [0.3, 0.5], measure, page, 0)).toBeUndefined()
     expect(moveMark(sign, 0.1, 0.1)).toMatchObject({ x: 0.2, y: expect.closeTo(0.3) })
+  })
+})
+
+describe('shapes', () => {
+  const shape = (patch: Partial<ShapeMark> = {}): ShapeMark => ({
+    id: 's',
+    kind: 'shape',
+    shape: 'box',
+    x1: 0.2,
+    y1: 0.2,
+    x2: 0.6,
+    y2: 0.5,
+    width: 4,
+    color: '#d93025',
+    ...patch,
+  })
+
+  it('bounds a shape dragged in any direction', () => {
+    const backwards = shape({ x1: 0.6, y1: 0.5, x2: 0.2, y2: 0.2, shape: 'highlight' })
+    expect(markBounds(backwards, measure, page)).toEqual({ left: 0.2, top: 0.2, right: 0.6, bottom: 0.5 })
+  })
+
+  it('adds half the line to the bounds of a box but not of a highlight', () => {
+    const box = markBounds(shape(), measure, page)
+    expect(box.left).toBeCloseTo(0.2 - 2 / 600)
+    expect(box.bottom).toBeCloseTo(0.5 + 2 / 800)
+  })
+
+  it('moves both ends together', () => {
+    const moved = moveMark(shape(), 0.1, -0.1)
+    expect([moved.x1, moved.y1, moved.x2, moved.y2]).toEqual([0.30000000000000004, 0.1, 0.7, 0.4])
+  })
+
+  it('grabs a box by its outline and lets clicks through the inside', () => {
+    const marks = [shape()]
+    // On the left edge, then well inside.
+    expect(markAt(marks, [0.2, 0.35], measure, page, 4)).toBe(marks[0])
+    expect(markAt(marks, [0.4, 0.35], measure, page, 4)).toBeUndefined()
+  })
+
+  it('grabs a highlight anywhere inside it', () => {
+    const marks = [shape({ shape: 'highlight' })]
+    expect(markAt(marks, [0.4, 0.35], measure, page, 4)).toBe(marks[0])
+    expect(markAt(marks, [0.9, 0.9], measure, page, 4)).toBeUndefined()
+  })
+
+  it('grabs an arrow along its line', () => {
+    const marks = [shape({ shape: 'arrow', x1: 0.1, y1: 0.1, x2: 0.5, y2: 0.1 })]
+    expect(markAt(marks, [0.3, 0.1], measure, page, 4)).toBe(marks[0])
+    expect(markAt(marks, [0.3, 0.3], measure, page, 4)).toBeUndefined()
+  })
+
+  it('calls a click without a drag too small to keep', () => {
+    expect(isTiny(shape({ x2: 0.2, y2: 0.2 }), page)).toBe(true)
+    expect(isTiny(shape(), page)).toBe(false)
+  })
+
+  it('puts the two barbs of an arrow head behind the tip, either side of the line', () => {
+    // An arrow pointing right: both barbs are left of the tip, one above and one below.
+    const arrow = shape({ shape: 'arrow', x1: 0.1, y1: 0.5, x2: 0.5, y2: 0.5 })
+    const [a, b] = arrowHead(arrow, page)
+    expect(a[0]).toBeLessThan(0.5)
+    expect(b[0]).toBeLessThan(0.5)
+    expect(a[0]).toBeCloseTo(b[0])
+    expect(a[1] - 0.5).toBeCloseTo(-(b[1] - 0.5))
+    expect(a[1]).not.toBeCloseTo(0.5)
   })
 })

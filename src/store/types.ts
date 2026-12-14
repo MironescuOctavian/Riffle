@@ -65,7 +65,25 @@ export type SignMark = {
   color: string
 }
 
-export type Mark = TextMark | DrawMark | SignMark
+// A highlight, a box or an arrow, dragged out between two corners. A
+// highlight is a see-through filled box; `width` is the line thickness of
+// a box or an arrow in points and is not used by a highlight. An arrow points
+// at (x2, y2).
+export type ShapeKind = 'highlight' | 'box' | 'arrow'
+
+export type ShapeMark = {
+  id: string
+  kind: 'shape'
+  shape: ShapeKind
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+  width: number
+  color: string
+}
+
+export type Mark = TextMark | DrawMark | SignMark | ShapeMark
 
 // One page in the working document. This is what the grid shows and what
 // export walks through; the PDFs themselves are only touched on export.

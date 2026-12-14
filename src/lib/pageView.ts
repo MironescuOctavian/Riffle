@@ -3,7 +3,9 @@ import type { Mark, PageItem } from '../store/types'
 import { NO_CROP, rotateCrop } from './crop'
 import {
   BASELINE,
+  HIGHLIGHT_OPACITY,
   LINE_HEIGHT,
+  arrowHead,
   plainMarks,
   rotatePoint,
   textLines,
@@ -88,7 +90,37 @@ export function paintMarks(ctx: CanvasRenderingContext2D, marks: Mark[], place: 
     ctx.fillStyle = mark.color
     ctx.strokeStyle = mark.color
 
-    if (mark.kind === 'draw') {
+    if (mark.kind === 'shape') {
+      const a = to([mark.x1, mark.y1])
+      const b = to([mark.x2, mark.y2])
+      if (mark.shape === 'arrow') {
+        ctx.lineWidth = mark.width * place.scale
+        ctx.lineCap = 'round'
+        ctx.lineJoin = 'round'
+        const [h1, h2] = arrowHead(mark, stored).map(to)
+        ctx.beginPath()
+        ctx.moveTo(a[0], a[1])
+        ctx.lineTo(b[0], b[1])
+        ctx.moveTo(h1[0], h1[1])
+        ctx.lineTo(b[0], b[1])
+        ctx.lineTo(h2[0], h2[1])
+        ctx.stroke()
+      } else {
+        // A quarter turn keeps a box upright, so two corners are enough.
+        const left = Math.min(a[0], b[0])
+        const top = Math.min(a[1], b[1])
+        const w = Math.abs(a[0] - b[0])
+        const h = Math.abs(a[1] - b[1])
+        if (mark.shape === 'highlight') {
+          ctx.globalAlpha = HIGHLIGHT_OPACITY
+          ctx.fillRect(left, top, w, h)
+        } else {
+          ctx.lineWidth = mark.width * place.scale
+          ctx.lineJoin = 'miter'
+          ctx.strokeRect(left, top, w, h)
+        }
+      }
+    } else if (mark.kind === 'draw') {
       ctx.lineWidth = mark.width * place.scale
       ctx.lineCap = 'round'
       ctx.lineJoin = 'round'

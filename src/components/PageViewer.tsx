@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFindRects } from '../hooks/useFindRects'
 import { usePageRender } from '../hooks/usePageRender'
 import { NO_CROP, rotateCrop, tidyCrop, unrotateCrop } from '../lib/crop'
 import {
   COLORS,
+  HIGHLIGHT_COLORS,
   LINE_HEIGHT,
   PEN_WIDTHS,
+  SHAPE_WIDTHS,
   SIGN_WIDTHS,
   TEXT_SIZES,
   markAt,
   markBounds,
+  isTiny,
   moveMark,
   thinStroke,
   unsupportedInMarks,
@@ -20,14 +23,22 @@ import { loadSignature, placeSignature, saveSignature, type Signature } from '..
 import { boxInFrame, pointInFrame, pointOnPage } from '../lib/viewLayout'
 import { usePages } from '../store/pagesStore'
 import { pageKey, useMatches, useSearch } from '../store/searchStore'
-import type { Crop, DrawMark, Mark, PageItem, TextMark } from '../store/types'
+import type { Crop, DrawMark, Mark, PageItem, ShapeKind, ShapeMark, TextMark } from '../store/types'
 import { useViewer } from '../store/viewerStore'
 import { CropOverlay } from './CropOverlay'
 import { SignatureDialog } from './SignatureDialog'
 import { TextEditor } from './TextEditor'
 import { ViewerBar } from './ViewerBar'
 import { CropActions, MarkOptions } from './ViewerOptions'
-import { withPatch, type Adjust, type Edit, type Gesture, type Mode } from './viewerModes'
+import {
+  isShapeMode,
+  withPatch,
+  type Adjust,
+  type Edit,
+  type Gesture,
+  type Mode,
+  type ShapeDrag,
+} from './viewerModes'
 import './PageViewer.css'
 
 const EMPTY: Mark[] = []
@@ -89,12 +100,16 @@ function ViewerDialog({ page, index, total }: Props) {
   // the gesture ends, so each one is a single undo step.
   const [color, setColor] = useState(COLORS[0])
   const [textSize, setTextSize] = useState<number>(TEXT_SIZES.default)
+  const [highlightColor, setHighlightColor] = useState(HIGHLIGHT_COLORS[0])
   const [penWidth, setPenWidth] = useState<number>(PEN_WIDTHS.default)
+  const [shapeWidth, setShapeWidth] = useState<number>(SHAPE_WIDTHS.default)
   const [signWidth, setSignWidth] = useState<number>(SIGN_WIDTHS.default)
   const [signature, setSignature] = useState<Signature | null>(loadSignature)
   const [padOpen, setPadOpen] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [stroke, setStroke] = useState<Point[] | null>(null)
+  const [drag, setDrag] = useState<ShapeDrag | null>(null)
+  const dragRef = useRef<ShapeDrag | null>(null)
   const [moving, setMoving] = useState<{ id: string; dx: number; dy: number } | null>(null)
   const [adjust, setAdjust] = useState<Adjust | null>(null)
   const [edit, setEdit] = useState<Edit | null>(null)
@@ -115,6 +130,22 @@ function ViewerDialog({ page, index, total }: Props) {
 
   /* ---- Drawing the page ---- */
 
+  // A shape from a drag, in the colour and thickness of its tool.
+  const shapeFrom = useCallback(
+    (d: ShapeDrag, id: string): ShapeMark => ({
+      id,
+      kind: 'shape',
+      shape: d.shape,
+      x1: d.from[0],
+      y1: d.from[1],
+      x2: d.to[0],
+      y2: d.to[1],
+      width: shapeWidth,
+      color: d.shape === 'highlight' ? highlightColor : color,
+    }),
+    [shapeWidth, highlightColor, color],
+  )
+
   // The marks as they are right now, including what is half done.
   const visible = useMemo(() => {
     let list = editingId ? marks.filter((m) => m.id !== editingId) : marks
@@ -124,8 +155,9 @@ function ViewerDialog({ page, index, total }: Props) {
       const drawing: DrawMark = { id: 'drawing', kind: 'draw', points: stroke, width: penWidth, color }
       list = [...list, drawing]
     }
+    if (drag) list = [...list, shapeFrom(drag, 'drawing')]
     return list
-  }, [marks, editingId, adjust, moving, stroke, penWidth, color])
+  }, [marks, editingId, adjust, moving, stroke, drag, penWidth, color, shapeFrom])
 
   useEffect(() => {
     const target = canvas.current
@@ -219,6 +251,16 @@ function ViewerDialog({ page, index, total }: Props) {
       return
     }
 
+    if (isShapeMode(mode)) {
+      e.preventDefault()
+      e.currentTarget.setPointerCapture(e.pointerId)
+      gesture.current = { kind: 'shape' }
+      const d: ShapeDrag = { shape: mode, from: p, to: p }
+      dragRef.current = d
+      setDrag(d)
+      return
+    }
+
     if (mode === 'sign') {
       e.preventDefault()
       if (!signature) {
@@ -263,6 +305,10 @@ function ViewerDialog({ page, index, total }: Props) {
     if (g.kind === 'draw') {
       strokeRef.current = [...strokeRef.current, p]
       setStroke(strokeRef.current)
+    } else if (g.kind === 'shape') {
+      if (!dragRef.current) return
+      dragRef.current = { ...dragRef.current, to: p }
+      setDrag(dragRef.current)
     } else {
       setMoving({ id: g.id, dx: p[0] - g.from[0], dy: p[1] - g.from[1] })
     }
@@ -272,6 +318,18 @@ function ViewerDialog({ page, index, total }: Props) {
     const g = gesture.current
     gesture.current = null
     if (!g) return
+
+    if (g.kind === 'shape') {
+      const d = dragRef.current
+      dragRef.current = null
+      setDrag(null)
+      if (!d || !layout) return
+      const p = toStored(e)
+      const mark = shapeFrom(p ? { ...d, to: p } : d, crypto.randomUUID())
+      // A click that did not drag leaves nothing behind.
+      if (!isTiny(mark, layout.page)) put([...marks, mark])
+      return
+    }
 
     if (g.kind === 'draw') {
       const points = thinStroke(strokeRef.current, 0.002)
@@ -296,7 +354,9 @@ function ViewerDialog({ page, index, total }: Props) {
   function onFrameCancel() {
     gesture.current = null
     strokeRef.current = []
+    dragRef.current = null
     setStroke(null)
+    setDrag(null)
     setMoving(null)
   }
 
@@ -317,28 +377,41 @@ function ViewerDialog({ page, index, total }: Props) {
 
   // Which kind of mark the colour and size controls are for: the text being
   // typed, the mark selected, or else the tool in use.
-  const controlKind: 'text' | 'draw' | 'sign' = activeEdit
+  // A selected shape is told apart by its shape, as each has its own colours.
+  const controlKind: 'text' | 'draw' | 'sign' | ShapeKind = activeEdit
     ? 'text'
     : selected
-      ? selected.kind
-      : mode === 'text' || mode === 'sign'
+      ? selected.kind === 'shape'
+        ? selected.shape
+        : selected.kind
+      : mode === 'text' || mode === 'sign' || isShapeMode(mode)
         ? mode
         : 'draw'
+  const isShape = controlKind === 'highlight' || controlKind === 'box' || controlKind === 'arrow'
 
   const limits =
-    controlKind === 'text' ? TEXT_SIZES : controlKind === 'sign' ? SIGN_WIDTHS : PEN_WIDTHS
+    controlKind === 'text'
+      ? TEXT_SIZES
+      : controlKind === 'sign'
+        ? SIGN_WIDTHS
+        : isShape
+          ? SHAPE_WIDTHS
+          : PEN_WIDTHS
 
   function sizeNow() {
     if (activeEdit) return activeEdit.size
     if (selected?.kind === 'text') return adjust?.patch.size ?? selected.size
     if (selected?.kind === 'sign') return Math.round((adjust?.patch.width ?? selected.width) * 100)
     if (selected) return adjust?.patch.width ?? selected.width
-    return controlKind === 'text' ? textSize : controlKind === 'sign' ? signWidth : penWidth
+    if (controlKind === 'text') return textSize
+    if (controlKind === 'sign') return signWidth
+    return isShape ? shapeWidth : penWidth
   }
 
   function chooseColor(next: string) {
     if (activeEdit) setEdit({ ...activeEdit, color: next })
     else if (selected) put(marks.map((m) => (m.id === selected.id ? { ...m, color: next } : m)))
+    else if (controlKind === 'highlight') setHighlightColor(next)
     else setColor(next)
   }
 
@@ -359,6 +432,8 @@ function ViewerDialog({ page, index, total }: Props) {
       setTextSize(next)
     } else if (controlKind === 'sign') {
       setSignWidth(next)
+    } else if (isShape) {
+      setShapeWidth(next)
     } else {
       setPenWidth(next)
     }
@@ -455,7 +530,11 @@ function ViewerDialog({ page, index, total }: Props) {
     layout && selectedMark ? boxInFrame(layout, markBounds(selectedMark, measureLine, layout.page)) : null
 
   const showOptions =
-    mode === 'text' || mode === 'draw' || mode === 'sign' || selected !== undefined || activeEdit !== null
+    mode === 'text' ||
+    mode === 'draw' ||
+    mode === 'sign' ||
+    isShapeMode(mode) ||
+    selected !== undefined || activeEdit !== null
 
   return (
     <>
@@ -498,16 +577,25 @@ function ViewerDialog({ page, index, total }: Props) {
           )}
           {!cropping && showOptions && (
             <MarkOptions
-              color={activeEdit?.color ?? selected?.color ?? color}
+              color={
+                activeEdit?.color ??
+                selected?.color ??
+                (controlKind === 'highlight' ? highlightColor : color)
+              }
+              colors={controlKind === 'highlight' ? HIGHLIGHT_COLORS : COLORS}
               onColor={chooseColor}
               keepFocus={activeEdit !== null}
-              slider={{
-                label: controlKind === 'draw' ? 'Thickness' : 'Size',
-                unit: controlKind === 'sign' ? '%' : 'pt',
-                min: limits.min,
-                max: limits.max,
-                value: sizeNow(),
-              }}
+              slider={
+                controlKind === 'highlight'
+                  ? undefined
+                  : {
+                      label: controlKind === 'text' || controlKind === 'sign' ? 'Size' : 'Thickness',
+                      unit: controlKind === 'sign' ? '%' : 'pt',
+                      min: limits.min,
+                      max: limits.max,
+                      value: sizeNow(),
+                    }
+              }
               onSize={chooseSize}
               onSizeEnd={commitSize}
               signature={

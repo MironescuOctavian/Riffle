@@ -1,6 +1,6 @@
 # Riffle
 
-A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop them, write or draw on them, sign them and search their text. Nothing is uploaded: the files are read, edited and saved on your own machine.
+A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop them, write, draw and highlight on them, sign them and search their text. Nothing is uploaded: the files are read, edited and saved on your own machine.
 
 ![The start page](docs/home.jpg)
 
@@ -33,6 +33,7 @@ Click a page, or focus it and press Enter, to open it full size. The arrow keys 
 - **Select**: click a mark to select it, drag it to move it, nudge it with the arrow keys, double-click text to edit it, or press Delete. Colour and size can be changed for the selected mark.
 - **Text**: click where the text should go and type. Enter finishes, Shift+Enter starts a new line.
 - **Draw**: draw with the mouse, a pen or a finger.
+- **Highlight, Box, Arrow**: drag over the page. A highlight is a see-through fill (it has its own lighter colours), a box is an outline and an arrow points at where you let go. A box is picked up by its outline, so whatever is inside it can still be clicked, and any of them can be moved, recoloured or deleted afterwards.
 - **Sign**: place a signature you draw once on a small pad. It is kept in this browser (local storage, nothing is uploaded) so the next page is one click, and "Forget it" removes it. It is only a drawn image of a signature, not a digital signature that proves who signed.
 - **Crop**: a frame over the page. Drag its edges, corners or the whole frame, or focus a handle and nudge it with the arrow keys (Shift for bigger steps). The size that is kept is shown in millimetres. "Use on all pages" applies the same cut everywhere.
 
@@ -66,7 +67,7 @@ A crop is a fraction of each edge, measured on the page as the PDF itself shows 
 
 ### Marks
 
-Text, drawings and signatures are marks stored on the page entry, with positions as fractions of the page as it was, before any crop or rotation of ours (`src/lib/marks.ts`). That keeps them attached to the content when the page is turned or cropped. They are painted over the pdf.js render with the same code for the thumbnails, the viewer and the image export (`paintMarks`), and on export they are written into the page (`src/lib/marksPdf.ts`) before the crop box and rotation are applied.
+Text, drawings, shapes and signatures are marks stored on the page entry, with positions as fractions of the page as it was, before any crop or rotation of ours (`src/lib/marks.ts`). That keeps them attached to the content when the page is turned or cropped. They are painted over the pdf.js render with the same code for the thumbnails, the viewer and the image export (`paintMarks`), and on export they are written into the page (`src/lib/marksPdf.ts`) before the crop box and rotation are applied.
 
 A signature is a mark whose strokes are stored relative to its own box, so resizing is a single number. For painting and export it is expanded into plain strokes (`plainMarks`) and goes the same road as a drawing.
 

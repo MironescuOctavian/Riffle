@@ -307,6 +307,57 @@ describe('marks', () => {
     expect(await drawnOn(out)).toContain(' c\n')
   })
 
+  const box = {
+    id: 'b',
+    kind: 'shape' as const,
+    shape: 'box' as const,
+    x1: 0.1,
+    y1: 0.1,
+    x2: 0.5,
+    y2: 0.5,
+    width: 3,
+    color: '#1a73e8',
+  }
+
+  it('fills a highlight with a see-through colour', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const out = await exportPdf([{ ...item('a', 0), marks: [{ ...box, shape: 'highlight' as const, color: '#ffeb3b' }] }], { a })
+    const doc = await PDFDocument.load(out)
+    const content = await drawnOn(out)
+    // The page is 300 by 200. The box starts 30 across and 200 - 100 = 100 up
+    // and is 120 wide and 80 tall.
+    expect(content).toContain('1 0 0 1 30 100 cm')
+    expect(content).toContain('0 80 l\n120 80 l')
+    expect(content).toMatch(/\nf\n/)
+    expect(JSON.stringify(doc.context.enumerateIndirectObjects().map(([, o]) => o.toString()))).toContain('/ca 0.35')
+  })
+
+  it('outlines a box without filling it', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const content = await drawnOn(await exportPdf([{ ...item('a', 0), marks: [box] }], { a }))
+    expect(content).toContain('3 w')
+    expect(content).toContain('1 0 0 1 30 100 cm')
+    expect(content).toMatch(/\nS\n/)
+    expect(content).not.toMatch(/\n(f|B)\n/)
+  })
+
+  it('draws an arrow as a shaft and two barbs', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const arrow = { ...box, shape: 'arrow' as const }
+    const content = await drawnOn(await exportPdf([{ ...item('a', 0), marks: [arrow] }], { a }))
+    expect((content.match(/ l\n/g) ?? []).length).toBe(3)
+  })
+
+  it('keeps a box on the same part of a page the PDF itself turns', async () => {
+    const a = await makeSource('a', 'a.pdf', [300])
+    const doc = await PDFDocument.load(await a.bytes)
+    doc.getPage(0).setRotation(degrees(90))
+    const turned = { ...a, bytes: await doc.save() }
+    const out = await exportPdf([{ ...item('a', 0), marks: [box] }], { a: turned })
+    // Still one upright rectangle, not a skewed path.
+    expect((await drawnOn(out)).match(/\nh\n/g)).toHaveLength(1)
+  })
+
   it('keeps marks where they were made when the page is also turned and cropped', async () => {
     const a = await makeSource('a', 'a.pdf', [300])
     const turned = { ...item('a', 0, 90), crop: { left: 0.1, top: 0, right: 0, bottom: 0 }, marks: [note] }

@@ -1,7 +1,9 @@
 import { LineCapStyle, degrees, rgb, type PDFPage } from 'pdf-lib'
 import {
   BASELINE,
+  HIGHLIGHT_OPACITY,
   LINE_HEIGHT,
+  arrowHead,
   parseColor,
   plainMarks,
   textLines,
@@ -55,6 +57,35 @@ export async function drawMarks(
           rotate: degrees(spot.angle),
         })
       })
+      continue
+    }
+
+    if (mark.kind === 'shape') {
+      const a = place(mark.x1, mark.y1)
+      const b = place(mark.x2, mark.y2)
+      if (mark.shape === 'arrow') {
+        const tip = { x: b.x, y: b.y }
+        const line = (start: { x: number; y: number }, end: { x: number; y: number }) =>
+          page.drawLine({ start, end, thickness: mark.width, color, lineCap: LineCapStyle.Round })
+        line({ x: a.x, y: a.y }, tip)
+        for (const [hx, hy] of arrowHead(mark, { width, height })) {
+          const head = place(hx, hy)
+          line({ x: head.x, y: head.y }, tip)
+        }
+      } else {
+        // A quarter turn keeps a box upright, so its two corners are enough.
+        const box = {
+          x: Math.min(a.x, b.x),
+          y: Math.min(a.y, b.y),
+          width: Math.abs(a.x - b.x),
+          height: Math.abs(a.y - b.y),
+        }
+        if (mark.shape === 'highlight') {
+          page.drawRectangle({ ...box, color, opacity: HIGHLIGHT_OPACITY, borderWidth: 0 })
+        } else {
+          page.drawRectangle({ ...box, borderColor: color, borderWidth: mark.width })
+        }
+      }
       continue
     }
 

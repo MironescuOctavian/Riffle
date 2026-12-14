@@ -1,4 +1,4 @@
-import type { DrawMark, Mark, SignMark, TextMark } from '../store/types'
+import type { DrawMark, Mark, ShapeMark, SignMark, TextMark } from '../store/types'
 import { unsupportedCharacters } from './stamp'
 
 export type Point = [number, number]
@@ -15,6 +15,13 @@ export const TEXT_SIZES = { min: 8, max: 72, default: 18 }
 export const PEN_WIDTHS = { min: 1, max: 14, default: 3 }
 // Width of a signature as a percentage of the page's width.
 export const SIGN_WIDTHS = { min: 8, max: 80, default: 30 }
+export const SHAPE_WIDTHS = { min: 1, max: 12, default: 2 }
+
+// How see-through a highlight is, in the canvas and in the PDF.
+export const HIGHLIGHT_OPACITY = 0.35
+
+// The colours a highlighter starts from: lighter than the pen colours.
+export const HIGHLIGHT_COLORS = ['#ffeb3b', '#7bed9f', '#ff9ff3', '#74b9ff', '#ffa502']
 
 /** The width in points of one line of text at the given size. */
 export type Measure = (line: string, size: number) => number
@@ -74,7 +81,7 @@ export function signStrokes(mark: SignMark, page: PageSize): DrawMark[] {
 }
 
 /** The marks with every signature replaced by its strokes. */
-export const plainMarks = (marks: Mark[], page: PageSize): (TextMark | DrawMark)[] =>
+export const plainMarks = (marks: Mark[], page: PageSize): (TextMark | DrawMark | ShapeMark)[] =>
   marks.flatMap((m) => (m.kind === 'sign' ? signStrokes(m, page) : [m]))
 
 /** The box around a mark, as fractions of the page. */
@@ -95,6 +102,16 @@ export function markBounds(mark: Mark, measure: Measure, page: PageSize): Bounds
       top: mark.y,
       right: mark.x + mark.width,
       bottom: mark.y + signHeight(mark, page) / page.height,
+    }
+  }
+
+  if (mark.kind === 'shape') {
+    const pad = mark.shape === 'highlight' ? 0 : mark.width / 2
+    return {
+      left: Math.min(mark.x1, mark.x2) - pad / page.width,
+      top: Math.min(mark.y1, mark.y2) - pad / page.height,
+      right: Math.max(mark.x1, mark.x2) + pad / page.width,
+      bottom: Math.max(mark.y1, mark.y2) + pad / page.height,
     }
   }
 
@@ -137,6 +154,24 @@ export function markAt(
   const at: Point = [point[0] * page.width, point[1] * page.height]
 
   for (const mark of [...marks].reverse()) {
+    if (mark.kind === 'shape' && mark.shape !== 'highlight') {
+      // Boxes are grabbed by their outline and arrows by their line, so
+      // whatever is inside a box can still be clicked.
+      const a: Point = [mark.x1 * page.width, mark.y1 * page.height]
+      const b: Point = [mark.x2 * page.width, mark.y2 * page.height]
+      const edges: [Point, Point][] =
+        mark.shape === 'arrow'
+          ? [[a, b]]
+          : [
+              [a, [b[0], a[1]]],
+              [[b[0], a[1]], b],
+              [b, [a[0], b[1]]],
+              [[a[0], b[1]], a],
+            ]
+      if (edges.some(([s, e]) => distanceToSegment(at, s, e) <= mark.width / 2 + slack)) return mark
+      continue
+    }
+
     if (mark.kind !== 'draw') {
       const b = markBounds(mark, measure, page)
       const reach = slack / 2
@@ -164,7 +199,10 @@ export function markAt(
 
 /** The mark moved by a fraction of the page's width and height. */
 export function moveMark<T extends Mark>(mark: T, dx: number, dy: number): T {
-  if (mark.kind !== 'draw') return { ...mark, x: mark.x + dx, y: mark.y + dy }
+  if (mark.kind === 'shape') {
+    return { ...mark, x1: mark.x1 + dx, y1: mark.y1 + dy, x2: mark.x2 + dx, y2: mark.y2 + dy } as T
+  }
+  if (mark.kind !== 'draw') return { ...mark, x: (mark as TextMark | SignMark).x + dx, y: (mark as TextMark | SignMark).y + dy } as T
   return { ...mark, points: mark.points.map(([x, y]): Point => [x + dx, y + dy]) } as T
 }
 
@@ -188,6 +226,26 @@ export function thinStroke(points: Point[], minDistance: number): Point[] {
 export function parseColor(hex: string): [number, number, number] {
   const n = Number.parseInt(hex.replace('#', ''), 16)
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+/** A shape too small to be worth keeping, such as a click that did not drag. */
+export const isTiny = (mark: ShapeMark, page: PageSize) =>
+  Math.hypot((mark.x2 - mark.x1) * page.width, (mark.y2 - mark.y1) * page.height) < 4
+
+/**
+ * The two short strokes that make the head of an arrow, as points. The head
+ * scales with the line but never gets smaller than a readable size.
+ */
+export function arrowHead(mark: ShapeMark, page: PageSize): [Point, Point] {
+  const tip: Point = [mark.x2 * page.width, mark.y2 * page.height]
+  const angle = Math.atan2(tip[1] - mark.y1 * page.height, tip[0] - mark.x1 * page.width)
+  const length = Math.max(10, mark.width * 4)
+  const spread = Math.PI / 7
+  const side = (turn: number): Point => [
+    (tip[0] - length * Math.cos(angle + turn)) / page.width,
+    (tip[1] - length * Math.sin(angle + turn)) / page.height,
+  ]
+  return [side(spread), side(-spread)]
 }
 
 export const isBlank = (mark: Mark) => mark.kind === 'text' && mark.text.trim() === ''
