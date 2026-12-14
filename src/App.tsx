@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Backdrop } from './components/Backdrop'
 import { DropOverlay } from './components/DropOverlay'
 import { Features } from './components/Features'
 import { Footer } from './components/Footer'
@@ -39,6 +41,7 @@ function prefetchWhenIdle() {
 }
 
 export default function App() {
+  const { t } = useTranslation()
   const hasPages = usePages((s) => s.pages.length > 0)
   const addLoaded = usePages((s) => s.addLoaded)
   const [problems, setProblems] = useState<string[]>([])
@@ -70,9 +73,9 @@ export default function App() {
       const { restoreSession } = await loadFilesModule()
       const restored = snapshot ? await restoreSession(snapshot) : null
       if (restored && restored.pages.length > 0) addLoaded(restored.sources, restored.pages)
-      else setProblems(['The saved session could not be opened.'])
+      else setProblems([t('restore.failed')])
     } catch {
-      setProblems(['The saved session could not be opened.'])
+      setProblems([t('restore.failed')])
     } finally {
       setRestoring(false)
       useSession.getState().settle()
@@ -87,7 +90,7 @@ export default function App() {
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
     const { accepted, skipped } = sortFiles(files)
-    const issues = skipped.map((name) => `${name}: only PDF and image files can be added.`)
+    const issues = skipped.map((name) => t('problems.onlyPdf', { name }))
 
     if (accepted.length > 0) {
       setLoading(true)
@@ -95,7 +98,7 @@ export default function App() {
         const { loadFiles } = await loadFilesModule()
         const { sources, pages, failures, locked: needPassword } = await loadFiles(accepted)
         if (pages.length > 0) addLoaded(sources, pages)
-        issues.push(...failures.map((f) => `${f.name}: ${f.reason}`))
+        issues.push(...failures.map((f) => t('problems.item', { name: f.name, reason: f.reason })))
         if (needPassword.length > 0) setLocked((queue) => [...queue, ...needPassword])
       } finally {
         setLoading(false)
@@ -112,7 +115,7 @@ export default function App() {
     const outcome = await loadUnlocked(file, password)
     if (outcome.status === 'wrong') return false
     if (outcome.status === 'ok') addLoaded(outcome.sources, outcome.pages)
-    else setProblems((list) => [...list, `${file.name}: It could not be read as a PDF.`])
+    else setProblems((list) => [...list, t('problems.item', { name: file.name, reason: t('problems.unreadablePdf') })])
     setLocked((queue) => queue.slice(1))
     return true
   }
@@ -121,6 +124,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <Backdrop />
       <Header />
       <DropOverlay show={dragging} />
 

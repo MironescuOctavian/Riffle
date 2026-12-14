@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { LanguageMenu } from './LanguageMenu'
 import { LockIcon } from './icons'
 import { ThemeToggle } from './ThemeToggle'
 import './Header.css'
@@ -13,10 +15,12 @@ function Mark() {
 }
 
 export function Header() {
+  const { t } = useTranslation()
+
   return (
     <header className="header">
       <div className="header-inner">
-        <a className="brand" href="/" aria-label="Riffle, home">
+        <a className="brand" href="/" aria-label={t('header.home')}>
           <Mark />
           <span className="brand-name">
             Riffle<span className="brand-dot">.</span>
@@ -26,8 +30,9 @@ export function Header() {
         <div className="header-actions">
           <span className="privacy">
             <LockIcon />
-            <span className="privacy-text">Files stay on your device</span>
+            <span className="privacy-text">{t('header.private')}</span>
           </span>
+          <LanguageMenu />
           <ThemeToggle />
         </div>
       </div>

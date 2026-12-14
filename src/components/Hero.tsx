@@ -1,4 +1,6 @@
+import { Trans, useTranslation } from 'react-i18next'
 import { DropZone } from './DropZone'
+import { ScanIcon, ShieldIcon, UserIcon } from './icons'
 import './Hero.css'
 
 type Props = {
@@ -8,37 +10,51 @@ type Props = {
 }
 
 export function Hero({ onFiles, busy, dragging }: Props) {
+  const { t } = useTranslation()
+
   return (
     <section className="hero">
       <div className="hero-copy">
-        <p className="eyebrow">PDF toolkit · Runs in your browser</p>
+        <p className="eyebrow">{t('hero.eyebrow')}</p>
         <h1>
-          Rearrange, mark up and sign <span className="hero-accent">PDFs.</span>
+          <Trans i18nKey="hero.title" components={{ accent: <span className="hero-accent" /> }} />
         </h1>
-        <p className="hero-lede">
-          Reorder, merge and split pages. Crop them, write or draw on them, sign them, search
-          them. Photos and scans become pages too. Nothing is uploaded: every step happens on
-          your device.
-        </p>
+        <p className="hero-lede">{t('hero.lede')}</p>
 
         <DropZone onFiles={onFiles} busy={busy} dragging={dragging} />
-        <p className="hero-formats mono">PDF, JPG, PNG, WebP or GIF · as many files as you like</p>
+        <p className="hero-formats mono">{t('hero.formats')}</p>
+
+        <ul className="hero-points">
+          <li>
+            <ShieldIcon />
+            {t('hero.points.private')}
+          </li>
+          <li>
+            <UserIcon />
+            {t('hero.points.account')}
+          </li>
+          <li>
+            <ScanIcon />
+            {t('hero.points.scans')}
+          </li>
+        </ul>
       </div>
 
-      <Deck />
+      <Deck stamp={t('hero.sheetStamp')} />
     </section>
   )
 }
 
 // A few sheets that fan out once when the page loads and spread a little on
 // hover. Each one shows something the app does. Purely decorative.
-function Deck() {
+function Deck({ stamp }: { stamp: string }) {
   return (
     <div className="deck" aria-hidden="true">
       <div className="sheet sheet-1">
         <span className="sheet-number mono">01</span>
         <span className="sheet-title" />
         <span className="sheet-body" />
+        <span className="sheet-redact" />
       </div>
 
       <div className="sheet sheet-2">
@@ -52,7 +68,7 @@ function Deck() {
         <span className="sheet-number mono">03</span>
         <span className="sheet-title" />
         <span className="sheet-body" />
-        <span className="sheet-stamp mono">PAID</span>
+        <span className="sheet-stamp mono">{stamp}</span>
       </div>
 
       <div className="sheet sheet-4">

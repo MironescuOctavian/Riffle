@@ -22,6 +22,10 @@ A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop t
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
 - When pages from several files are in the grid, each page shows which file it came from, with a tint per file. Your work is kept in this browser as you go (see Autosave below), and if that is turned off the page asks before you leave it while there are edits.
 
+### Languages
+
+The interface comes in ten languages: English, Chinese, Hindi, Spanish, Arabic, French, Portuguese, Russian, German and Romanian. The first visit follows the browser's language, and the globe menu in the header changes it and remembers the choice in local storage. Arabic switches the whole page to right-to-left. The PDF tools themselves are the same in every language, only the words around them change.
+
 ### Autosave
 
 The page list and the files it uses are saved to the browser's IndexedDB a second after each change, so a refresh or a crash does not lose the work. The next visit offers "Restore" or "Discard" at the top, with how many pages and files and when they were saved. It stays on the device like everything else, and the Autosave link in the footer turns it off and deletes what was kept. Files you opened with a password are not saved, since that would leave an unprotected copy on the disk, and neither is the undo history.
@@ -90,6 +94,10 @@ Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/
 
 Tesseract (`tesseract.js`, LSTM only) runs in its own worker. A page is drawn to a canvas at 200 dpi and the words come back with boxes, which are turned into fractions of the displayed page (`src/lib/ocr.ts`). `src/lib/ocrLayer.ts` writes each word with pdf-lib as text with zero opacity, mapped through the page's crop box and rotation, using the same fonts as text marks so Romanian letters work. The result replaces the file's bytes in the store (`replaceSourceBytes`), pdf.js reopens it, and search, export and autosave all pick it up without knowing about OCR, since they only see a PDF that has text. The two language files are small `best_int` models, served from `/ocr/` by a Vite plugin in `vite.config.ts` so the engine never goes to a CDN.
 
+### Translations
+
+[i18next](https://www.i18next.com/) with react-i18next and the browser language detector. English is bundled, since it is also the fallback; each other language is one JSON file in `src/i18n/locales` that is only fetched when it is chosen. Code outside React (split errors, the "5 minutes ago" text, file problems) calls `i18n.t` directly. Counts are written as "Pages: 3" and not as sentences, so no language needs plural forms. A test checks that every file has exactly the keys of `en.json` and keeps its `{{placeholders}}` and tags. To add a language, copy `en.json`, translate it and add one line to `LANGUAGES` in `src/i18n/index.ts`. The translations were machine written and a native speaker should read them over.
+
 ### Autosave internals
 
 `src/lib/autosave.ts` subscribes to the page store and writes through `src/lib/sessionDb.ts`, a thin wrapper over IndexedDB. The page list is one small record and each source file is its own record, written once and removed when no page uses it, so a rotation rewrites a few kilobytes and not the PDFs. Writes are debounced and also flushed when the tab is hidden. An earlier session is never overwritten before it has been restored or discarded (the store has a `waiting` state for that), and the tests run the real database code against `fake-indexeddb`.
@@ -133,7 +141,7 @@ Other scripts: `pnpm test` (unit tests), `pnpm lint`, `pnpm build` and `pnpm e2e
 - The grid keeps a canvas only for the pages near the screen, but every page is still an element in it, so a document of several thousand pages is slow to drag around in
 - A protected PDF is opened once and saved without its password, so the downloaded file is not protected. There is no option to protect the output
 - Compression
-- The watermark and text marks cover the Latin alphabets (Romanian, Polish, Czech, Turkish, Vietnamese and so on) but not Cyrillic, Greek, Arabic or CJK. The dialog and the viewer say which character is the problem
+- The watermark and text marks cover the Latin alphabets (Romanian, Polish, Czech, Turkish, Vietnamese and so on) but not Greek, Arabic, Hindi or CJK (the interface itself is translated, but text drawn into a PDF is not). The dialog and the viewer say which character is the problem
 - Marks are drawn into the page content, so they cannot be edited again after the PDF is downloaded and opened here as a new file
 - Page numbers and the watermark are not applied to the image export
 - HEIC photos and SVGs are not accepted, since browsers cannot decode them into a canvas
@@ -141,8 +149,10 @@ Other scripts: `pnpm test` (unit tests), `pnpm lint`, `pnpm build` and `pnpm e2e
 
 ## Design
 
+The start page has a faded code backdrop like the one on my portfolio, made of real pieces of this project's source (`src/components/Backdrop.tsx`).
+
 The colors, type and component style come from my portfolio, [octavianmironescu.com](https://octavianmironescu.com): black surfaces, one amber accent, Noto Sans with JetBrains Mono for small details, and pill-shaped outline buttons. The values live in `src/styles/tokens.css`, and the fonts are bundled rather than loaded from a CDN.
 
 ## Stack
 
-React, TypeScript, Vite, pdf.js, pdf-lib, tesseract.js, Zustand, dnd-kit, fflate, Vitest, with Noto Sans and JetBrains Mono.
+React, TypeScript, Vite, pdf.js, pdf-lib, tesseract.js, i18next, Zustand, dnd-kit, fflate, Vitest, with Noto Sans and JetBrains Mono.

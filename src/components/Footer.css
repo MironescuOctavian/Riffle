@@ -1,5 +1,6 @@
 .footer {
   border-top: 1px solid var(--line);
+  background: var(--header-bg);
 }
 
 .footer-inner {
@@ -10,12 +11,8 @@
   gap: 0.75rem 2rem;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 1.5rem;
+  padding: 1.25rem 1.5rem 0.5rem;
   font-size: 0.875rem;
-}
-
-.footer p {
-  margin: 0;
 }
 
 .footer a {
@@ -30,17 +27,29 @@
   text-decoration-color: var(--accent);
 }
 
-.footer-credit {
-  color: var(--text-soft);
+/* The logo and the GitHub link are not underlined text. */
+.footer a.logo,
+.footer a.footer-github {
+  text-decoration: none;
 }
 
-.footer-credit a {
+.footer-github {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--accent-deep) 70%, transparent);
+  border-radius: var(--radius-pill);
   font-weight: 700;
+  transition:
+    border-color 0.3s var(--ease),
+    background-color 0.3s var(--ease);
 }
 
-.footer-links {
-  display: flex;
-  gap: 1.25rem;
+.footer a.footer-github:hover {
+  border-color: var(--accent);
+  background: var(--accent-wash);
 }
 
 .footer-toggle {
@@ -61,11 +70,17 @@
 }
 
 .footer-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 1.5rem 1.25rem;
   color: var(--text-muted);
   font-size: 0.8125rem;
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 40rem) {
   .footer-inner {
     flex-direction: column;
     align-items: flex-start;

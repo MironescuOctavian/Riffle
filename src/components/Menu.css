@@ -40,6 +40,21 @@
   box-shadow: var(--glow);
 }
 
+.menu-panel--end {
+  left: auto;
+  right: 0;
+}
+
+[dir='rtl'] .menu-panel {
+  left: auto;
+  right: 0;
+}
+
+[dir='rtl'] .menu-panel--end {
+  right: auto;
+  left: 0;
+}
+
 .menu-item {
   padding: 0.5rem 0.75rem;
   border: 0;
@@ -47,7 +62,7 @@
   background: transparent;
   color: var(--text);
   font-size: 0.875rem;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 

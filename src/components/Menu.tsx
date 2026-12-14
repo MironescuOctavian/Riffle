@@ -3,14 +3,17 @@ import { ChevronIcon } from './icons'
 import './Menu.css'
 
 type Props = {
-  label: string
+  label: ReactNode
   children: ReactNode
+  title?: string
+  // Which edge the list lines up with. It follows the button's start by default.
+  align?: 'start' | 'end'
 }
 
 // A button that opens a short list of actions. Built on <details>, so it
 // works without any state of its own. It closes when you pick something,
 // click elsewhere or press Escape.
-export function Menu({ label, children }: Props) {
+export function Menu({ label, children, title, align = 'start' }: Props) {
   const details = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
@@ -38,12 +41,12 @@ export function Menu({ label, children }: Props) {
 
   return (
     <details ref={details} className="menu">
-      <summary className="btn">
+      <summary className="btn" title={title}>
         {label}
         <ChevronIcon />
       </summary>
       <div
-        className="menu-panel"
+        className={`menu-panel${align === 'end' ? ' menu-panel--end' : ''}`}
         onClick={(e) => {
           const target = e.target as HTMLElement
           if (target.closest('button:not(:disabled)') && details.current) {

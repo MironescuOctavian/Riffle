@@ -1,0 +1,25 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo svg {
+  color: var(--accent);
+}
+
+.logo-name {
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.logo-dot {
+  color: var(--accent-text);
+}
+
+.logo:hover svg {
+  color: var(--accent-hover);
+}

@@ -1,0 +1,97 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The code is clearest on the right and dies away towards the text. */
+.backdrop-fade {
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(90deg, transparent 5%, rgb(0 0 0 / 0.45) 40%, #000 80%);
+}
+
+[dir='rtl'] .backdrop-fade {
+  mask-image: linear-gradient(270deg, transparent 5%, rgb(0 0 0 / 0.45) 40%, #000 80%);
+}
+
+.code-panel {
+  position: absolute;
+  width: 27rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--accent) 7%, transparent),
+    color-mix(in srgb, var(--surface) 55%, transparent)
+  );
+  opacity: 0.34;
+  overflow: hidden;
+}
+
+:root[data-theme='light'] .code-panel {
+  opacity: 0.55;
+}
+
+.code-panel--1 {
+  top: 5.5rem;
+  inset-inline-end: -3rem;
+}
+
+.code-panel--2 {
+  top: 17rem;
+  inset-inline-end: 16%;
+  width: 24rem;
+}
+
+.code-panel--3 {
+  top: 31rem;
+  inset-inline-end: -5rem;
+  width: 29rem;
+}
+
+.code-panel--4 {
+  top: 45rem;
+  inset-inline-end: 12%;
+}
+
+.code-tab {
+  padding: 0.4rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent-text);
+  font-size: 0.6875rem;
+}
+
+.code-body {
+  margin: 0;
+  padding: 0.8rem 0.9rem 1rem;
+  color: var(--text-soft);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+
+.tok-k {
+  color: var(--accent-text);
+}
+
+.tok-s {
+  color: var(--text);
+}
+
+.tok-c {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+@media (max-width: 56rem) {
+  .code-panel {
+    opacity: 0.1;
+  }
+}

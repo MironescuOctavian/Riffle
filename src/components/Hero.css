@@ -44,6 +44,27 @@
   font-size: 0.75rem;
 }
 
+.hero-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-soft);
+  font-size: 0.875rem;
+}
+
+.hero-points li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-points svg {
+  color: var(--accent-text);
+}
+
 /* The deck of sheets on the right. */
 .deck {
   position: relative;
@@ -151,6 +172,17 @@
   position: absolute;
   inset: 3.4rem 1rem 1.2rem;
   background: repeating-linear-gradient(to bottom, #e6e6e6 0 0.32rem, transparent 0.32rem 1rem);
+}
+
+/* A redaction. */
+.sheet-redact {
+  position: absolute;
+  top: 5.15rem;
+  left: 1rem;
+  width: 6.4rem;
+  height: 0.6rem;
+  border-radius: 1px;
+  background: #111;
 }
 
 /* A search match. */

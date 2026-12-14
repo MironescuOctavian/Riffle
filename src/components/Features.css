@@ -24,7 +24,8 @@
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(6px);
   transition: border-color 0.3s var(--ease);
 }
 
@@ -32,13 +33,28 @@
   border-color: var(--accent-deep);
 }
 
-.feature-index {
+.feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--accent-deep) 55%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--accent-wash);
   color: var(--accent-text);
-  font-size: 0.75rem;
+  transition:
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease);
+}
+
+.feature:hover .feature-icon {
+  border-color: var(--accent);
+  background: var(--accent-wash-strong);
 }
 
 .feature h3 {
-  margin: 0.75rem 0 0.5rem;
+  margin: 1rem 0 0.5rem;
+  color: var(--accent-text);
   font-size: 1.25rem;
 }
 

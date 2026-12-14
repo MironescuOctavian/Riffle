@@ -1,0 +1,16 @@
+.language .menu summary {
+  gap: 0.45rem;
+}
+
+.language .menu-panel {
+  min-width: 11rem;
+}
+
+.language-code {
+  font-size: 0.8125rem;
+}
+
+.menu-item.is-current {
+  color: var(--accent-text);
+  font-weight: 700;
+}
