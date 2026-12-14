@@ -123,7 +123,7 @@ pnpm install
 pnpm dev
 ```
 
-Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`. The same three run on every push (`.github/workflows/ci.yml`).
+Other scripts: `pnpm test` (unit tests), `pnpm lint`, `pnpm build` and `pnpm e2e`. The e2e script builds the app and drives it in Chromium with Playwright (`e2e/`): opening and merging files, deleting and undoing, rotating, moving a page by keyboard, search, redaction, restoring after a reload and OCR. The first time, run `pnpm exec playwright install chromium`. All four run on every push (`.github/workflows/ci.yml`).
 
 ## Not done yet
 

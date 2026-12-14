@@ -1,0 +1,143 @@
+import { expect, test, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { PDFDocument } from 'pdf-lib'
+import { makePdf } from './files.ts'
+
+type Upload = Awaited<ReturnType<typeof makePdf>>
+
+async function open(page: Page, ...files: Upload[]) {
+  await page.goto('/')
+  await page.locator('input[type=file]').first().setInputFiles(files)
+  await expect(page.locator('.grid-item').first()).toBeVisible()
+}
+
+async function download(page: Page) {
+  const [saved] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download PDF' }).click(),
+  ])
+  return readFileSync((await saved.path())!)
+}
+
+test('opens a PDF and shows its pages', async ({ page }) => {
+  await open(page, await makePdf(['one', 'two', 'three']))
+  await expect(page.locator('.grid-item')).toHaveCount(3)
+  await expect(page.getByText('3 pages')).toBeVisible()
+})
+
+test('merges two files into one download', async ({ page }) => {
+  await open(page, await makePdf(['a1', 'a2'], 'a.pdf'), await makePdf(['b1'], 'b.pdf'))
+  await expect(page.locator('.grid-item')).toHaveCount(3)
+  const out = await PDFDocument.load(await download(page))
+  expect(out.getPageCount()).toBe(3)
+})
+
+test('deletes a page, then brings it back with undo', async ({ page }) => {
+  await open(page, await makePdf(['one', 'two', 'three']))
+  await page.getByRole('button', { name: 'Delete page 2' }).click({ force: true })
+  await expect(page.locator('.grid-item')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.locator('.grid-item')).toHaveCount(3)
+})
+
+test('rotating a page is in the download', async ({ page }) => {
+  await open(page, await makePdf(['one']))
+  await page.getByRole('button', { name: 'Rotate page 1 right' }).click({ force: true })
+  const out = await PDFDocument.load(await download(page))
+  expect(out.getPage(0).getRotation().angle).toBe(90)
+})
+
+test('moves a page with the keyboard', async ({ page }) => {
+  await open(page, await makePdf(['one', 'two']))
+  await page.locator('.grid-item').first().focus()
+  await page.keyboard.press('Space')
+  // Dragging by keyboard moves in steps that the page measures between keys.
+  await page.waitForTimeout(200)
+  await page.keyboard.press('ArrowRight')
+  await page.waitForTimeout(200)
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(200)
+
+  // The page that said "one" is now second, so searching for "one" marks
+  // the second item and not the first.
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await page.getByLabel('Find text in the pages').fill('one')
+  await expect(page.locator('.grid-item.is-match')).toHaveCount(1)
+  await expect(page.locator('.grid-item').nth(1)).toHaveClass(/is-match/)
+})
+
+test('finds the pages that have the text', async ({ page }) => {
+  await open(page, await makePdf(['apples here', 'pears here', 'apples again']))
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await page.getByLabel('Find text in the pages').fill('apples')
+  await expect(page.locator('.grid-item.is-match')).toHaveCount(2)
+  await expect(page.locator('.grid-item.is-miss')).toHaveCount(1)
+})
+
+test('a redacted page loses its text in the download', async ({ page }) => {
+  await open(page, await makePdf(['SECRET 1234']))
+  await page.locator('.grid-item').first().click()
+  await page.getByRole('button', { name: 'Redact' }).click()
+
+  const sheet = page.getByRole('img', { name: 'Page 1' })
+  await expect(sheet).toBeVisible()
+  const box = (await sheet.boundingBox())!
+  await page.mouse.move(box.x + box.width * 0.08, box.y + box.height * 0.35)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.58, { steps: 6 })
+  await page.mouse.up()
+
+  await page.getByRole('button', { name: 'Close' }).click()
+  const bytes = await download(page)
+  const raw = bytes.toString('latin1')
+  expect(raw).not.toContain('SECRET')
+  expect(raw).not.toContain('Helvetica')
+  expect(raw).toContain('/Subtype /Image')
+  expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1)
+})
+
+test('offers to bring the work back after a reload', async ({ page }) => {
+  await open(page, await makePdf(['one', 'two']))
+  // Autosave waits a second after the last change.
+  await page.waitForTimeout(1600)
+  await page.reload()
+  await expect(page.getByText('Pick up where you left off?')).toBeVisible()
+  await page.getByRole('button', { name: 'Restore' }).click()
+  await expect(page.locator('.grid-item')).toHaveCount(2)
+})
+
+test('reads a scanned page and makes it searchable', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/')
+  // A picture of text: nothing in the file to search until it is read.
+  const png = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1200
+    canvas.height = 500
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, 1200, 500)
+    ctx.fillStyle = '#000'
+    ctx.font = '64px Arial'
+    ctx.fillText('Invoice number 48213', 80, 200)
+    const blob = await new Promise<Blob>((done) => canvas.toBlob((b) => done(b!), 'image/png'))
+    return Array.from(new Uint8Array(await blob.arrayBuffer()))
+  })
+  await page.locator('input[type=file]').first().setInputFiles({
+    name: 'scan.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(png),
+  })
+  await expect(page.locator('.grid-item')).toHaveCount(1)
+
+  await page.getByText('Arrange').click()
+  await page.getByRole('button', { name: /Make scans searchable/ }).click()
+  await expect(page.getByText('1 page has no text')).toBeVisible()
+  await page.getByRole('button', { name: 'Read pages' }).click()
+  await expect(page.getByText('1 page is now searchable.')).toBeVisible({ timeout: 90_000 })
+  await page.getByRole('button', { name: 'Close' }).click()
+
+  await page.getByRole('button', { name: 'Find', exact: true }).click()
+  await page.getByLabel('Find text in the pages').fill('invoice')
+  await expect(page.locator('.grid-item.is-match')).toHaveCount(1)
+})

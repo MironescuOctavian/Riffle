@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
-import { defineConfig, type Plugin } from 'vite'
+import { type Plugin } from 'vite'
+import { configDefaults, defineConfig } from 'vitest/config'
 
 // The text recogniser reads its language files from one folder, so they are
 // served (and written to the build) under /ocr/ instead of getting hashed
@@ -33,4 +34,6 @@ export default defineConfig({
   plugins: [react(), ocrData()],
   // The export worker splits its code (pdf-lib, fonts), which needs modules.
   worker: { format: 'es' },
+  // The browser tests in e2e/ are run by Playwright.
+  test: { exclude: [...configDefaults.exclude, 'e2e/**'] },
 })
