@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { download } from '../lib/download'
-import { exportGroups } from '../lib/exportPdf'
+import { exportGroups } from '../lib/exportClient'
 import { baseName } from '../lib/naming'
 import { planSplit, splitFileNames, type SplitMode } from '../lib/split'
 import { zipFiles } from '../lib/zip'

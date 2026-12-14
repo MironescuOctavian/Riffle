@@ -48,7 +48,7 @@ export function Toolbar() {
 
   const saveAll = () =>
     build(async () => {
-      const { exportPdf } = await import('../lib/exportPdf')
+      const { exportPdf } = await import('../lib/exportClient')
       const { pages, sources } = usePages.getState()
       const bytes = await exportPdf(pages, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
@@ -56,7 +56,7 @@ export function Toolbar() {
 
   const extractSelected = () =>
     build(async () => {
-      const { exportPdf } = await import('../lib/exportPdf')
+      const { exportPdf } = await import('../lib/exportClient')
       const { pages, sources, selected } = usePages.getState()
       const chosen = selectedInOrder(pages, selected)
       const bytes = await exportPdf(chosen, sources, useOptions.getState().options)

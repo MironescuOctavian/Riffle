@@ -76,6 +76,10 @@ While a mark is being drawn or dragged the live state stays in the component and
 
 Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
 
+### The export worker
+
+Building a PDF is CPU work, so it runs in a web worker (`src/workers/export.worker.ts`) and the page stays responsive. The worker holds no logic of its own: `src/lib/exportService.ts` answers requests and knows nothing about workers, `src/lib/exportClient.ts` is what the toolbar and dialogs call, and `src/lib/exportProtocol.ts` lists the messages. Each source file is copied over once and the worker keeps it for later exports (the preview in the Document dialog asks for a new page on every keystroke), then lets go after 30 idle seconds so it does not hold a second copy of big files. Finished files are transferred back rather than copied. Where workers do not exist the same service runs on the main thread, and the tests use that to exercise the client and the service together. A 900 page merge builds in about 0.6 s with the longest block on the page at about 20 ms.
+
 ### Protected PDFs
 
 pdf.js can open a protected file once it has the password, but pdf-lib, which writes the output, cannot read one at all. So a protected file is decrypted once, when it is added: pdf.js checks the password (it reports a wrong one reliably) and reads the title and author, and [`@cantoo/pdf-lib`](https://github.com/cantoo-scribe/pdf-lib), a fork of pdf-lib that can decrypt, copies the pages into a clean document. From then on it is an ordinary source. The fork is a separate chunk that is only fetched when a protected file turns up, and the regular pdf-lib still does all the exporting. A file is spotted by looking for `/Encrypt` in the first and last stretch of its bytes (`src/lib/encrypted.ts`), which is cheap for large files.
@@ -107,7 +111,7 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`. The same three run on eve
 
 - Search needs a text layer. Scanned pages are reported but not searched, since that would need OCR
 - A crop only hides the outer part of a page. It sets the page's crop box, and the content outside it is still in the file, where a PDF tool could recover it. It is for trimming, not for removing something sensitive
-- Exporting and zipping run on the main thread, so a very large merge or split will freeze the page for a moment (splitting does yield between files to show progress)
+- Building PDFs runs in a worker, but zipping, exporting pages as images and turning photos into pages still run on the main thread, so a very large ZIP can pause the page briefly
 - Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
 - A protected PDF is opened once and saved without its password, so the downloaded file is not protected. There is no option to protect the output
 - Compression

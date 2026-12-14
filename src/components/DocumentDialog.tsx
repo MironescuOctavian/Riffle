@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { exportPreview } from '../lib/exportPdf'
+import { exportPreview } from '../lib/exportClient'
 import { drawPreview, readProperties } from '../lib/previewPage'
 import {
   DEFAULT_OPTIONS,
