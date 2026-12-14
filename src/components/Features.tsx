@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrangeIcon, LayersIcon, MarkupIcon, RedactIcon, SearchIcon, SignIcon } from './icons'
+import { Shortcuts } from './Shortcuts'
 import './Features.css'
 
 const FEATURES: { key: string; Icon: ComponentType }[] = [
@@ -12,7 +13,7 @@ const FEATURES: { key: string; Icon: ComponentType }[] = [
   { key: 'combine', Icon: LayersIcon },
 ]
 
-const FACTS = ['noUpload', 'noAccount', 'check']
+const FACTS = ['noUpload', 'noAccount', 'offline', 'check']
 
 export function Features() {
   const { t } = useTranslation()
@@ -34,6 +35,8 @@ export function Features() {
           ))}
         </ul>
       </section>
+
+      <Shortcuts />
 
       <section className="privacy-band" aria-labelledby="privacy-title">
         <div className="privacy-band-inner">

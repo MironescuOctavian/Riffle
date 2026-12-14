@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { DropZone } from './DropZone'
 import { ScanIcon, ShieldIcon, UserIcon } from './icons'
@@ -40,43 +41,36 @@ export function Hero({ onFiles, busy, dragging }: Props) {
         </ul>
       </div>
 
-      <Deck stamp={t('hero.sheetStamp')} />
+      <Demo />
     </section>
   )
 }
 
-// A few sheets that fan out once when the page loads and spread a little on
-// hover. Each one shows something the app does. Purely decorative.
-function Deck({ stamp }: { stamp: string }) {
+// A page that is worked on in a loop: a search match is highlighted, a line is
+// redacted, a signature is drawn and the file is saved. Purely decorative, so
+// it is hidden from screen readers, and still when motion is reduced.
+function Demo() {
+  const { t } = useTranslation()
+  const steps = [t('toolbar.find'), t('viewer.modes.redact'), t('viewer.modes.sign'), 'PDF']
+
   return (
-    <div className="deck" aria-hidden="true">
-      <div className="sheet sheet-1">
-        <span className="sheet-number mono">01</span>
-        <span className="sheet-title" />
-        <span className="sheet-body" />
-        <span className="sheet-redact" />
-      </div>
+    <div className="demo" aria-hidden="true">
+      <ul className="demo-steps">
+        {steps.map((label, i) => (
+          <li key={i} className="demo-step mono" style={{ '--i': i } as CSSProperties}>
+            {label}
+          </li>
+        ))}
+      </ul>
 
-      <div className="sheet sheet-2">
-        <span className="sheet-number mono">02</span>
-        <span className="sheet-title" />
-        <span className="sheet-body" />
-        <span className="sheet-found" />
-      </div>
-
-      <div className="sheet sheet-3">
-        <span className="sheet-number mono">03</span>
-        <span className="sheet-title" />
-        <span className="sheet-body" />
-        <span className="sheet-stamp mono">{stamp}</span>
-      </div>
-
-      <div className="sheet sheet-4">
-        <span className="sheet-number mono">04</span>
-        <span className="sheet-title" />
-        <span className="sheet-body" />
-        <svg className="sheet-signature" viewBox="0 0 120 40" fill="none">
+      <div className="demo-page">
+        <span className="demo-title" />
+        <span className="demo-lines" />
+        <span className="demo-found" />
+        <span className="demo-redact" />
+        <svg className="demo-signature" viewBox="0 0 120 40" fill="none">
           <path
+            pathLength="1"
             d="M4 30c8-4 12-22 17-22 5 0 0 24 6 24 7 0 8-16 15-16 6 0 2 14 9 14 8 0 12-8 24-10 6-1 14 0 20 2"
             stroke="#1a73e8"
             strokeWidth="2.2"
@@ -84,7 +78,7 @@ function Deck({ stamp }: { stamp: string }) {
             strokeLinejoin="round"
           />
         </svg>
-        <span className="sheet-fold" />
+        <span className="demo-badge mono">PDF</span>
       </div>
     </div>
   )

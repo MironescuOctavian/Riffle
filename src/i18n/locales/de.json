@@ -18,7 +18,11 @@
     "language": "Sprache",
     "themeLabel": "Design: {{pref}}. Wechseln zu {{next}}.",
     "themeTitle": "Design: {{pref}}",
-    "theme": { "system": "System", "light": "hell", "dark": "dunkel" }
+    "theme": {
+      "system": "System",
+      "light": "hell",
+      "dark": "dunkel"
+    }
   },
   "hero": {
     "eyebrow": "PDF-Werkzeuge · Läuft in deinem Browser",
@@ -29,8 +33,7 @@
       "private": "Nichts wird hochgeladen",
       "account": "Kein Konto nötig",
       "scans": "Scans und geschützte PDFs"
-    },
-    "sheetStamp": "BEZAHLT"
+    }
   },
   "drop": {
     "reading": "Deine Dateien werden gelesen…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Prüf es selbst",
       "detail": "Öffne beim Arbeiten den Netzwerk-Tab der Browser-Entwicklertools. Keine Datei verlässt das Gerät."
+    },
+    "offline": {
+      "term": "Funktioniert offline",
+      "detail": "Nach dem ersten Besuch läuft die App auch ohne Verbindung weiter und lässt sich wie eine App installieren."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "Für das nächste Mal in diesem Browser behalten",
     "clear": "Löschen",
     "use": "Unterschrift verwenden"
+  },
+  "how": {
+    "eyebrow": "So funktioniert es",
+    "title": "Drei Schritte, alle auf deinem Gerät",
+    "add": {
+      "title": "Dateien hinzufügen",
+      "text": "Lege PDFs oder Fotos auf der Seite ab. Sie werden in diesem Tab gelesen und nirgendwohin gesendet."
+    },
+    "edit": {
+      "title": "Seiten bearbeiten",
+      "text": "Verschieben, drehen, markieren, unterschreiben, schwärzen oder suchen. Jede Änderung lässt sich rückgängig machen."
+    },
+    "save": {
+      "title": "Ergebnis herunterladen",
+      "text": "Ein PDF, ein ZIP aus Teilen oder eine Reihe von Bildern, in einem Moment auf deinem Gerät erstellt."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Tastatur",
+    "title": "Schnell mit der Tastatur",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "find": "In den Seiten suchen",
+    "selectAll": "Alle Seiten auswählen",
+    "remove": "Ausgewählte Seiten löschen",
+    "clear": "Auswahl aufheben",
+    "move": "Eine Seite verschieben"
   }
 }

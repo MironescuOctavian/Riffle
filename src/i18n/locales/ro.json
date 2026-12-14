@@ -18,7 +18,11 @@
     "language": "Limbă",
     "themeLabel": "Temă: {{pref}}. Schimbă la {{next}}.",
     "themeTitle": "Temă: {{pref}}",
-    "theme": { "system": "sistem", "light": "luminoasă", "dark": "întunecată" }
+    "theme": {
+      "system": "sistem",
+      "light": "luminoasă",
+      "dark": "întunecată"
+    }
   },
   "hero": {
     "eyebrow": "Instrumente PDF · Rulează în browserul tău",
@@ -29,8 +33,7 @@
       "private": "Nimic nu se încarcă",
       "account": "Fără cont",
       "scans": "Scanări și PDF-uri protejate"
-    },
-    "sheetStamp": "PLĂTIT"
+    }
   },
   "drop": {
     "reading": "Se citesc fișierele tale…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Verifică singur",
       "detail": "Deschide fila de rețea din uneltele browserului cât lucrezi. Niciun fișier nu pleacă."
+    },
+    "offline": {
+      "term": "Funcționează offline",
+      "detail": "După prima vizită aplicația merge și fără conexiune și poate fi instalată ca o aplicație."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "Păstreaz-o în acest browser pentru data viitoare",
     "clear": "Șterge",
     "use": "Folosește semnătura"
+  },
+  "how": {
+    "eyebrow": "Cum funcționează",
+    "title": "Trei pași, toți pe dispozitivul tău",
+    "add": {
+      "title": "Adaugă fișierele",
+      "text": "Lasă PDF-uri sau fotografii pe pagină. Sunt citite în această filă și nu sunt trimise nicăieri."
+    },
+    "edit": {
+      "title": "Editează paginile",
+      "text": "Mută, rotește, adnotează, semnează, acoperă sau caută. Fiecare modificare poate fi anulată."
+    },
+    "save": {
+      "title": "Descarcă rezultatul",
+      "text": "Un PDF, un ZIP cu părți sau un set de imagini, creat pe dispozitivul tău într-o clipă."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Tastatură",
+    "title": "Rapid de la tastatură",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "find": "Caută în pagini",
+    "selectAll": "Selectează toate paginile",
+    "remove": "Șterge paginile selectate",
+    "clear": "Șterge selecția",
+    "move": "Mută o pagină"
   }
 }

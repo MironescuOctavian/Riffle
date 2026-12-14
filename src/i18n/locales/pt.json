@@ -18,7 +18,11 @@
     "language": "Idioma",
     "themeLabel": "Tema: {{pref}}. Mudar para {{next}}.",
     "themeTitle": "Tema: {{pref}}",
-    "theme": { "system": "sistema", "light": "claro", "dark": "escuro" }
+    "theme": {
+      "system": "sistema",
+      "light": "claro",
+      "dark": "escuro"
+    }
   },
   "hero": {
     "eyebrow": "Ferramentas de PDF · Roda no seu navegador",
@@ -29,8 +33,7 @@
       "private": "Nada é enviado",
       "account": "Sem conta",
       "scans": "Digitalizações e PDFs protegidos"
-    },
-    "sheetStamp": "PAGO"
+    }
   },
   "drop": {
     "reading": "Lendo seus arquivos…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Confira você mesmo",
       "detail": "Abra a aba de rede das ferramentas do navegador enquanto trabalha. Nenhum arquivo sai."
+    },
+    "offline": {
+      "term": "Funciona offline",
+      "detail": "Depois da primeira visita o app continua funcionando sem conexão e pode ser instalado como um aplicativo."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "Guardar neste navegador para a próxima vez",
     "clear": "Limpar",
     "use": "Usar assinatura"
+  },
+  "how": {
+    "eyebrow": "Como funciona",
+    "title": "Três passos, todos no seu dispositivo",
+    "add": {
+      "title": "Adicione seus arquivos",
+      "text": "Solte PDFs ou fotos na página. Eles são lidos nesta aba e nunca enviados a lugar nenhum."
+    },
+    "edit": {
+      "title": "Edite as páginas",
+      "text": "Mova, gire, anote, assine, oculte ou pesquise. Cada alteração pode ser desfeita."
+    },
+    "save": {
+      "title": "Baixe o resultado",
+      "text": "Um PDF, um ZIP de partes ou um conjunto de imagens, criado no seu dispositivo em instantes."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Teclado",
+    "title": "Rápido com o teclado",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "find": "Pesquisar nas páginas",
+    "selectAll": "Selecionar todas as páginas",
+    "remove": "Excluir as páginas selecionadas",
+    "clear": "Limpar a seleção",
+    "move": "Mover uma página"
   }
 }

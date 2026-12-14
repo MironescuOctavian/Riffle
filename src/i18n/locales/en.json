@@ -18,7 +18,11 @@
     "language": "Language",
     "themeLabel": "Theme: {{pref}}. Switch to {{next}}.",
     "themeTitle": "Theme: {{pref}}",
-    "theme": { "system": "system", "light": "light", "dark": "dark" }
+    "theme": {
+      "system": "system",
+      "light": "light",
+      "dark": "dark"
+    }
   },
   "hero": {
     "eyebrow": "PDF toolkit · Runs in your browser",
@@ -29,8 +33,7 @@
       "private": "Nothing is uploaded",
       "account": "No account needed",
       "scans": "Scans and protected PDFs"
-    },
-    "sheetStamp": "PAID"
+    }
   },
   "drop": {
     "reading": "Reading your files…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Check it yourself",
       "detail": "Open the network tab of your browser tools while you work. No file ever leaves."
+    },
+    "offline": {
+      "term": "Works offline",
+      "detail": "After the first visit the app keeps working without a connection, and can be installed like an app."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "Keep it in this browser for next time",
     "clear": "Clear",
     "use": "Use signature"
+  },
+  "how": {
+    "eyebrow": "How it works",
+    "title": "Three steps, all on your device",
+    "add": {
+      "title": "Add your files",
+      "text": "Drop PDFs or photos on the page. They are read in this tab and never sent anywhere."
+    },
+    "edit": {
+      "title": "Edit the pages",
+      "text": "Move, rotate, mark up, sign, redact or search. Every change can be undone."
+    },
+    "save": {
+      "title": "Download the result",
+      "text": "One PDF, a ZIP of parts or a set of images, built on your device in a moment."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Keyboard",
+    "title": "Quick with the keys",
+    "undo": "Undo",
+    "redo": "Redo",
+    "find": "Find in the pages",
+    "selectAll": "Select all pages",
+    "remove": "Delete the selected pages",
+    "clear": "Clear the selection",
+    "move": "Move a page"
   }
 }

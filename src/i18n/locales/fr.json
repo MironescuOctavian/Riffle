@@ -18,7 +18,11 @@
     "language": "Langue",
     "themeLabel": "Thème : {{pref}}. Passer à {{next}}.",
     "themeTitle": "Thème : {{pref}}",
-    "theme": { "system": "système", "light": "clair", "dark": "sombre" }
+    "theme": {
+      "system": "système",
+      "light": "clair",
+      "dark": "sombre"
+    }
   },
   "hero": {
     "eyebrow": "Outils PDF · Fonctionne dans votre navigateur",
@@ -29,8 +33,7 @@
       "private": "Rien n’est envoyé",
       "account": "Aucun compte requis",
       "scans": "Scans et PDF protégés"
-    },
-    "sheetStamp": "PAYÉ"
+    }
   },
   "drop": {
     "reading": "Lecture de vos fichiers…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Vérifiez vous-même",
       "detail": "Ouvrez l’onglet réseau des outils du navigateur pendant que vous travaillez. Aucun fichier ne sort."
+    },
+    "offline": {
+      "term": "Fonctionne hors ligne",
+      "detail": "Après la première visite, l’application continue de fonctionner sans connexion et peut s’installer comme une appli."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "La garder dans ce navigateur pour la prochaine fois",
     "clear": "Effacer",
     "use": "Utiliser la signature"
+  },
+  "how": {
+    "eyebrow": "Comment ça marche",
+    "title": "Trois étapes, toutes sur votre appareil",
+    "add": {
+      "title": "Ajoutez vos fichiers",
+      "text": "Déposez des PDF ou des photos sur la page. Ils sont lus dans cet onglet et jamais envoyés ailleurs."
+    },
+    "edit": {
+      "title": "Modifiez les pages",
+      "text": "Déplacez, pivotez, annotez, signez, caviardez ou cherchez. Chaque modification peut être annulée."
+    },
+    "save": {
+      "title": "Téléchargez le résultat",
+      "text": "Un PDF, un ZIP de parties ou un ensemble d’images, créé sur votre appareil en un instant."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Clavier",
+    "title": "Rapide au clavier",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "find": "Rechercher dans les pages",
+    "selectAll": "Sélectionner toutes les pages",
+    "remove": "Supprimer les pages sélectionnées",
+    "clear": "Effacer la sélection",
+    "move": "Déplacer une page"
   }
 }

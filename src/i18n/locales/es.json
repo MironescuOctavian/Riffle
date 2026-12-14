@@ -18,7 +18,11 @@
     "language": "Idioma",
     "themeLabel": "Tema: {{pref}}. Cambiar a {{next}}.",
     "themeTitle": "Tema: {{pref}}",
-    "theme": { "system": "sistema", "light": "claro", "dark": "oscuro" }
+    "theme": {
+      "system": "sistema",
+      "light": "claro",
+      "dark": "oscuro"
+    }
   },
   "hero": {
     "eyebrow": "Herramientas PDF · Se ejecuta en tu navegador",
@@ -29,8 +33,7 @@
       "private": "No se sube nada",
       "account": "Sin cuenta",
       "scans": "Escaneos y PDF protegidos"
-    },
-    "sheetStamp": "PAGADO"
+    }
   },
   "drop": {
     "reading": "Leyendo tus archivos…",
@@ -82,6 +85,10 @@
     "check": {
       "term": "Compruébalo tú mismo",
       "detail": "Abre la pestaña de red de las herramientas del navegador mientras trabajas. Ningún archivo sale."
+    },
+    "offline": {
+      "term": "Funciona sin conexión",
+      "detail": "Tras la primera visita la aplicación sigue funcionando sin conexión y se puede instalar como una app."
     }
   },
   "footer": {
@@ -354,5 +361,32 @@
     "keep": "Guardarla en este navegador para la próxima vez",
     "clear": "Borrar",
     "use": "Usar firma"
+  },
+  "how": {
+    "eyebrow": "Cómo funciona",
+    "title": "Tres pasos, todos en tu dispositivo",
+    "add": {
+      "title": "Añade tus archivos",
+      "text": "Suelta PDF o fotos en la página. Se leen en esta pestaña y no se envían a ningún sitio."
+    },
+    "edit": {
+      "title": "Edita las páginas",
+      "text": "Mueve, gira, anota, firma, oculta o busca. Cada cambio se puede deshacer."
+    },
+    "save": {
+      "title": "Descarga el resultado",
+      "text": "Un PDF, un ZIP con partes o un conjunto de imágenes, creado en tu dispositivo en un momento."
+    }
+  },
+  "shortcuts": {
+    "eyebrow": "Teclado",
+    "title": "Rápido con el teclado",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
+    "find": "Buscar en las páginas",
+    "selectAll": "Seleccionar todas las páginas",
+    "remove": "Eliminar las páginas seleccionadas",
+    "clear": "Borrar la selección",
+    "move": "Mover una página"
   }
 }

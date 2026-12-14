@@ -26,6 +26,10 @@ A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop t
 
 The interface comes in ten languages: English, Chinese, Hindi, Spanish, Arabic, French, Portuguese, Russian, German and Romanian. The first visit follows the browser's language, and the globe menu in the header changes it and remembers the choice in local storage. Arabic switches the whole page to right-to-left. The PDF tools themselves are the same in every language, only the words around them change.
 
+### Offline
+
+After the first visit the app works without a connection, and browsers that support it offer to install it like an app (`public/manifest.webmanifest`). A small service worker (`public/sw.js`) keeps every file of the build when it installs, answers from that copy, and still fetches the page itself from the network first so a new release shows up at once. The list of files and a build id are written into the worker by the build (`offline()` in `vite.config.ts`), so an update replaces the old copy. The text recogniser's language files are the exception, since they are several megabytes: they are kept the first time OCR is used. The service worker only runs in the built app, and an e2e test reloads it offline and opens a PDF.
+
 ### Autosave
 
 The page list and the files it uses are saved to the browser's IndexedDB a second after each change, so a refresh or a crash does not lose the work. The next visit offers "Restore" or "Discard" at the top, with how many pages and files and when they were saved. It stays on the device like everything else, and the Autosave link in the footer turns it off and deletes what was kept. Files you opened with a password are not saved, since that would leave an unprotected copy on the disk, and neither is the undo history.
@@ -149,7 +153,9 @@ Other scripts: `pnpm test` (unit tests), `pnpm lint`, `pnpm build` and `pnpm e2e
 
 ## Design
 
-The start page has a faded code backdrop like the one on my portfolio, made of real pieces of this project's source (`src/components/Backdrop.tsx`).
+The start page has a hero that works a sample page in a loop (a match is highlighted, a line is redacted, a signature is drawn, the file is saved), a three step strip, the feature cards, a keyboard shortcuts section and the privacy facts. The demo is plain CSS keyframes and stands still when the system asks for reduced motion. Link previews use `public/og.png`; to get an absolute image address in the tags, build with `SITE_URL` set, for example `SITE_URL=https://example.com pnpm build`.
+
+The faded sheets of paper behind the page are in `src/components/Backdrop.tsx`.
 
 The colors, type and component style come from my portfolio, [octavianmironescu.com](https://octavianmironescu.com): black surfaces, one amber accent, Noto Sans with JetBrains Mono for small details, and pill-shaped outline buttons. The values live in `src/styles/tokens.css`, and the fonts are bundled rather than loaded from a CDN.
 

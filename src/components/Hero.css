@@ -65,173 +65,236 @@
   color: var(--accent-text);
 }
 
-/* The deck of sheets on the right. */
-.deck {
-  position: relative;
-  min-height: 26rem;
+/* The demo on the right: a page that is worked on, over and over. */
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
 }
 
-/* A soft pool of amber light behind the sheets. */
-.deck::before {
-  content: '';
-  position: absolute;
-  inset: 8% 0;
-  background: radial-gradient(closest-side, var(--accent-wash-strong), transparent);
-  opacity: 0.7;
+.demo-steps {
+  display: flex;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.sheet {
-  --x: 0rem;
-  --y: 0rem;
-  --r: 0deg;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 12rem;
-  aspect-ratio: 1 / 1.414;
-  margin: -8.5rem 0 0 -6rem;
-  padding: 1.1rem 1rem;
+.demo-step {
+  padding: 0.3rem 0.8rem;
   border: 1px solid var(--line-strong);
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
-  color: #8a8a8a;
-  transform: translate(var(--x), var(--y)) rotate(var(--r));
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  /* Stacked first, then each sheet fans out to the position above. Only
-     transforms move, so it stays on the compositor. */
-  animation: riffle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  animation-delay: calc(0.15s + var(--i) * 0.09s);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.75rem;
 }
 
-:root[data-theme='light'] .sheet {
-  box-shadow: 0 8px 22px rgb(0 0 0 / 0.14);
-}
-
-.sheet-1 {
-  --i: 0;
-  --x: -6.5rem;
-  --y: 1.5rem;
-  --r: -11deg;
-}
-
-.sheet-2 {
-  --i: 1;
-  --x: -2.25rem;
-  --y: 0.4rem;
-  --r: -4deg;
-}
-
-.sheet-3 {
-  --i: 2;
-  --x: 2.25rem;
-  --y: -0.2rem;
-  --r: 3deg;
-}
-
-.sheet-4 {
-  --i: 3;
-  --x: 6.5rem;
-  --y: 0.6rem;
-  --r: 9deg;
+.demo-page {
+  position: relative;
+  width: min(100%, 17rem);
+  aspect-ratio: 1 / 1.414;
+  padding: 1.6rem 1.4rem;
   border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: #fff;
   box-shadow:
-    0 10px 30px rgb(0 0 0 / 0.4),
+    0 16px 40px rgb(0 0 0 / 0.4),
     var(--glow);
 }
 
-:root[data-theme='light'] .sheet-4 {
+:root[data-theme='light'] .demo-page {
   box-shadow:
-    0 8px 22px rgb(0 0 0 / 0.14),
+    0 12px 30px rgb(0 0 0 / 0.14),
     var(--glow);
 }
 
-@media (hover: hover) {
-  .deck:hover .sheet {
-    transform: translate(calc(var(--x) * 1.25), var(--y)) rotate(calc(var(--r) * 1.2));
-  }
-}
-
-.sheet-number {
-  position: absolute;
-  top: 0.8rem;
-  right: 0.9rem;
-  font-size: 0.6875rem;
-}
-
-.sheet-title {
+.demo-title {
   display: block;
-  width: 55%;
-  height: 0.55rem;
+  width: 50%;
+  height: 0.7rem;
   border-radius: 2px;
   background: #2a2a2a;
 }
 
-/* Ruled lines standing in for text. */
-.sheet-body {
+/* Ruled lines standing in for text, 1.35rem apart. */
+.demo-lines {
   position: absolute;
-  inset: 3.4rem 1rem 1.2rem;
-  background: repeating-linear-gradient(to bottom, #e6e6e6 0 0.32rem, transparent 0.32rem 1rem);
+  inset: 4.4rem 1.4rem 5.8rem;
+  background: repeating-linear-gradient(to bottom, #e6e6e6 0 0.5rem, transparent 0.5rem 1.35rem);
 }
 
-/* A redaction. */
-.sheet-redact {
+/* A search match, on the second line. */
+.demo-found {
   position: absolute;
-  top: 5.15rem;
-  left: 1rem;
-  width: 6.4rem;
-  height: 0.6rem;
+  top: 5.75rem;
+  left: 1.4rem;
+  width: 7rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: rgb(255 191 0 / 0.6);
+  opacity: 0;
+}
+
+/* A redaction, on the fifth line. */
+.demo-redact {
+  position: absolute;
+  top: 9.8rem;
+  left: 1.4rem;
+  width: 8.5rem;
+  height: 0.5rem;
   border-radius: 1px;
   background: #111;
+  transform-origin: left;
 }
 
-/* A search match. */
-.sheet-found {
+.demo-signature {
   position: absolute;
-  top: 4.4rem;
-  left: 1rem;
-  width: 5.2rem;
-  height: 0.55rem;
-  border-radius: 2px;
-  background: rgb(255 191 0 / 0.55);
+  left: 1.4rem;
+  bottom: 1.6rem;
+  width: 8.5rem;
 }
 
-/* A stamp from the Text tool. */
-.sheet-stamp {
+.demo-signature path {
+  stroke-dasharray: 1;
+}
+
+.demo-badge {
   position: absolute;
-  left: 0.9rem;
-  bottom: 3.4rem;
-  padding: 0 0.45rem;
-  border: 2px solid #d93025;
+  top: 1.3rem;
+  right: 1.3rem;
+  padding: 0.1rem 0.5rem;
   border-radius: 4px;
-  color: #d93025;
-  font-size: 1.1rem;
+  background: var(--accent);
+  color: #000;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
-  transform: rotate(-12deg);
+  opacity: 0;
 }
 
-/* A signature. */
-.sheet-signature {
-  position: absolute;
-  left: 1rem;
-  bottom: 1rem;
-  width: 7.5rem;
+@media (prefers-reduced-motion: no-preference) {
+  .demo-step,
+  .demo-found,
+  .demo-redact,
+  .demo-signature path,
+  .demo-badge {
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Each label lights up in its own quarter of the loop. */
+  .demo-step {
+    animation-name: demo-step;
+    animation-delay: calc(var(--i) * 3s);
+  }
+
+  .demo-found {
+    animation-name: demo-found;
+  }
+
+  .demo-redact {
+    animation-name: demo-redact;
+  }
+
+  .demo-signature path {
+    animation-name: demo-sign;
+  }
+
+  .demo-badge {
+    animation-name: demo-badge;
+  }
 }
 
-.sheet-fold {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  width: 1.6rem;
-  height: 1.6rem;
-  background: linear-gradient(225deg, var(--bg) 50%, var(--accent) 50%);
-  border-bottom-left-radius: 4px;
+@keyframes demo-step {
+  0%,
+  25%,
+  100% {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  2%,
+  23% {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--accent-text);
+  }
 }
 
-@keyframes riffle {
-  from {
-    transform: translate(0, 0) rotate(0deg);
+@keyframes demo-found {
+  0%,
+  3% {
+    opacity: 1;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  14%,
+  23% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  27%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes demo-redact {
+  0%,
+  27% {
+    transform: scaleX(0);
+  }
+
+  36%,
+  92% {
+    transform: scaleX(1);
+  }
+
+  98%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes demo-sign {
+  0%,
+  52% {
+    stroke-dashoffset: 1;
+  }
+
+  68%,
+  92% {
+    stroke-dashoffset: 0;
+  }
+
+  98%,
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes demo-badge {
+  0%,
+  76% {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+
+  80%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+
+  97%,
+  100% {
+    opacity: 0;
+    transform: none;
   }
 }
 
@@ -241,7 +304,7 @@
     padding-top: 3rem;
   }
 
-  .deck {
+  .demo {
     display: none;
   }
 }

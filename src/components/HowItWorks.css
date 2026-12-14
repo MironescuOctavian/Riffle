@@ -1,0 +1,67 @@
+.how {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+}
+
+.how h2 {
+  margin-top: 0.5rem;
+  font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  letter-spacing: -0.03em;
+}
+
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-step {
+  position: relative;
+}
+
+/* A thin line joins each step to the next. */
+.how-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.375rem;
+  inset-inline-start: 3.75rem;
+  inset-inline-end: -1rem;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.how-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--accent-deep);
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+
+.how-step h3 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1.125rem;
+}
+
+.how-step p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 56rem) {
+  .how-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .how-step:not(:last-child)::after {
+    display: none;
+  }
+}

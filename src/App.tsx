@@ -6,6 +6,7 @@ import { Features } from './components/Features'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
+import { HowItWorks } from './components/HowItWorks'
 import { PasswordDialog } from './components/PasswordDialog'
 import { Problems } from './components/Problems'
 import { RestoreBanner } from './components/RestoreBanner'
@@ -153,6 +154,7 @@ export default function App() {
           <div className="workspace workspace--bare">
             <Problems items={problems} />
           </div>
+          <HowItWorks />
           <Features />
         </main>
       )}
