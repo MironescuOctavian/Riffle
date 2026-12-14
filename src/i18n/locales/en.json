@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle: edit, sign and rearrange PDFs in your browser",
+    "description": "Reorder, merge, split, crop, mark up, redact and sign PDF pages in your browser. Files never leave your device."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "apply": "Apply",
+    "delete": "Delete",
+    "opening": "Opening…",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right"
+  },
+  "header": {
+    "home": "Riffle, home",
+    "private": "Files stay on your device",
+    "language": "Language",
+    "themeLabel": "Theme: {{pref}}. Switch to {{next}}.",
+    "themeTitle": "Theme: {{pref}}",
+    "theme": { "system": "system", "light": "light", "dark": "dark" }
+  },
+  "hero": {
+    "eyebrow": "PDF toolkit · Runs in your browser",
+    "title": "Edit, sign and redact <accent>PDFs.</accent>",
+    "lede": "Reorder, merge and split pages. Mark them up, sign them, black out what must not be seen and search them, scans included. Nothing is uploaded: every step happens on your device.",
+    "formats": "PDF, JPG, PNG, WebP or GIF · as many files as you like",
+    "points": {
+      "private": "Nothing is uploaded",
+      "account": "No account needed",
+      "scans": "Scans and protected PDFs"
+    },
+    "sheetStamp": "PAID"
+  },
+  "drop": {
+    "reading": "Reading your files…",
+    "more": "Add more PDFs or images",
+    "title": "Drop PDFs or images here",
+    "hint": "Drop them anywhere on this page, or pick them from your computer.",
+    "choose": "Choose files",
+    "overlay": "Drop PDFs or images to add them"
+  },
+  "features": {
+    "eyebrow": "What it does",
+    "title": "Edit a PDF without handing it to anyone",
+    "arrange": {
+      "title": "Arrange",
+      "text": "Drag pages into order, rotate, duplicate, reverse, delete or pull a few out into a new file. Pick odd or even pages in one click."
+    },
+    "markup": {
+      "title": "Mark up",
+      "text": "Write, draw, highlight, box and point arrows on a page, or crop it to size. Every change is one undo step and shows on the thumbnails."
+    },
+    "sign": {
+      "title": "Sign",
+      "text": "Draw your signature once, place it on any page and move or resize it. It is kept in this browser only, if you let it."
+    },
+    "find": {
+      "title": "Search and scan",
+      "text": "Search the text of every page at once. Scans get a text layer from a reader that runs on your device, in English or Romanian."
+    },
+    "redact": {
+      "title": "Redact",
+      "text": "Black out names, numbers or whole areas. The page is flattened on download, so the text under the box is really gone."
+    },
+    "combine": {
+      "title": "Combine and finish",
+      "text": "Merge PDFs, turn photos into pages, split into a ZIP, export PNG or JPG, add page numbers, a watermark and file details."
+    }
+  },
+  "privacy": {
+    "eyebrow": "Privacy",
+    "title": "Your files stay on your device",
+    "noUpload": {
+      "term": "No upload",
+      "detail": "There is no server to send a file to. Pages are read and written in this tab."
+    },
+    "noAccount": {
+      "term": "No account",
+      "detail": "Nothing to sign up for. Your work can be kept in this browser only, and you can turn that off."
+    },
+    "check": {
+      "term": "Check it yourself",
+      "detail": "Open the network tab of your browser tools while you work. No file ever leaves."
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian, portfolio",
+    "github": "GitHub",
+    "githubLabel": "Riffle on GitHub",
+    "autosave": "Autosave: {{state}}",
+    "autosaveOn": "on",
+    "autosaveOff": "off",
+    "autosaveFailed": "could not save",
+    "autosaveTitleOn": "Your pages are kept in this browser, on this device only, so a refresh does not lose them. Click to turn it off and delete what was kept.",
+    "autosaveTitleOff": "Click to keep your pages in this browser, on this device only, so a refresh does not lose them.",
+    "built": "Pages are drawn with <pdfjs>pdf.js</pdfjs> and saved with <pdflib>pdf-lib</pdflib>."
+  },
+  "workspace": {
+    "heading": "Your pages",
+    "hint": "Click a page to open it full size, where you can crop, write, draw, redact and sign. Drag pages to reorder them."
+  },
+  "toolbar": {
+    "label": "Page actions",
+    "pages": "Pages: {{count}}",
+    "selected": "Selected: {{count}}",
+    "select": "Select",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "odd": "Odd pages (1, 3, 5…)",
+    "even": "Even pages (2, 4, 6…)",
+    "invert": "Invert selection",
+    "arrange": "Arrange",
+    "duplicate": "Duplicate selected",
+    "blank": "Insert blank page",
+    "reverseSelected": "Reverse selected pages",
+    "reverseAll": "Reverse all pages",
+    "extract": "Extract selected as new PDF",
+    "ocr": "Make scans searchable (OCR)…",
+    "undo": "Undo",
+    "redo": "Redo",
+    "find": "Find",
+    "findTitle": "Find text in the pages (Ctrl+F)",
+    "document": "Document…",
+    "documentTitle": "Page numbers, watermark and file details",
+    "documentOn": "{{count}} on",
+    "split": "Split…",
+    "images": "Images…",
+    "download": "Download PDF",
+    "building": "Building…",
+    "errorBuild": "Could not build the PDF. One of the files may be damaged.",
+    "errorExtract": "Could not extract those pages. One of the files may be damaged.",
+    "errorBlank": "Could not add a blank page."
+  },
+  "grid": {
+    "open": "Open page {{n}} (drag to move it)",
+    "page": "Page {{n}}",
+    "pageOf": "Page {{n}} of {{name}}",
+    "matches": "matches: {{count}}",
+    "select": "Select page {{n}}",
+    "rotateLeft": "Rotate page {{n}} left",
+    "rotateRight": "Rotate page {{n}} right",
+    "delete": "Delete page {{n}}",
+    "matchesTitle": "Matches: {{count}}"
+  },
+  "find": {
+    "placeholder": "Find in pages",
+    "label": "Find text in the pages",
+    "idle": "Type a word or phrase to find the pages that have it.",
+    "searching": "Searching…",
+    "none": "No page has that.",
+    "result": "Matches: {{matches}} · Pages: {{pages}}",
+    "select": "Select pages",
+    "selectCount": "Select {{count}}",
+    "selectTitle": "Select every page that matches, to extract, rotate or delete them",
+    "noText": "Pages with no text to search, such as scans or photos: {{count}}. Arrange > OCR can read them."
+  },
+  "viewer": {
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {{n}} of {{total}}",
+    "previousMatch": "Previous match",
+    "previousMatchTitle": "The previous page that matches the search",
+    "nextMatch": "Next match",
+    "nextMatchTitle": "The next page that matches the search",
+    "tool": "Tool",
+    "matches": "matches: {{count}}",
+    "failed": "Could not draw this page.",
+    "textLabel": "Text to add to the page",
+    "badCharacters": "The fonts cannot draw {{characters}}. Latin letters, Romanian ones included, work; Cyrillic and Greek do not.",
+    "modes": {
+      "select": "Select",
+      "text": "Text",
+      "draw": "Draw",
+      "highlight": "Highlight",
+      "box": "Box",
+      "arrow": "Arrow",
+      "redact": "Redact",
+      "sign": "Sign",
+      "crop": "Crop"
+    },
+    "hints": {
+      "select": "Click a mark to select it and drag to move it. Double-click text to edit it.",
+      "text": "Click on the page and type. Enter finishes, Shift+Enter starts a new line, Esc cancels.",
+      "draw": "Draw on the page with the mouse, a pen or a finger.",
+      "highlight": "Drag over text to highlight it.",
+      "box": "Drag to draw a box around something.",
+      "arrow": "Drag from where the arrow starts to what it points at.",
+      "redact": "Drag over what should be removed. When you download, the page becomes a picture, so the text under the box is gone for good.",
+      "sign": "Click the page where the signature should go. You can move and resize it afterwards.",
+      "crop": "Drag the edges, the corners or the frame. With a handle focused, the arrow keys move it (Shift for bigger steps)."
+    },
+    "options": {
+      "resetCrop": "Reset crop",
+      "useOnAll": "Use on all pages",
+      "useOnAllTitle": "Cut the same amount off every page",
+      "colour": "Colour",
+      "colourValue": "Colour {{value}}",
+      "size": "Size",
+      "thickness": "Thickness",
+      "drawSignature": "Draw signature",
+      "drawNewSignature": "Draw a new signature",
+      "forget": "Forget it",
+      "forgetTitle": "Remove the signature saved in this browser"
+    },
+    "crop": {
+      "handle": "Crop {{side}}",
+      "nw": "top left corner",
+      "n": "top edge",
+      "ne": "top right corner",
+      "e": "right edge",
+      "se": "bottom right corner",
+      "s": "bottom edge",
+      "sw": "bottom left corner",
+      "w": "left edge"
+    }
+  },
+  "restore": {
+    "label": "Earlier session",
+    "question": "Pick up where you left off?",
+    "detail": "Pages: {{pages}} · Files: {{files}} · Saved {{when}}. It is kept in this browser only.",
+    "restore": "Restore",
+    "addHere": "Add them here",
+    "discard": "Discard",
+    "failed": "The saved session could not be opened.",
+    "moment": "a moment ago"
+  },
+  "problems": {
+    "onlyPdf": "{{name}}: only PDF and image files can be added.",
+    "item": "{{name}}: {{reason}}",
+    "unreadablePdf": "It could not be read as a PDF.",
+    "unreadableImage": "It could not be read as an image."
+  },
+  "password": {
+    "title": "This PDF has a password",
+    "lede": "{{name}} is protected. Enter its password to open it here.",
+    "label": "Password",
+    "show": "Show the password",
+    "wrong": "That password did not work. Check it and try again.",
+    "note": "The password is only used in this tab. The PDF you download will not be protected.",
+    "skip": "Skip this file",
+    "skipMore": "Skip this file ({{count}} more waiting)",
+    "open": "Open"
+  },
+  "split": {
+    "title": "Split into files",
+    "lede": "The pages are split in the order shown in the grid, and the files come back in one ZIP.",
+    "how": "How to split",
+    "each": "One file per page",
+    "everyBefore": "A new file every",
+    "everyAfter": "pages",
+    "perFile": "Pages per file",
+    "ranges": "Custom ranges",
+    "rangesLabel": "Page ranges, separated by commas",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "Building file {{n}} of {{total}}…",
+    "failed": "Could not build the files. One of the PDFs may be damaged.",
+    "summary": "Files: {{files}} · Pages: {{pages}}",
+    "downloadPdf": "Download PDF",
+    "downloadZip": "Download ZIP",
+    "errors": {
+      "none": "There are no pages to split.",
+      "size": "Enter a whole number of pages, 1 or more.",
+      "empty": "Enter at least one range, like 1-3, 5.",
+      "invalid": "\"{{part}}\" is not a page or a range.",
+      "outside": "\"{{part}}\" is outside pages 1 to {{count}}.",
+      "backwards": "\"{{part}}\" runs backwards."
+    }
+  },
+  "document": {
+    "title": "Numbers, watermark, details",
+    "lede": "These apply to everything you download, extract or split. Split files each start counting again from the first number.",
+    "numbers": "Page numbers",
+    "numberPages": "Number the pages",
+    "position": "Position",
+    "style": "Style",
+    "startAt": "Start at",
+    "skipFirst": "Leave the first page unnumbered",
+    "positions": {
+      "bottom-center": "Bottom, centre",
+      "bottom-right": "Bottom, right",
+      "bottom-left": "Bottom, left",
+      "top-center": "Top, centre",
+      "top-right": "Top, right",
+      "top-left": "Top, left"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "Page 1 of 12"
+    },
+    "watermark": "Watermark",
+    "stamp": "Stamp text on every page",
+    "text": "Text",
+    "watermarkPlaceholder": "CONFIDENTIAL",
+    "badCharacters": "The fonts cannot draw {{characters}}. Latin letters, Romanian ones included, work. Cyrillic, Greek and other scripts do not.",
+    "strength": "Strength",
+    "diagonal": "Run it diagonally",
+    "details": "File details",
+    "titleField": "Title",
+    "author": "Author",
+    "subject": "Subject",
+    "keywords": "Keywords, separated by commas",
+    "filledFrom": "Filled in from {{name}}.",
+    "allOff": "Turn all off",
+    "previewOf": "Preview of page {{n}}",
+    "previewFailed": "Could not draw the preview",
+    "previewCaption": "Page {{n}} of {{total}}"
+  },
+  "images": {
+    "title": "Export as images",
+    "lede": "Each page becomes one image, in the order shown in the grid. Several images come back in one ZIP.",
+    "pages": "Pages",
+    "all": "All {{count}} pages",
+    "selected": "{{count}} selected",
+    "noneSelected": "Selected pages (none selected)",
+    "format": "Format",
+    "png": "PNG: sharp, larger files",
+    "jpeg": "JPG: smaller files",
+    "resolution": "Resolution",
+    "dpi72": "Screen, 72 dpi",
+    "dpi150": "Standard, 150 dpi",
+    "dpi300": "Print, 300 dpi",
+    "rendering": "Rendering image {{n}} of {{total}}…",
+    "failed": "Could not render the images. One of the PDFs may be damaged.",
+    "heavy": "Print quality for this many pages is slow and uses a lot of memory.",
+    "summary": "Images: {{count}}",
+    "downloadImage": "Download image",
+    "downloadZip": "Download ZIP"
+  },
+  "ocr": {
+    "title": "Make scans searchable",
+    "lede": "Pages that are only a picture of text get an invisible text layer, so Find works on them and the text can be copied. The pages look the same. It all happens on this device.",
+    "languages": "Languages",
+    "english": "English",
+    "romanian": "Romanian",
+    "loading": "Loading the reader…",
+    "adding": "Adding the text to the file…",
+    "reading": "Reading page {{n}} of {{total}}…",
+    "failed": "Could not read the pages. The first use needs about 10 MB of memory to start.",
+    "nothing": "Nothing was changed.",
+    "done": "Pages that are now searchable: {{count}}.",
+    "checking": "Checking which pages have text…",
+    "allHaveText": "Every page already has text.",
+    "pending": "Pages with no text: {{count}}. Reading takes a few seconds per page.",
+    "stop": "Stop",
+    "read": "Read pages"
+  },
+  "signature": {
+    "title": "Your signature",
+    "lede": "Draw it with the mouse, a pen or a finger. It stays on this device.",
+    "pad": "Signature pad",
+    "keep": "Keep it in this browser for next time",
+    "clear": "Clear",
+    "use": "Use signature"
+  }
+}

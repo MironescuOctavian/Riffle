@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle: PDFs im Browser bearbeiten, unterschreiben und neu ordnen",
+    "description": "Seiten sortieren, zusammenfügen, teilen, zuschneiden, markieren, schwärzen und unterschreiben, direkt im Browser. Dateien verlassen nie dein Gerät."
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "apply": "Übernehmen",
+    "delete": "Löschen",
+    "opening": "Wird geöffnet…",
+    "rotateLeft": "Nach links drehen",
+    "rotateRight": "Nach rechts drehen"
+  },
+  "header": {
+    "home": "Riffle, Startseite",
+    "private": "Dateien bleiben auf deinem Gerät",
+    "language": "Sprache",
+    "themeLabel": "Design: {{pref}}. Wechseln zu {{next}}.",
+    "themeTitle": "Design: {{pref}}",
+    "theme": { "system": "System", "light": "hell", "dark": "dunkel" }
+  },
+  "hero": {
+    "eyebrow": "PDF-Werkzeuge · Läuft in deinem Browser",
+    "title": "<accent>PDFs</accent> bearbeiten, unterschreiben und schwärzen.",
+    "lede": "Seiten sortieren, zusammenfügen und teilen. Sie markieren, unterschreiben, Vertrauliches schwärzen und durchsuchen, auch Scans. Nichts wird hochgeladen: Jeder Schritt passiert auf deinem Gerät.",
+    "formats": "PDF, JPG, PNG, WebP oder GIF · so viele Dateien, wie du willst",
+    "points": {
+      "private": "Nichts wird hochgeladen",
+      "account": "Kein Konto nötig",
+      "scans": "Scans und geschützte PDFs"
+    },
+    "sheetStamp": "BEZAHLT"
+  },
+  "drop": {
+    "reading": "Deine Dateien werden gelesen…",
+    "more": "Weitere PDFs oder Bilder hinzufügen",
+    "title": "PDFs oder Bilder hier ablegen",
+    "hint": "Lege sie irgendwo auf dieser Seite ab oder wähle sie auf deinem Computer aus.",
+    "choose": "Dateien auswählen",
+    "overlay": "PDFs oder Bilder ablegen, um sie hinzuzufügen"
+  },
+  "features": {
+    "eyebrow": "Was es kann",
+    "title": "Ein PDF bearbeiten, ohne es jemandem zu geben",
+    "arrange": {
+      "title": "Ordnen",
+      "text": "Seiten in die richtige Reihenfolge ziehen, drehen, duplizieren, umkehren, löschen oder einige in eine neue Datei auslagern. Gerade oder ungerade Seiten mit einem Klick wählen."
+    },
+    "markup": {
+      "title": "Markieren",
+      "text": "Auf einer Seite schreiben, zeichnen, hervorheben, einrahmen und mit Pfeilen zeigen, oder sie zuschneiden. Jede Änderung ist ein Schritt zum Rückgängigmachen und erscheint in den Vorschaubildern."
+    },
+    "sign": {
+      "title": "Unterschreiben",
+      "text": "Zeichne deine Unterschrift einmal, setze sie auf jede Seite und verschiebe oder skaliere sie. Sie wird nur in diesem Browser gespeichert, wenn du es erlaubst."
+    },
+    "find": {
+      "title": "Suchen und scannen",
+      "text": "Den Text aller Seiten auf einmal durchsuchen. Scans erhalten eine Textebene von einem Leser, der auf deinem Gerät läuft, auf Englisch oder Rumänisch."
+    },
+    "redact": {
+      "title": "Schwärzen",
+      "text": "Namen, Nummern oder ganze Bereiche schwärzen. Die Seite wird beim Download abgeflacht, der Text unter dem Kasten ist also wirklich weg."
+    },
+    "combine": {
+      "title": "Kombinieren und abschließen",
+      "text": "PDFs zusammenfügen, Fotos in Seiten verwandeln, als ZIP teilen, als PNG oder JPG exportieren, Seitenzahlen, Wasserzeichen und Dateiangaben hinzufügen."
+    }
+  },
+  "privacy": {
+    "eyebrow": "Datenschutz",
+    "title": "Deine Dateien bleiben auf deinem Gerät",
+    "noUpload": {
+      "term": "Kein Upload",
+      "detail": "Es gibt keinen Server, an den eine Datei geschickt werden könnte. Seiten werden in diesem Tab gelesen und geschrieben."
+    },
+    "noAccount": {
+      "term": "Kein Konto",
+      "detail": "Nichts zum Registrieren. Deine Arbeit kann nur in diesem Browser gespeichert werden, und du kannst das ausschalten."
+    },
+    "check": {
+      "term": "Prüf es selbst",
+      "detail": "Öffne beim Arbeiten den Netzwerk-Tab der Browser-Entwicklertools. Keine Datei verlässt das Gerät."
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian, Portfolio",
+    "github": "GitHub",
+    "githubLabel": "Riffle auf GitHub",
+    "autosave": "Automatisch speichern: {{state}}",
+    "autosaveOn": "an",
+    "autosaveOff": "aus",
+    "autosaveFailed": "Speichern fehlgeschlagen",
+    "autosaveTitleOn": "Deine Seiten werden nur auf diesem Gerät in diesem Browser gehalten, damit ein Neuladen sie nicht verliert. Klicken, um es auszuschalten und das Gespeicherte zu löschen.",
+    "autosaveTitleOff": "Klicken, um deine Seiten nur auf diesem Gerät in diesem Browser zu halten, damit ein Neuladen sie nicht verliert.",
+    "built": "Seiten werden mit <pdfjs>pdf.js</pdfjs> dargestellt und mit <pdflib>pdf-lib</pdflib> gespeichert."
+  },
+  "workspace": {
+    "heading": "Deine Seiten",
+    "hint": "Klicke auf eine Seite, um sie in voller Größe zu öffnen. Dort kannst du zuschneiden, schreiben, zeichnen, schwärzen und unterschreiben. Zieh Seiten, um sie neu zu ordnen."
+  },
+  "toolbar": {
+    "label": "Seitenaktionen",
+    "pages": "Seiten: {{count}}",
+    "selected": "Ausgewählt: {{count}}",
+    "select": "Auswählen",
+    "selectAll": "Alle auswählen",
+    "clearSelection": "Auswahl aufheben",
+    "odd": "Ungerade Seiten (1, 3, 5…)",
+    "even": "Gerade Seiten (2, 4, 6…)",
+    "invert": "Auswahl umkehren",
+    "arrange": "Ordnen",
+    "duplicate": "Ausgewählte duplizieren",
+    "blank": "Leere Seite einfügen",
+    "reverseSelected": "Ausgewählte Seiten umkehren",
+    "reverseAll": "Alle Seiten umkehren",
+    "extract": "Auswahl als neues PDF extrahieren",
+    "ocr": "Scans durchsuchbar machen (OCR)…",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "find": "Suchen",
+    "findTitle": "Text in den Seiten suchen (Strg+F)",
+    "document": "Dokument…",
+    "documentTitle": "Seitenzahlen, Wasserzeichen und Dateiangaben",
+    "documentOn": "{{count}} an",
+    "split": "Teilen…",
+    "images": "Bilder…",
+    "download": "PDF herunterladen",
+    "building": "Wird erstellt…",
+    "errorBuild": "Das PDF konnte nicht erstellt werden. Vielleicht ist eine der Dateien beschädigt.",
+    "errorExtract": "Diese Seiten konnten nicht extrahiert werden. Vielleicht ist eine der Dateien beschädigt.",
+    "errorBlank": "Eine leere Seite konnte nicht hinzugefügt werden."
+  },
+  "grid": {
+    "open": "Seite {{n}} öffnen (zum Verschieben ziehen)",
+    "page": "Seite {{n}}",
+    "pageOf": "Seite {{n}} von {{name}}",
+    "matches": "Treffer: {{count}}",
+    "select": "Seite {{n}} auswählen",
+    "rotateLeft": "Seite {{n}} nach links drehen",
+    "rotateRight": "Seite {{n}} nach rechts drehen",
+    "delete": "Seite {{n}} löschen",
+    "matchesTitle": "Treffer: {{count}}"
+  },
+  "find": {
+    "placeholder": "In Seiten suchen",
+    "label": "Text in den Seiten suchen",
+    "idle": "Gib ein Wort oder eine Wendung ein, um die Seiten zu finden, die sie enthalten.",
+    "searching": "Suche läuft…",
+    "none": "Keine Seite enthält das.",
+    "result": "Treffer: {{matches}} · Seiten: {{pages}}",
+    "select": "Seiten auswählen",
+    "selectCount": "{{count}} auswählen",
+    "selectTitle": "Alle passenden Seiten auswählen, um sie zu extrahieren, zu drehen oder zu löschen",
+    "noText": "Seiten ohne durchsuchbaren Text, etwa Scans oder Fotos: {{count}}. Ordnen > OCR kann sie lesen."
+  },
+  "viewer": {
+    "previous": "Zurück",
+    "next": "Weiter",
+    "pageOf": "Seite {{n}} von {{total}}",
+    "previousMatch": "Vorheriger Treffer",
+    "previousMatchTitle": "Die vorherige Seite, die zur Suche passt",
+    "nextMatch": "Nächster Treffer",
+    "nextMatchTitle": "Die nächste Seite, die zur Suche passt",
+    "tool": "Werkzeug",
+    "matches": "Treffer: {{count}}",
+    "failed": "Diese Seite konnte nicht dargestellt werden.",
+    "textLabel": "Text, der der Seite hinzugefügt wird",
+    "badCharacters": "Die Schriften können {{characters}} nicht darstellen. Lateinische Buchstaben, auch rumänische, funktionieren; kyrillische und griechische nicht.",
+    "modes": {
+      "select": "Auswählen",
+      "text": "Text",
+      "draw": "Zeichnen",
+      "highlight": "Hervorheben",
+      "box": "Rahmen",
+      "arrow": "Pfeil",
+      "redact": "Schwärzen",
+      "sign": "Unterschreiben",
+      "crop": "Zuschneiden"
+    },
+    "hints": {
+      "select": "Klicke auf eine Markierung, um sie auszuwählen, und ziehe sie zum Verschieben. Doppelklicke auf Text, um ihn zu bearbeiten.",
+      "text": "Klicke auf die Seite und tippe. Enter beendet, Umschalt+Enter beginnt eine neue Zeile, Esc bricht ab.",
+      "draw": "Zeichne mit der Maus, einem Stift oder dem Finger auf die Seite.",
+      "highlight": "Über Text ziehen, um ihn hervorzuheben.",
+      "box": "Ziehen, um einen Rahmen um etwas zu zeichnen.",
+      "arrow": "Vom Anfang des Pfeils bis zu dem ziehen, worauf er zeigt.",
+      "redact": "Über das ziehen, was entfernt werden soll. Beim Download wird die Seite zu einem Bild, der Text unter dem Kasten ist also endgültig weg.",
+      "sign": "Klicke auf die Stelle der Seite, wo die Unterschrift hin soll. Danach kannst du sie verschieben und skalieren.",
+      "crop": "Ränder, Ecken oder Rahmen ziehen. Mit fokussiertem Griff bewegen die Pfeiltasten ihn (Umschalt für größere Schritte)."
+    },
+    "options": {
+      "resetCrop": "Zuschnitt zurücksetzen",
+      "useOnAll": "Auf alle Seiten anwenden",
+      "useOnAllTitle": "Von jeder Seite gleich viel abschneiden",
+      "colour": "Farbe",
+      "colourValue": "Farbe {{value}}",
+      "size": "Größe",
+      "thickness": "Stärke",
+      "drawSignature": "Unterschrift zeichnen",
+      "drawNewSignature": "Neue Unterschrift zeichnen",
+      "forget": "Vergessen",
+      "forgetTitle": "Die in diesem Browser gespeicherte Unterschrift entfernen"
+    },
+    "crop": {
+      "handle": "Zuschnitt: {{side}}",
+      "nw": "obere linke Ecke",
+      "n": "oberer Rand",
+      "ne": "obere rechte Ecke",
+      "e": "rechter Rand",
+      "se": "untere rechte Ecke",
+      "s": "unterer Rand",
+      "sw": "untere linke Ecke",
+      "w": "linker Rand"
+    }
+  },
+  "restore": {
+    "label": "Frühere Sitzung",
+    "question": "Da weitermachen, wo du aufgehört hast?",
+    "detail": "Seiten: {{pages}} · Dateien: {{files}} · Gespeichert {{when}}. Nur in diesem Browser gehalten.",
+    "restore": "Wiederherstellen",
+    "addHere": "Hier hinzufügen",
+    "discard": "Verwerfen",
+    "failed": "Die gespeicherte Sitzung konnte nicht geöffnet werden.",
+    "moment": "gerade eben"
+  },
+  "problems": {
+    "onlyPdf": "{{name}}: Es können nur PDF- und Bilddateien hinzugefügt werden.",
+    "item": "{{name}}: {{reason}}",
+    "unreadablePdf": "Es konnte nicht als PDF gelesen werden.",
+    "unreadableImage": "Es konnte nicht als Bild gelesen werden."
+  },
+  "password": {
+    "title": "Dieses PDF hat ein Passwort",
+    "lede": "{{name}} ist geschützt. Gib das Passwort ein, um es hier zu öffnen.",
+    "label": "Passwort",
+    "show": "Passwort anzeigen",
+    "wrong": "Dieses Passwort hat nicht funktioniert. Prüfe es und versuche es erneut.",
+    "note": "Das Passwort wird nur in diesem Tab verwendet. Das PDF, das du herunterlädst, ist nicht geschützt.",
+    "skip": "Diese Datei überspringen",
+    "skipMore": "Diese Datei überspringen ({{count}} weitere warten)",
+    "open": "Öffnen"
+  },
+  "split": {
+    "title": "In Dateien teilen",
+    "lede": "Die Seiten werden in der Reihenfolge des Rasters geteilt, und die Dateien kommen in einem ZIP zurück.",
+    "how": "Wie geteilt wird",
+    "each": "Eine Datei pro Seite",
+    "everyBefore": "Eine neue Datei alle",
+    "everyAfter": "Seiten",
+    "perFile": "Seiten pro Datei",
+    "ranges": "Eigene Bereiche",
+    "rangesLabel": "Seitenbereiche, durch Kommas getrennt",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "Datei {{n}} von {{total}} wird erstellt…",
+    "failed": "Die Dateien konnten nicht erstellt werden. Vielleicht ist eines der PDFs beschädigt.",
+    "summary": "Dateien: {{files}} · Seiten: {{pages}}",
+    "downloadPdf": "PDF herunterladen",
+    "downloadZip": "ZIP herunterladen",
+    "errors": {
+      "none": "Es gibt keine Seiten zum Teilen.",
+      "size": "Gib eine ganze Zahl von Seiten ein, 1 oder mehr.",
+      "empty": "Gib mindestens einen Bereich ein, etwa 1-3, 5.",
+      "invalid": "„{{part}}“ ist keine Seite und kein Bereich.",
+      "outside": "„{{part}}“ liegt außerhalb der Seiten 1 bis {{count}}.",
+      "backwards": "„{{part}}“ läuft rückwärts."
+    }
+  },
+  "document": {
+    "title": "Nummern, Wasserzeichen, Angaben",
+    "lede": "Diese gelten für alles, was du herunterlädst, extrahierst oder teilst. Geteilte Dateien beginnen jeweils wieder bei der ersten Nummer.",
+    "numbers": "Seitenzahlen",
+    "numberPages": "Seiten nummerieren",
+    "position": "Position",
+    "style": "Stil",
+    "startAt": "Beginnen bei",
+    "skipFirst": "Erste Seite nicht nummerieren",
+    "positions": {
+      "bottom-center": "Unten, Mitte",
+      "bottom-right": "Unten, rechts",
+      "bottom-left": "Unten, links",
+      "top-center": "Oben, Mitte",
+      "top-right": "Oben, rechts",
+      "top-left": "Oben, links"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "Seite 1 von 12"
+    },
+    "watermark": "Wasserzeichen",
+    "stamp": "Text auf jede Seite stempeln",
+    "text": "Text",
+    "watermarkPlaceholder": "VERTRAULICH",
+    "badCharacters": "Die Schriften können {{characters}} nicht darstellen. Lateinische Buchstaben, auch rumänische, funktionieren. Kyrillisch, Griechisch und andere Schriften nicht.",
+    "strength": "Stärke",
+    "diagonal": "Diagonal anordnen",
+    "details": "Dateiangaben",
+    "titleField": "Titel",
+    "author": "Autor",
+    "subject": "Betreff",
+    "keywords": "Stichwörter, durch Kommas getrennt",
+    "filledFrom": "Aus {{name}} übernommen.",
+    "allOff": "Alles ausschalten",
+    "previewOf": "Vorschau von Seite {{n}}",
+    "previewFailed": "Die Vorschau konnte nicht dargestellt werden",
+    "previewCaption": "Seite {{n}} von {{total}}"
+  },
+  "images": {
+    "title": "Als Bilder exportieren",
+    "lede": "Jede Seite wird zu einem Bild, in der Reihenfolge des Rasters. Mehrere Bilder kommen in einem ZIP zurück.",
+    "pages": "Seiten",
+    "all": "Alle {{count}} Seiten",
+    "selected": "{{count}} ausgewählt",
+    "noneSelected": "Ausgewählte Seiten (keine ausgewählt)",
+    "format": "Format",
+    "png": "PNG: scharf, größere Dateien",
+    "jpeg": "JPG: kleinere Dateien",
+    "resolution": "Auflösung",
+    "dpi72": "Bildschirm, 72 dpi",
+    "dpi150": "Standard, 150 dpi",
+    "dpi300": "Druck, 300 dpi",
+    "rendering": "Bild {{n}} von {{total}} wird erstellt…",
+    "failed": "Die Bilder konnten nicht erstellt werden. Vielleicht ist eines der PDFs beschädigt.",
+    "heavy": "Druckqualität ist bei so vielen Seiten langsam und braucht viel Speicher.",
+    "summary": "Bilder: {{count}}",
+    "downloadImage": "Bild herunterladen",
+    "downloadZip": "ZIP herunterladen"
+  },
+  "ocr": {
+    "title": "Scans durchsuchbar machen",
+    "lede": "Seiten, die nur ein Bild von Text sind, erhalten eine unsichtbare Textebene, sodass die Suche auf ihnen funktioniert und der Text kopiert werden kann. Die Seiten sehen gleich aus. Alles passiert auf diesem Gerät.",
+    "languages": "Sprachen",
+    "english": "Englisch",
+    "romanian": "Rumänisch",
+    "loading": "Der Leser wird geladen…",
+    "adding": "Der Text wird der Datei hinzugefügt…",
+    "reading": "Seite {{n}} von {{total}} wird gelesen…",
+    "failed": "Die Seiten konnten nicht gelesen werden. Der erste Start braucht etwa 10 MB Speicher.",
+    "nothing": "Es wurde nichts geändert.",
+    "done": "Jetzt durchsuchbare Seiten: {{count}}.",
+    "checking": "Es wird geprüft, welche Seiten Text haben…",
+    "allHaveText": "Jede Seite hat bereits Text.",
+    "pending": "Seiten ohne Text: {{count}}. Das Lesen dauert einige Sekunden pro Seite.",
+    "stop": "Stopp",
+    "read": "Seiten lesen"
+  },
+  "signature": {
+    "title": "Deine Unterschrift",
+    "lede": "Zeichne sie mit der Maus, einem Stift oder dem Finger. Sie bleibt auf diesem Gerät.",
+    "pad": "Unterschriftenfeld",
+    "keep": "Für das nächste Mal in diesem Browser behalten",
+    "clear": "Löschen",
+    "use": "Unterschrift verwenden"
+  }
+}

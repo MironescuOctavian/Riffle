@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle : modifiez, signez et réorganisez des PDF dans votre navigateur",
+    "description": "Réorganisez, fusionnez, divisez, recadrez, annotez, caviardez et signez des pages PDF dans votre navigateur. Vos fichiers ne quittent jamais votre appareil."
+  },
+  "common": {
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "apply": "Appliquer",
+    "delete": "Supprimer",
+    "opening": "Ouverture…",
+    "rotateLeft": "Pivoter à gauche",
+    "rotateRight": "Pivoter à droite"
+  },
+  "header": {
+    "home": "Riffle, accueil",
+    "private": "Les fichiers restent sur votre appareil",
+    "language": "Langue",
+    "themeLabel": "Thème : {{pref}}. Passer à {{next}}.",
+    "themeTitle": "Thème : {{pref}}",
+    "theme": { "system": "système", "light": "clair", "dark": "sombre" }
+  },
+  "hero": {
+    "eyebrow": "Outils PDF · Fonctionne dans votre navigateur",
+    "title": "Modifiez, signez et caviardez vos <accent>PDF.</accent>",
+    "lede": "Réorganisez, fusionnez et divisez des pages. Annotez-les, signez-les, masquez ce qui ne doit pas être vu et cherchez dedans, scans compris. Rien n’est envoyé : tout se passe sur votre appareil.",
+    "formats": "PDF, JPG, PNG, WebP ou GIF · autant de fichiers que vous voulez",
+    "points": {
+      "private": "Rien n’est envoyé",
+      "account": "Aucun compte requis",
+      "scans": "Scans et PDF protégés"
+    },
+    "sheetStamp": "PAYÉ"
+  },
+  "drop": {
+    "reading": "Lecture de vos fichiers…",
+    "more": "Ajouter d’autres PDF ou images",
+    "title": "Déposez des PDF ou des images ici",
+    "hint": "Déposez-les n’importe où sur cette page, ou choisissez-les sur votre ordinateur.",
+    "choose": "Choisir des fichiers",
+    "overlay": "Déposez des PDF ou des images pour les ajouter"
+  },
+  "features": {
+    "eyebrow": "Ce que ça fait",
+    "title": "Modifiez un PDF sans le confier à personne",
+    "arrange": {
+      "title": "Organiser",
+      "text": "Glissez les pages dans l’ordre, pivotez, dupliquez, inversez, supprimez ou extrayez-en quelques-unes dans un nouveau fichier. Choisissez les pages paires ou impaires d’un clic."
+    },
+    "markup": {
+      "title": "Annoter",
+      "text": "Écrivez, dessinez, surlignez, encadrez et pointez des flèches sur une page, ou recadrez-la. Chaque modification s’annule d’un pas et apparaît sur les miniatures."
+    },
+    "sign": {
+      "title": "Signer",
+      "text": "Dessinez votre signature une fois, placez-la sur n’importe quelle page, déplacez-la ou redimensionnez-la. Elle n’est gardée que dans ce navigateur, si vous l’autorisez."
+    },
+    "find": {
+      "title": "Chercher et numériser",
+      "text": "Cherchez dans le texte de toutes les pages à la fois. Les scans reçoivent une couche de texte grâce à un lecteur qui tourne sur votre appareil, en anglais ou en roumain."
+    },
+    "redact": {
+      "title": "Caviarder",
+      "text": "Masquez des noms, des numéros ou des zones entières. La page est aplatie au téléchargement : le texte sous le cadre disparaît vraiment."
+    },
+    "combine": {
+      "title": "Assembler et finaliser",
+      "text": "Fusionnez des PDF, transformez des photos en pages, divisez en ZIP, exportez en PNG ou JPG, ajoutez numéros de page, filigrane et informations du fichier."
+    }
+  },
+  "privacy": {
+    "eyebrow": "Confidentialité",
+    "title": "Vos fichiers restent sur votre appareil",
+    "noUpload": {
+      "term": "Aucun envoi",
+      "detail": "Il n’y a aucun serveur où envoyer un fichier. Les pages sont lues et écrites dans cet onglet."
+    },
+    "noAccount": {
+      "term": "Aucun compte",
+      "detail": "Rien à créer. Votre travail peut être gardé dans ce navigateur uniquement, et vous pouvez le désactiver."
+    },
+    "check": {
+      "term": "Vérifiez vous-même",
+      "detail": "Ouvrez l’onglet réseau des outils du navigateur pendant que vous travaillez. Aucun fichier ne sort."
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian, portfolio",
+    "github": "GitHub",
+    "githubLabel": "Riffle sur GitHub",
+    "autosave": "Sauvegarde auto : {{state}}",
+    "autosaveOn": "activée",
+    "autosaveOff": "désactivée",
+    "autosaveFailed": "échec de l’enregistrement",
+    "autosaveTitleOn": "Vos pages sont gardées dans ce navigateur, sur cet appareil uniquement, pour qu’un rechargement ne les perde pas. Cliquez pour désactiver et supprimer ce qui a été gardé.",
+    "autosaveTitleOff": "Cliquez pour garder vos pages dans ce navigateur, sur cet appareil uniquement, afin qu’un rechargement ne les perde pas.",
+    "built": "Les pages sont affichées avec <pdfjs>pdf.js</pdfjs> et enregistrées avec <pdflib>pdf-lib</pdflib>."
+  },
+  "workspace": {
+    "heading": "Vos pages",
+    "hint": "Cliquez sur une page pour l’ouvrir en grand, où vous pouvez recadrer, écrire, dessiner, caviarder et signer. Glissez les pages pour les réordonner."
+  },
+  "toolbar": {
+    "label": "Actions sur les pages",
+    "pages": "Pages : {{count}}",
+    "selected": "Sélectionnées : {{count}}",
+    "select": "Sélection",
+    "selectAll": "Tout sélectionner",
+    "clearSelection": "Effacer la sélection",
+    "odd": "Pages impaires (1, 3, 5…)",
+    "even": "Pages paires (2, 4, 6…)",
+    "invert": "Inverser la sélection",
+    "arrange": "Organiser",
+    "duplicate": "Dupliquer la sélection",
+    "blank": "Insérer une page blanche",
+    "reverseSelected": "Inverser les pages sélectionnées",
+    "reverseAll": "Inverser toutes les pages",
+    "extract": "Extraire la sélection en nouveau PDF",
+    "ocr": "Rendre les scans consultables (OCR)…",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "find": "Rechercher",
+    "findTitle": "Rechercher du texte dans les pages (Ctrl+F)",
+    "document": "Document…",
+    "documentTitle": "Numéros de page, filigrane et informations du fichier",
+    "documentOn": "{{count}} activés",
+    "split": "Diviser…",
+    "images": "Images…",
+    "download": "Télécharger le PDF",
+    "building": "Création…",
+    "errorBuild": "Impossible de créer le PDF. L’un des fichiers est peut-être endommagé.",
+    "errorExtract": "Impossible d’extraire ces pages. L’un des fichiers est peut-être endommagé.",
+    "errorBlank": "Impossible d’ajouter une page blanche."
+  },
+  "grid": {
+    "open": "Ouvrir la page {{n}} (glissez pour la déplacer)",
+    "page": "Page {{n}}",
+    "pageOf": "Page {{n}} de {{name}}",
+    "matches": "résultats : {{count}}",
+    "select": "Sélectionner la page {{n}}",
+    "rotateLeft": "Pivoter la page {{n}} à gauche",
+    "rotateRight": "Pivoter la page {{n}} à droite",
+    "delete": "Supprimer la page {{n}}",
+    "matchesTitle": "Résultats : {{count}}"
+  },
+  "find": {
+    "placeholder": "Rechercher dans les pages",
+    "label": "Rechercher du texte dans les pages",
+    "idle": "Saisissez un mot ou une phrase pour trouver les pages qui le contiennent.",
+    "searching": "Recherche…",
+    "none": "Aucune page ne le contient.",
+    "result": "Résultats : {{matches}} · Pages : {{pages}}",
+    "select": "Sélectionner les pages",
+    "selectCount": "Sélectionner {{count}}",
+    "selectTitle": "Sélectionner toutes les pages qui correspondent, pour les extraire, les pivoter ou les supprimer",
+    "noText": "Pages sans texte à chercher, comme des scans ou des photos : {{count}}. Organiser > OCR peut les lire."
+  },
+  "viewer": {
+    "previous": "Précédente",
+    "next": "Suivante",
+    "pageOf": "Page {{n}} sur {{total}}",
+    "previousMatch": "Résultat précédent",
+    "previousMatchTitle": "La page précédente qui correspond à la recherche",
+    "nextMatch": "Résultat suivant",
+    "nextMatchTitle": "La page suivante qui correspond à la recherche",
+    "tool": "Outil",
+    "matches": "résultats : {{count}}",
+    "failed": "Impossible d’afficher cette page.",
+    "textLabel": "Texte à ajouter à la page",
+    "badCharacters": "Les polices ne peuvent pas dessiner {{characters}}. Les lettres latines, roumaines comprises, fonctionnent ; le cyrillique et le grec non.",
+    "modes": {
+      "select": "Sélection",
+      "text": "Texte",
+      "draw": "Dessin",
+      "highlight": "Surligner",
+      "box": "Cadre",
+      "arrow": "Flèche",
+      "redact": "Caviarder",
+      "sign": "Signer",
+      "crop": "Recadrer"
+    },
+    "hints": {
+      "select": "Cliquez sur une annotation pour la sélectionner et glissez pour la déplacer. Double-cliquez sur un texte pour le modifier.",
+      "text": "Cliquez sur la page et saisissez. Entrée valide, Maj+Entrée passe à la ligne, Échap annule.",
+      "draw": "Dessinez sur la page avec la souris, un stylet ou un doigt.",
+      "highlight": "Glissez sur le texte pour le surligner.",
+      "box": "Glissez pour dessiner un cadre autour d’un élément.",
+      "arrow": "Glissez depuis le départ de la flèche jusqu’à ce qu’elle désigne.",
+      "redact": "Glissez sur ce qui doit disparaître. Au téléchargement, la page devient une image : le texte sous le cadre est supprimé pour de bon.",
+      "sign": "Cliquez sur la page où la signature doit aller. Vous pourrez ensuite la déplacer et la redimensionner.",
+      "crop": "Glissez les bords, les coins ou le cadre. Avec une poignée sélectionnée, les flèches du clavier la déplacent (Maj pour de plus grands pas)."
+    },
+    "options": {
+      "resetCrop": "Réinitialiser le recadrage",
+      "useOnAll": "Appliquer à toutes les pages",
+      "useOnAllTitle": "Retirer la même quantité sur chaque page",
+      "colour": "Couleur",
+      "colourValue": "Couleur {{value}}",
+      "size": "Taille",
+      "thickness": "Épaisseur",
+      "drawSignature": "Dessiner la signature",
+      "drawNewSignature": "Dessiner une nouvelle signature",
+      "forget": "L’oublier",
+      "forgetTitle": "Supprimer la signature gardée dans ce navigateur"
+    },
+    "crop": {
+      "handle": "Recadrage : {{side}}",
+      "nw": "coin supérieur gauche",
+      "n": "bord supérieur",
+      "ne": "coin supérieur droit",
+      "e": "bord droit",
+      "se": "coin inférieur droit",
+      "s": "bord inférieur",
+      "sw": "coin inférieur gauche",
+      "w": "bord gauche"
+    }
+  },
+  "restore": {
+    "label": "Session précédente",
+    "question": "Reprendre là où vous vous étiez arrêté ?",
+    "detail": "Pages : {{pages}} · Fichiers : {{files}} · Enregistré {{when}}. Gardé dans ce navigateur uniquement.",
+    "restore": "Restaurer",
+    "addHere": "Les ajouter ici",
+    "discard": "Ignorer",
+    "failed": "Impossible d’ouvrir la session enregistrée.",
+    "moment": "à l’instant"
+  },
+  "problems": {
+    "onlyPdf": "{{name}} : seuls les fichiers PDF et image peuvent être ajoutés.",
+    "item": "{{name}} : {{reason}}",
+    "unreadablePdf": "Impossible de le lire comme un PDF.",
+    "unreadableImage": "Impossible de le lire comme une image."
+  },
+  "password": {
+    "title": "Ce PDF est protégé par un mot de passe",
+    "lede": "{{name}} est protégé. Saisissez son mot de passe pour l’ouvrir ici.",
+    "label": "Mot de passe",
+    "show": "Afficher le mot de passe",
+    "wrong": "Ce mot de passe n’a pas fonctionné. Vérifiez-le et réessayez.",
+    "note": "Le mot de passe n’est utilisé que dans cet onglet. Le PDF que vous téléchargerez ne sera pas protégé.",
+    "skip": "Ignorer ce fichier",
+    "skipMore": "Ignorer ce fichier ({{count}} en attente)",
+    "open": "Ouvrir"
+  },
+  "split": {
+    "title": "Diviser en fichiers",
+    "lede": "Les pages sont divisées dans l’ordre de la grille et les fichiers arrivent dans un seul ZIP.",
+    "how": "Comment diviser",
+    "each": "Un fichier par page",
+    "everyBefore": "Un nouveau fichier toutes les",
+    "everyAfter": "pages",
+    "perFile": "Pages par fichier",
+    "ranges": "Plages personnalisées",
+    "rangesLabel": "Plages de pages, séparées par des virgules",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "Création du fichier {{n}} sur {{total}}…",
+    "failed": "Impossible de créer les fichiers. L’un des PDF est peut-être endommagé.",
+    "summary": "Fichiers : {{files}} · Pages : {{pages}}",
+    "downloadPdf": "Télécharger le PDF",
+    "downloadZip": "Télécharger le ZIP",
+    "errors": {
+      "none": "Il n’y a aucune page à diviser.",
+      "size": "Saisissez un nombre entier de pages, 1 ou plus.",
+      "empty": "Saisissez au moins une plage, comme 1-3, 5.",
+      "invalid": "« {{part}} » n’est ni une page ni une plage.",
+      "outside": "« {{part}} » est en dehors des pages 1 à {{count}}.",
+      "backwards": "« {{part}} » va à l’envers."
+    }
+  },
+  "document": {
+    "title": "Numéros, filigrane, informations",
+    "lede": "Ces réglages s’appliquent à tout ce que vous téléchargez, extrayez ou divisez. Chaque fichier divisé recommence au premier numéro.",
+    "numbers": "Numéros de page",
+    "numberPages": "Numéroter les pages",
+    "position": "Position",
+    "style": "Style",
+    "startAt": "Commencer à",
+    "skipFirst": "Ne pas numéroter la première page",
+    "positions": {
+      "bottom-center": "En bas, au centre",
+      "bottom-right": "En bas, à droite",
+      "bottom-left": "En bas, à gauche",
+      "top-center": "En haut, au centre",
+      "top-right": "En haut, à droite",
+      "top-left": "En haut, à gauche"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "Page 1 sur 12"
+    },
+    "watermark": "Filigrane",
+    "stamp": "Imprimer un texte sur chaque page",
+    "text": "Texte",
+    "watermarkPlaceholder": "CONFIDENTIEL",
+    "badCharacters": "Les polices ne peuvent pas dessiner {{characters}}. Les lettres latines, roumaines comprises, fonctionnent. Le cyrillique, le grec et d’autres écritures non.",
+    "strength": "Intensité",
+    "diagonal": "En diagonale",
+    "details": "Informations du fichier",
+    "titleField": "Titre",
+    "author": "Auteur",
+    "subject": "Sujet",
+    "keywords": "Mots-clés, séparés par des virgules",
+    "filledFrom": "Rempli à partir de {{name}}.",
+    "allOff": "Tout désactiver",
+    "previewOf": "Aperçu de la page {{n}}",
+    "previewFailed": "Impossible d’afficher l’aperçu",
+    "previewCaption": "Page {{n}} sur {{total}}"
+  },
+  "images": {
+    "title": "Exporter en images",
+    "lede": "Chaque page devient une image, dans l’ordre de la grille. Plusieurs images arrivent dans un seul ZIP.",
+    "pages": "Pages",
+    "all": "Les {{count}} pages",
+    "selected": "{{count}} sélectionnées",
+    "noneSelected": "Pages sélectionnées (aucune sélectionnée)",
+    "format": "Format",
+    "png": "PNG : net, fichiers plus lourds",
+    "jpeg": "JPG : fichiers plus légers",
+    "resolution": "Résolution",
+    "dpi72": "Écran, 72 ppp",
+    "dpi150": "Standard, 150 ppp",
+    "dpi300": "Impression, 300 ppp",
+    "rendering": "Création de l’image {{n}} sur {{total}}…",
+    "failed": "Impossible de créer les images. L’un des PDF est peut-être endommagé.",
+    "heavy": "La qualité d’impression pour autant de pages est lente et demande beaucoup de mémoire.",
+    "summary": "Images : {{count}}",
+    "downloadImage": "Télécharger l’image",
+    "downloadZip": "Télécharger le ZIP"
+  },
+  "ocr": {
+    "title": "Rendre les scans consultables",
+    "lede": "Les pages qui ne sont qu’une image de texte reçoivent une couche de texte invisible : la recherche fonctionne dessus et le texte peut être copié. Les pages gardent le même aspect. Tout se passe sur cet appareil.",
+    "languages": "Langues",
+    "english": "Anglais",
+    "romanian": "Roumain",
+    "loading": "Chargement du lecteur…",
+    "adding": "Ajout du texte au fichier…",
+    "reading": "Lecture de la page {{n}} sur {{total}}…",
+    "failed": "Impossible de lire les pages. Le premier usage demande environ 10 Mo de mémoire pour démarrer.",
+    "nothing": "Rien n’a été modifié.",
+    "done": "Pages désormais consultables : {{count}}.",
+    "checking": "Vérification des pages qui ont du texte…",
+    "allHaveText": "Toutes les pages ont déjà du texte.",
+    "pending": "Pages sans texte : {{count}}. La lecture prend quelques secondes par page.",
+    "stop": "Arrêter",
+    "read": "Lire les pages"
+  },
+  "signature": {
+    "title": "Votre signature",
+    "lede": "Dessinez-la avec la souris, un stylet ou un doigt. Elle reste sur cet appareil.",
+    "pad": "Zone de signature",
+    "keep": "La garder dans ce navigateur pour la prochaine fois",
+    "clear": "Effacer",
+    "use": "Utiliser la signature"
+  }
+}

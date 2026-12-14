@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { download } from '../lib/download'
 import { exportGroups } from '../lib/exportClient'
 import { baseName } from '../lib/naming'
@@ -16,6 +17,7 @@ type Props = {
 }
 
 export function SplitDialog({ open, onClose }: Props) {
+  const { t, i18n } = useTranslation()
   const pages = usePages((s) => s.pages)
 
   const [kind, setKind] = useState<Kind>('each')
@@ -30,7 +32,9 @@ export function SplitDialog({ open, onClose }: Props) {
     return { kind }
   }, [kind, size, ranges])
 
-  const plan = useMemo(() => planSplit(pages.length, mode), [pages.length, mode])
+  // The reasons it gives are in the page's language, so a change of language redoes it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const plan = useMemo(() => planSplit(pages.length, mode), [pages.length, mode, i18n.language])
   const working = progress !== null
 
   async function run(e: React.FormEvent) {
@@ -75,12 +79,12 @@ export function SplitDialog({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       busy={working}
-      title="Split into files"
-      lede="The pages are split in the order shown in the grid, and the files come back in one ZIP."
+      title={t('split.title')}
+      lede={t('split.lede')}
     >
       <form onSubmit={run}>
         <fieldset disabled={working}>
-          <legend className="visually-hidden">How to split</legend>
+          <legend className="visually-hidden">{t('split.how')}</legend>
 
           <label className="choice">
             <input
@@ -89,7 +93,7 @@ export function SplitDialog({ open, onClose }: Props) {
               checked={kind === 'each'}
               onChange={() => setKind('each')}
             />
-            <span>One file per page</span>
+            <span>{t('split.each')}</span>
           </label>
 
           <label className="choice">
@@ -100,7 +104,7 @@ export function SplitDialog({ open, onClose }: Props) {
               onChange={() => setKind('every')}
             />
             <span>
-              A new file every{' '}
+              {t('split.everyBefore')}{' '}
               <input
                 type="number"
                 min={1}
@@ -108,11 +112,11 @@ export function SplitDialog({ open, onClose }: Props) {
                 className="field field--number"
                 value={size}
                 disabled={kind !== 'every'}
-                aria-label="Pages per file"
+                aria-label={t('split.perFile')}
                 aria-invalid={sizeProblem}
                 onChange={(e) => setSize(e.target.value)}
               />{' '}
-              pages
+              {t('split.everyAfter')}
             </span>
           </label>
 
@@ -123,15 +127,15 @@ export function SplitDialog({ open, onClose }: Props) {
               checked={kind === 'ranges'}
               onChange={() => setKind('ranges')}
             />
-            <span>Custom ranges</span>
+            <span>{t('split.ranges')}</span>
           </label>
           <input
             type="text"
             className="field field--indented"
-            placeholder="1-3, 5, 7-9"
+            placeholder={t('split.rangesPlaceholder')}
             value={ranges}
             disabled={kind !== 'ranges'}
-            aria-label="Page ranges, separated by commas"
+            aria-label={t('split.rangesLabel')}
             aria-invalid={rangeProblem}
             onChange={(e) => setRanges(e.target.value)}
           />
@@ -140,21 +144,21 @@ export function SplitDialog({ open, onClose }: Props) {
         <p className="modal-status" aria-live="polite">
           {working &&
             progress &&
-            `Building file ${Math.min(progress[0] + 1, progress[1])} of ${progress[1]}…`}
-          {!working && failed && 'Could not build the files. One of the PDFs may be damaged.'}
+            t('split.building', { n: Math.min(progress[0] + 1, progress[1]), total: progress[1] })}
+          {!working && failed && t('split.failed')}
           {!working &&
             !failed &&
             plan.ok &&
-            `${plan.groups.length} ${plan.groups.length === 1 ? 'file' : 'files'} from ${pages.length} pages`}
+            t('split.summary', { files: plan.groups.length, pages: pages.length })}
           {!working && !failed && !plan.ok && (rangeProblem || sizeProblem) && plan.error}
         </p>
 
         <div className="modal-actions">
           <button type="button" className="btn" onClick={onClose} disabled={working}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn--primary" disabled={!plan.ok || working}>
-            {plan.ok && plan.groups.length === 1 ? 'Download PDF' : 'Download ZIP'}
+            {plan.ok && plan.groups.length === 1 ? t('split.downloadPdf') : t('split.downloadZip')}
           </button>
         </div>
       </form>

@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle：在浏览器中编辑、签署和整理 PDF",
+    "description": "在浏览器中重新排序、合并、拆分、裁剪、批注、涂黑和签署 PDF 页面。文件始终不会离开你的设备。"
+  },
+  "common": {
+    "cancel": "取消",
+    "close": "关闭",
+    "apply": "应用",
+    "delete": "删除",
+    "opening": "正在打开…",
+    "rotateLeft": "向左旋转",
+    "rotateRight": "向右旋转"
+  },
+  "header": {
+    "home": "Riffle，首页",
+    "private": "文件留在你的设备上",
+    "language": "语言",
+    "themeLabel": "主题：{{pref}}。切换为{{next}}。",
+    "themeTitle": "主题：{{pref}}",
+    "theme": { "system": "跟随系统", "light": "浅色", "dark": "深色" }
+  },
+  "hero": {
+    "eyebrow": "PDF 工具 · 在浏览器中运行",
+    "title": "编辑、签署并涂黑 <accent>PDF。</accent>",
+    "lede": "重新排序、合并和拆分页面。批注、签名、涂黑不该被看到的内容，并在其中搜索，扫描件也可以。不会上传任何内容：每一步都在你的设备上完成。",
+    "formats": "PDF、JPG、PNG、WebP 或 GIF · 文件数量不限",
+    "points": {
+      "private": "不上传任何内容",
+      "account": "无需账号",
+      "scans": "扫描件和受保护的 PDF"
+    },
+    "sheetStamp": "已付款"
+  },
+  "drop": {
+    "reading": "正在读取你的文件…",
+    "more": "添加更多 PDF 或图片",
+    "title": "将 PDF 或图片拖到这里",
+    "hint": "拖放到本页面任意位置，或从电脑中选择。",
+    "choose": "选择文件",
+    "overlay": "放开以添加 PDF 或图片"
+  },
+  "features": {
+    "eyebrow": "功能",
+    "title": "编辑 PDF，无需交给任何人",
+    "arrange": {
+      "title": "整理",
+      "text": "拖动页面调整顺序，旋转、复制、反转、删除，或把几页提取到新文件。一键选择奇数页或偶数页。"
+    },
+    "markup": {
+      "title": "批注",
+      "text": "在页面上书写、绘制、高亮、画框和画箭头，或裁剪页面。每次修改都可一步撤销，并显示在缩略图中。"
+    },
+    "sign": {
+      "title": "签名",
+      "text": "只需画一次签名，放到任意页面，可移动或缩放。只有你允许时，它才会保存在此浏览器中。"
+    },
+    "find": {
+      "title": "搜索与扫描",
+      "text": "一次搜索所有页面的文字。扫描件会由在你设备上运行的识别程序获得文字层，支持英语和罗马尼亚语。"
+    },
+    "redact": {
+      "title": "涂黑",
+      "text": "涂黑姓名、号码或整片区域。下载时页面会被合并为平面图像，所以方框下的文字是真的消失了。"
+    },
+    "combine": {
+      "title": "合并与收尾",
+      "text": "合并 PDF，把照片变成页面，拆分为 ZIP，导出 PNG 或 JPG，添加页码、水印和文件信息。"
+    }
+  },
+  "privacy": {
+    "eyebrow": "隐私",
+    "title": "你的文件留在你的设备上",
+    "noUpload": {
+      "term": "不上传",
+      "detail": "没有可以发送文件的服务器。页面都在这个标签页中读取和写入。"
+    },
+    "noAccount": {
+      "term": "无需账号",
+      "detail": "无需注册。你的工作可以只保存在此浏览器中，也可以关闭。"
+    },
+    "check": {
+      "term": "自己验证",
+      "detail": "工作时打开浏览器开发者工具的网络标签页。不会有任何文件发出。"
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian，作品集",
+    "github": "GitHub",
+    "githubLabel": "GitHub 上的 Riffle",
+    "autosave": "自动保存：{{state}}",
+    "autosaveOn": "开",
+    "autosaveOff": "关",
+    "autosaveFailed": "保存失败",
+    "autosaveTitleOn": "你的页面会保存在此浏览器中（仅限本设备），刷新后不会丢失。点击可关闭并删除已保存的内容。",
+    "autosaveTitleOff": "点击后将页面保存在此浏览器中（仅限本设备），刷新后不会丢失。",
+    "built": "页面由 <pdfjs>pdf.js</pdfjs> 渲染，由 <pdflib>pdf-lib</pdflib> 保存。"
+  },
+  "workspace": {
+    "heading": "你的页面",
+    "hint": "点击页面可放大打开，在那里可以裁剪、输入文字、绘制、涂黑和签名。拖动页面可重新排序。"
+  },
+  "toolbar": {
+    "label": "页面操作",
+    "pages": "页数：{{count}}",
+    "selected": "已选择：{{count}}",
+    "select": "选择",
+    "selectAll": "全选",
+    "clearSelection": "清除选择",
+    "odd": "奇数页（1、3、5…）",
+    "even": "偶数页（2、4、6…）",
+    "invert": "反选",
+    "arrange": "整理",
+    "duplicate": "复制所选页面",
+    "blank": "插入空白页",
+    "reverseSelected": "反转所选页面顺序",
+    "reverseAll": "反转所有页面顺序",
+    "extract": "将所选内容提取为新 PDF",
+    "ocr": "让扫描件可搜索（OCR）…",
+    "undo": "撤销",
+    "redo": "重做",
+    "find": "查找",
+    "findTitle": "在页面中搜索文字（Ctrl+F）",
+    "document": "文档…",
+    "documentTitle": "页码、水印和文件信息",
+    "documentOn": "已开启 {{count}} 项",
+    "split": "拆分…",
+    "images": "图片…",
+    "download": "下载 PDF",
+    "building": "正在生成…",
+    "errorBuild": "无法生成 PDF。可能有文件已损坏。",
+    "errorExtract": "无法提取这些页面。可能有文件已损坏。",
+    "errorBlank": "无法添加空白页。"
+  },
+  "grid": {
+    "open": "打开第 {{n}} 页（拖动可移动）",
+    "page": "第 {{n}} 页",
+    "pageOf": "{{name}} 的第 {{n}} 页",
+    "matches": "匹配：{{count}}",
+    "select": "选择第 {{n}} 页",
+    "rotateLeft": "将第 {{n}} 页向左旋转",
+    "rotateRight": "将第 {{n}} 页向右旋转",
+    "delete": "删除第 {{n}} 页",
+    "matchesTitle": "匹配：{{count}}"
+  },
+  "find": {
+    "placeholder": "在页面中搜索",
+    "label": "在页面中搜索文字",
+    "idle": "输入一个词或短语，找出包含它的页面。",
+    "searching": "正在搜索…",
+    "none": "没有页面包含它。",
+    "result": "匹配：{{matches}} · 页数：{{pages}}",
+    "select": "选择页面",
+    "selectCount": "选择 {{count}} 页",
+    "selectTitle": "选择所有匹配的页面，以便提取、旋转或删除",
+    "noText": "没有可搜索文字的页面（如扫描件或照片）：{{count}}。整理 > OCR 可以读取它们。"
+  },
+  "viewer": {
+    "previous": "上一页",
+    "next": "下一页",
+    "pageOf": "第 {{n}} 页，共 {{total}} 页",
+    "previousMatch": "上一个匹配",
+    "previousMatchTitle": "上一个符合搜索的页面",
+    "nextMatch": "下一个匹配",
+    "nextMatchTitle": "下一个符合搜索的页面",
+    "tool": "工具",
+    "matches": "匹配：{{count}}",
+    "failed": "无法绘制此页面。",
+    "textLabel": "要添加到页面的文字",
+    "badCharacters": "字体无法绘制 {{characters}}。拉丁字母（包括罗马尼亚语）可以使用；西里尔字母和希腊字母不行。",
+    "modes": {
+      "select": "选择",
+      "text": "文字",
+      "draw": "绘制",
+      "highlight": "高亮",
+      "box": "方框",
+      "arrow": "箭头",
+      "redact": "涂黑",
+      "sign": "签名",
+      "crop": "裁剪"
+    },
+    "hints": {
+      "select": "点击标记可选中，拖动可移动。双击文字可编辑。",
+      "text": "点击页面并输入。Enter 完成，Shift+Enter 换行，Esc 取消。",
+      "draw": "用鼠标、手写笔或手指在页面上绘制。",
+      "highlight": "在文字上拖动以高亮。",
+      "box": "拖动以在某处周围画一个方框。",
+      "arrow": "从箭头起点拖到它所指的位置。",
+      "redact": "拖过需要删除的内容。下载时页面会变成图像，所以方框下的文字会永久消失。",
+      "sign": "点击页面上要放置签名的位置。之后可以移动和缩放。",
+      "crop": "拖动边缘、角或边框。选中手柄后，可用键盘方向键移动（按住 Shift 步长更大）。"
+    },
+    "options": {
+      "resetCrop": "重置裁剪",
+      "useOnAll": "应用到所有页面",
+      "useOnAllTitle": "每页裁掉相同的量",
+      "colour": "颜色",
+      "colourValue": "颜色 {{value}}",
+      "size": "大小",
+      "thickness": "粗细",
+      "drawSignature": "绘制签名",
+      "drawNewSignature": "绘制新签名",
+      "forget": "删除",
+      "forgetTitle": "移除保存在此浏览器中的签名"
+    },
+    "crop": {
+      "handle": "裁剪：{{side}}",
+      "nw": "左上角",
+      "n": "上边缘",
+      "ne": "右上角",
+      "e": "右边缘",
+      "se": "右下角",
+      "s": "下边缘",
+      "sw": "左下角",
+      "w": "左边缘"
+    }
+  },
+  "restore": {
+    "label": "上次会话",
+    "question": "从上次中断的地方继续吗？",
+    "detail": "页数：{{pages}} · 文件：{{files}} · 保存于{{when}}。仅保存在此浏览器中。",
+    "restore": "恢复",
+    "addHere": "添加到此处",
+    "discard": "放弃",
+    "failed": "无法打开已保存的会话。",
+    "moment": "刚刚"
+  },
+  "problems": {
+    "onlyPdf": "{{name}}：只能添加 PDF 和图片文件。",
+    "item": "{{name}}：{{reason}}",
+    "unreadablePdf": "无法作为 PDF 读取。",
+    "unreadableImage": "无法作为图片读取。"
+  },
+  "password": {
+    "title": "此 PDF 有密码",
+    "lede": "{{name}} 受到保护。输入密码即可在这里打开。",
+    "label": "密码",
+    "show": "显示密码",
+    "wrong": "密码不正确。请检查后重试。",
+    "note": "密码仅在此标签页中使用。你下载的 PDF 不会受保护。",
+    "skip": "跳过此文件",
+    "skipMore": "跳过此文件（还有 {{count}} 个在等待）",
+    "open": "打开"
+  },
+  "split": {
+    "title": "拆分为多个文件",
+    "lede": "页面按网格中的顺序拆分，文件打包在一个 ZIP 中。",
+    "how": "拆分方式",
+    "each": "每页一个文件",
+    "everyBefore": "每",
+    "everyAfter": "页一个新文件",
+    "perFile": "每个文件的页数",
+    "ranges": "自定义范围",
+    "rangesLabel": "页面范围，用逗号分隔",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "正在生成第 {{n}} 个文件，共 {{total}} 个…",
+    "failed": "无法生成文件。可能有 PDF 已损坏。",
+    "summary": "文件：{{files}} · 页数：{{pages}}",
+    "downloadPdf": "下载 PDF",
+    "downloadZip": "下载 ZIP",
+    "errors": {
+      "none": "没有可拆分的页面。",
+      "size": "请输入整数页数，1 或更大。",
+      "empty": "请至少输入一个范围，例如 1-3, 5。",
+      "invalid": "“{{part}}”不是页码或范围。",
+      "outside": "“{{part}}”超出了第 1 至 {{count}} 页。",
+      "backwards": "“{{part}}”是倒序的。"
+    }
+  },
+  "document": {
+    "title": "页码、水印、信息",
+    "lede": "适用于你下载、提取或拆分的所有内容。每个拆分后的文件都会从第一个页码重新开始。",
+    "numbers": "页码",
+    "numberPages": "为页面编号",
+    "position": "位置",
+    "style": "样式",
+    "startAt": "起始编号",
+    "skipFirst": "第一页不编号",
+    "positions": {
+      "bottom-center": "底部居中",
+      "bottom-right": "底部靠右",
+      "bottom-left": "底部靠左",
+      "top-center": "顶部居中",
+      "top-right": "顶部靠右",
+      "top-left": "顶部靠左"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "第 1 页，共 12 页"
+    },
+    "watermark": "水印",
+    "stamp": "在每页上加盖文字",
+    "text": "文字",
+    "watermarkPlaceholder": "机密",
+    "badCharacters": "字体无法绘制 {{characters}}。拉丁字母（包括罗马尼亚语）可以使用。西里尔字母、希腊字母及其他文字不行。",
+    "strength": "浓淡",
+    "diagonal": "斜向排列",
+    "details": "文件信息",
+    "titleField": "标题",
+    "author": "作者",
+    "subject": "主题",
+    "keywords": "关键词，用逗号分隔",
+    "filledFrom": "已从 {{name}} 填入。",
+    "allOff": "全部关闭",
+    "previewOf": "第 {{n}} 页预览",
+    "previewFailed": "无法绘制预览",
+    "previewCaption": "第 {{n}} 页，共 {{total}} 页"
+  },
+  "images": {
+    "title": "导出为图片",
+    "lede": "每一页变成一张图片，顺序与网格一致。多张图片会打包在一个 ZIP 中。",
+    "pages": "页面",
+    "all": "全部 {{count}} 页",
+    "selected": "已选择 {{count}} 页",
+    "noneSelected": "所选页面（未选择）",
+    "format": "格式",
+    "png": "PNG：清晰，文件较大",
+    "jpeg": "JPG：文件较小",
+    "resolution": "分辨率",
+    "dpi72": "屏幕，72 dpi",
+    "dpi150": "标准，150 dpi",
+    "dpi300": "打印，300 dpi",
+    "rendering": "正在生成第 {{n}} 张图片，共 {{total}} 张…",
+    "failed": "无法生成图片。可能有 PDF 已损坏。",
+    "heavy": "页数这么多时，打印质量会很慢并占用大量内存。",
+    "summary": "图片：{{count}}",
+    "downloadImage": "下载图片",
+    "downloadZip": "下载 ZIP"
+  },
+  "ocr": {
+    "title": "让扫描件可搜索",
+    "lede": "只有文字图像的页面会获得一个不可见的文字层，这样搜索就能在其中生效，文字也可以复制。页面外观保持不变。一切都在此设备上完成。",
+    "languages": "语言",
+    "english": "英语",
+    "romanian": "罗马尼亚语",
+    "loading": "正在加载识别程序…",
+    "adding": "正在把文字添加到文件…",
+    "reading": "正在读取第 {{n}} 页，共 {{total}} 页…",
+    "failed": "无法读取页面。首次使用大约需要 10 MB 内存才能启动。",
+    "nothing": "没有任何更改。",
+    "done": "现在可搜索的页面：{{count}}。",
+    "checking": "正在检查哪些页面有文字…",
+    "allHaveText": "所有页面都已有文字。",
+    "pending": "没有文字的页面：{{count}}。每页读取需要几秒钟。",
+    "stop": "停止",
+    "read": "读取页面"
+  },
+  "signature": {
+    "title": "你的签名",
+    "lede": "用鼠标、手写笔或手指绘制。它会保留在此设备上。",
+    "pad": "签名板",
+    "keep": "保存在此浏览器中，供下次使用",
+    "clear": "清除",
+    "use": "使用签名"
+  }
+}

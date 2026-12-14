@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LANGUAGES, type Language } from '../lib/ocrLanguages'
 import { forgetPageText, getPageText } from '../lib/pageText'
 import { replaceDocument } from '../lib/pdfjs'
@@ -16,6 +17,7 @@ type Todo = Map<string, number[]>
 const count = (todo: Todo) => [...todo.values()].reduce((sum, list) => sum + list.length, 0)
 
 export function OcrDialog({ open, onClose }: Props) {
+  const { t } = useTranslation()
   const [todo, setTodo] = useState<Todo | null>(null)
   const [languages, setLanguages] = useState<Language[]>(['eng'])
   const [progress, setProgress] = useState<{ done: number; total: number; step?: string } | null>(null)
@@ -59,7 +61,7 @@ export function OcrDialog({ open, onClose }: Props) {
     stop.current = false
     setFailed(false)
     setResult(null)
-    setProgress({ done, total, step: 'Loading the reader…' })
+    setProgress({ done, total, step: t('ocr.loading') })
 
     let engine: Awaited<ReturnType<typeof import('../lib/ocr').startEngine>> | undefined
     try {
@@ -77,7 +79,7 @@ export function OcrDialog({ open, onClose }: Props) {
         }
         if (read.length === 0) break
 
-        setProgress({ done, total, step: 'Adding the text to the file…' })
+        setProgress({ done, total, step: t('ocr.adding') })
         const source = usePages.getState().sources[sourceId]
         const bytes = await addTextLayer(source.bytes, read)
         usePages.getState().replaceSourceBytes(sourceId, bytes)
@@ -86,11 +88,7 @@ export function OcrDialog({ open, onClose }: Props) {
         if (stop.current) break
       }
 
-      setResult(
-        done === 0
-          ? 'Nothing was changed.'
-          : `${done} ${done === 1 ? 'page is' : 'pages are'} now searchable.`,
-      )
+      setResult(done === 0 ? t('ocr.nothing') : t('ocr.done', { count: done }))
       setTodo(new Map())
     } catch (err) {
       console.error(err)
@@ -108,46 +106,49 @@ export function OcrDialog({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       busy={working}
-      title="Make scans searchable"
-      lede="Pages that are only a picture of text get an invisible text layer, so Find works on them and the text can be copied. The pages look the same. It all happens on this device."
+      title={t('ocr.title')}
+      lede={t('ocr.lede')}
     >
       <form onSubmit={run}>
         <fieldset disabled={working}>
-          <legend className="visually-hidden">Languages</legend>
+          <legend className="visually-hidden">{t('ocr.languages')}</legend>
           {(Object.keys(LANGUAGES) as Language[]).map((code) => (
             <label className="choice" key={code}>
               <input type="checkbox" checked={languages.includes(code)} onChange={() => toggle(code)} />
-              <span>{LANGUAGES[code].label}</span>
+              <span>{t(`ocr.${code === 'ron' ? 'romanian' : 'english'}`)}</span>
             </label>
           ))}
         </fieldset>
 
         <p className="modal-status" aria-live="polite">
-          {working && progress && (progress.step ?? `Reading page ${Math.min(progress.done + 1, progress.total)} of ${progress.total}…`)}
-          {!working && failed && 'Could not read the pages. The first use needs about 10 MB of memory to start.'}
+          {working &&
+            progress &&
+            (progress.step ??
+              t('ocr.reading', { n: Math.min(progress.done + 1, progress.total), total: progress.total }))}
+          {!working && failed && t('ocr.failed')}
           {!working && !failed && result}
-          {!working && !failed && !result && todo === null && 'Checking which pages have text…'}
+          {!working && !failed && !result && todo === null && t('ocr.checking')}
           {!working &&
             !failed &&
             !result &&
             todo !== null &&
             (pending === 0
-              ? 'Every page already has text.'
-              : `${pending} ${pending === 1 ? 'page has' : 'pages have'} no text. Reading takes a few seconds per page.`)}
+              ? t('ocr.allHaveText')
+              : t('ocr.pending', { count: pending }))}
         </p>
 
         <div className="modal-actions">
           {working ? (
             <button type="button" className="btn" onClick={() => (stop.current = true)}>
-              Stop
+              {t('ocr.stop')}
             </button>
           ) : (
             <button type="button" className="btn" onClick={onClose}>
-              Close
+              {t('common.close')}
             </button>
           )}
           <button type="submit" className="btn btn--primary" disabled={working || pending === 0}>
-            Read pages
+            {t('ocr.read')}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { download } from '../lib/download'
 import { MIME, exportImages, imageFileNames, type Dpi, type ImageFormat } from '../lib/exportImages'
 import { baseName } from '../lib/naming'
@@ -8,16 +9,9 @@ import { Modal } from './Modal'
 
 type Scope = 'all' | 'selected'
 
-const FORMATS: { value: ImageFormat; label: string }[] = [
-  { value: 'png', label: 'PNG: sharp, larger files' },
-  { value: 'jpeg', label: 'JPG: smaller files' },
-]
+const FORMATS: ImageFormat[] = ['png', 'jpeg']
 
-const RESOLUTIONS: { value: Dpi; label: string }[] = [
-  { value: 72, label: 'Screen, 72 dpi' },
-  { value: 150, label: 'Standard, 150 dpi' },
-  { value: 300, label: 'Print, 300 dpi' },
-]
+const RESOLUTIONS: Dpi[] = [72, 150, 300]
 
 type Props = {
   open: boolean
@@ -25,6 +19,7 @@ type Props = {
 }
 
 export function ImagesDialog({ open, onClose }: Props) {
+  const { t } = useTranslation()
   const pages = usePages((s) => s.pages)
   const selected = usePages((s) => s.selected)
   const chosen = useMemo(() => selectedInOrder(pages, selected), [pages, selected])
@@ -86,12 +81,12 @@ export function ImagesDialog({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       busy={working}
-      title="Export as images"
-      lede="Each page becomes one image, in the order shown in the grid. Several images come back in one ZIP."
+      title={t('images.title')}
+      lede={t('images.lede')}
     >
       <form onSubmit={run}>
         <fieldset disabled={working}>
-          <legend>Pages</legend>
+          <legend>{t('images.pages')}</legend>
           <label className="choice">
             <input
               type="radio"
@@ -99,7 +94,7 @@ export function ImagesDialog({ open, onClose }: Props) {
               checked={!useSelection}
               onChange={() => setScope('all')}
             />
-            <span>All {pages.length} pages</span>
+            <span>{t('images.all', { count: pages.length })}</span>
           </label>
           <label className="choice">
             <input
@@ -110,61 +105,61 @@ export function ImagesDialog({ open, onClose }: Props) {
               onChange={() => setScope('selected')}
             />
             <span>
-              {chosen.length === 0 ? 'Selected pages (none selected)' : `${chosen.length} selected`}
+              {chosen.length === 0 ? t('images.noneSelected') : t('images.selected', { count: chosen.length })}
             </span>
           </label>
         </fieldset>
 
         <fieldset disabled={working}>
-          <legend>Format</legend>
+          <legend>{t('images.format')}</legend>
           {FORMATS.map((f) => (
-            <label className="choice" key={f.value}>
+            <label className="choice" key={f}>
               <input
                 type="radio"
                 name="format"
-                checked={format === f.value}
-                onChange={() => setFormat(f.value)}
+                checked={format === f}
+                onChange={() => setFormat(f)}
               />
-              <span>{f.label}</span>
+              <span>{t(`images.${f}`)}</span>
             </label>
           ))}
         </fieldset>
 
         <fieldset disabled={working}>
-          <legend>Resolution</legend>
+          <legend>{t('images.resolution')}</legend>
           {RESOLUTIONS.map((r) => (
-            <label className="choice" key={r.value}>
+            <label className="choice" key={r}>
               <input
                 type="radio"
                 name="dpi"
-                checked={dpi === r.value}
-                onChange={() => setDpi(r.value)}
+                checked={dpi === r}
+                onChange={() => setDpi(r)}
               />
-              <span>{r.label}</span>
+              <span>{t(`images.dpi${r}`)}</span>
             </label>
           ))}
         </fieldset>
 
         <p className="modal-status" aria-live="polite">
-          {working && progress && `Rendering image ${Math.min(progress[0] + 1, progress[1])} of ${progress[1]}…`}
-          {!working && failed && 'Could not render the images. One of the PDFs may be damaged.'}
-          {!working && !failed && heavy && 'Print quality for this many pages is slow and uses a lot of memory.'}
+          {working && progress && t('images.rendering', { n: Math.min(progress[0] + 1, progress[1]), total: progress[1] })}
+          {!working && failed && t('images.failed')}
+          {!working && !failed && heavy && t('images.heavy')}
           {!working &&
             !failed &&
             !heavy &&
-            `${targets.length} ${targets.length === 1 ? 'image' : 'images'}`}
+            t('images.summary', { count: targets.length })}
         </p>
 
         <div className="modal-actions">
           <button type="button" className="btn" onClick={onClose} disabled={working}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="submit"
             className="btn btn--primary"
             disabled={working || targets.length === 0}
           >
-            {targets.length === 1 ? 'Download image' : 'Download ZIP'}
+            {targets.length === 1 ? t('images.downloadImage') : t('images.downloadZip')}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { Point } from '../lib/marks'
 import { makeSignature, type Signature } from '../lib/signature'
 import { Modal } from './Modal'
@@ -14,6 +15,7 @@ type Props = {
 
 // A pad to draw a signature on. Mounted only while it is open.
 export function SignatureDialog({ onClose, onUse }: Props) {
+  const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const strokes = useRef<Point[][]>([])
   const drawing = useRef(false)
@@ -99,14 +101,14 @@ export function SignatureDialog({ onClose, onUse }: Props) {
     <Modal
       open
       onClose={onClose}
-      title="Your signature"
-      lede="Draw it with the mouse, a pen or a finger. It stays on this device."
+      title={t('signature.title')}
+      lede={t('signature.lede')}
     >
       <form onSubmit={submit}>
         <canvas
           ref={canvas}
           className="signature-pad"
-          aria-label="Signature pad"
+          aria-label={t('signature.pad')}
           onPointerDown={down}
           onPointerMove={move}
           onPointerUp={up}
@@ -114,18 +116,18 @@ export function SignatureDialog({ onClose, onUse }: Props) {
         />
         <label className="check">
           <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
-          Keep it in this browser for next time
+          {t('signature.keep')}
         </label>
 
         <div className="modal-actions">
           <button type="button" className="btn" onClick={clear} disabled={empty}>
-            Clear
+            {t('signature.clear')}
           </button>
           <button type="button" className="btn" onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn--primary" disabled={empty}>
-            Use signature
+            {t('signature.use')}
           </button>
         </div>
       </form>

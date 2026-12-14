@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle: edite, assine e reorganize PDFs no navegador",
+    "description": "Reordene, una, divida, recorte, anote, oculte e assine páginas de PDF no navegador. Os arquivos nunca saem do seu dispositivo."
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "apply": "Aplicar",
+    "delete": "Excluir",
+    "opening": "Abrindo…",
+    "rotateLeft": "Girar para a esquerda",
+    "rotateRight": "Girar para a direita"
+  },
+  "header": {
+    "home": "Riffle, início",
+    "private": "Os arquivos ficam no seu dispositivo",
+    "language": "Idioma",
+    "themeLabel": "Tema: {{pref}}. Mudar para {{next}}.",
+    "themeTitle": "Tema: {{pref}}",
+    "theme": { "system": "sistema", "light": "claro", "dark": "escuro" }
+  },
+  "hero": {
+    "eyebrow": "Ferramentas de PDF · Roda no seu navegador",
+    "title": "Edite, assine e oculte dados em <accent>PDFs.</accent>",
+    "lede": "Reordene, una e divida páginas. Anote, assine, tarje o que não deve ser visto e pesquise, inclusive em digitalizações. Nada é enviado: cada etapa acontece no seu dispositivo.",
+    "formats": "PDF, JPG, PNG, WebP ou GIF · quantos arquivos quiser",
+    "points": {
+      "private": "Nada é enviado",
+      "account": "Sem conta",
+      "scans": "Digitalizações e PDFs protegidos"
+    },
+    "sheetStamp": "PAGO"
+  },
+  "drop": {
+    "reading": "Lendo seus arquivos…",
+    "more": "Adicionar mais PDFs ou imagens",
+    "title": "Solte PDFs ou imagens aqui",
+    "hint": "Solte-os em qualquer lugar desta página ou escolha no seu computador.",
+    "choose": "Escolher arquivos",
+    "overlay": "Solte PDFs ou imagens para adicioná-los"
+  },
+  "features": {
+    "eyebrow": "O que faz",
+    "title": "Edite um PDF sem entregá-lo a ninguém",
+    "arrange": {
+      "title": "Organizar",
+      "text": "Arraste páginas para a ordem certa, gire, duplique, inverta, exclua ou extraia algumas para um novo arquivo. Escolha páginas pares ou ímpares com um clique."
+    },
+    "markup": {
+      "title": "Anotar",
+      "text": "Escreva, desenhe, destaque, enquadre e aponte setas em uma página, ou recorte-a. Cada alteração é um passo desfazível e aparece nas miniaturas."
+    },
+    "sign": {
+      "title": "Assinar",
+      "text": "Desenhe sua assinatura uma vez, coloque-a em qualquer página e mova ou redimensione. Ela fica guardada apenas neste navegador, se você permitir."
+    },
+    "find": {
+      "title": "Pesquisar e digitalizar",
+      "text": "Pesquise o texto de todas as páginas de uma vez. Digitalizações ganham uma camada de texto de um leitor que roda no seu dispositivo, em inglês ou romeno."
+    },
+    "redact": {
+      "title": "Ocultar dados",
+      "text": "Tarje nomes, números ou áreas inteiras. A página é achatada no download, então o texto sob a caixa some de verdade."
+    },
+    "combine": {
+      "title": "Combinar e finalizar",
+      "text": "Una PDFs, transforme fotos em páginas, divida em um ZIP, exporte PNG ou JPG, adicione números de página, marca-d'água e dados do arquivo."
+    }
+  },
+  "privacy": {
+    "eyebrow": "Privacidade",
+    "title": "Seus arquivos ficam no seu dispositivo",
+    "noUpload": {
+      "term": "Sem envio",
+      "detail": "Não há servidor para onde enviar um arquivo. As páginas são lidas e escritas nesta aba."
+    },
+    "noAccount": {
+      "term": "Sem conta",
+      "detail": "Nada para se cadastrar. Seu trabalho pode ser guardado só neste navegador, e você pode desativar isso."
+    },
+    "check": {
+      "term": "Confira você mesmo",
+      "detail": "Abra a aba de rede das ferramentas do navegador enquanto trabalha. Nenhum arquivo sai."
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian, portfólio",
+    "github": "GitHub",
+    "githubLabel": "Riffle no GitHub",
+    "autosave": "Salvamento automático: {{state}}",
+    "autosaveOn": "ativado",
+    "autosaveOff": "desativado",
+    "autosaveFailed": "falha ao salvar",
+    "autosaveTitleOn": "Suas páginas ficam neste navegador, só neste dispositivo, para que recarregar não as perca. Clique para desativar e apagar o que foi guardado.",
+    "autosaveTitleOff": "Clique para guardar suas páginas neste navegador, só neste dispositivo, para que recarregar não as perca.",
+    "built": "As páginas são desenhadas com <pdfjs>pdf.js</pdfjs> e salvas com <pdflib>pdf-lib</pdflib>."
+  },
+  "workspace": {
+    "heading": "Suas páginas",
+    "hint": "Clique em uma página para abri-la em tamanho grande, onde dá para recortar, escrever, desenhar, ocultar dados e assinar. Arraste páginas para reordená-las."
+  },
+  "toolbar": {
+    "label": "Ações de página",
+    "pages": "Páginas: {{count}}",
+    "selected": "Selecionadas: {{count}}",
+    "select": "Selecionar",
+    "selectAll": "Selecionar tudo",
+    "clearSelection": "Limpar seleção",
+    "odd": "Páginas ímpares (1, 3, 5…)",
+    "even": "Páginas pares (2, 4, 6…)",
+    "invert": "Inverter seleção",
+    "arrange": "Organizar",
+    "duplicate": "Duplicar selecionadas",
+    "blank": "Inserir página em branco",
+    "reverseSelected": "Inverter páginas selecionadas",
+    "reverseAll": "Inverter todas as páginas",
+    "extract": "Extrair seleção como novo PDF",
+    "ocr": "Tornar digitalizações pesquisáveis (OCR)…",
+    "undo": "Desfazer",
+    "redo": "Refazer",
+    "find": "Pesquisar",
+    "findTitle": "Pesquisar texto nas páginas (Ctrl+F)",
+    "document": "Documento…",
+    "documentTitle": "Números de página, marca-d'água e dados do arquivo",
+    "documentOn": "{{count}} ativados",
+    "split": "Dividir…",
+    "images": "Imagens…",
+    "download": "Baixar PDF",
+    "building": "Criando…",
+    "errorBuild": "Não foi possível criar o PDF. Um dos arquivos pode estar danificado.",
+    "errorExtract": "Não foi possível extrair essas páginas. Um dos arquivos pode estar danificado.",
+    "errorBlank": "Não foi possível adicionar uma página em branco."
+  },
+  "grid": {
+    "open": "Abrir a página {{n}} (arraste para mover)",
+    "page": "Página {{n}}",
+    "pageOf": "Página {{n}} de {{name}}",
+    "matches": "resultados: {{count}}",
+    "select": "Selecionar a página {{n}}",
+    "rotateLeft": "Girar a página {{n}} para a esquerda",
+    "rotateRight": "Girar a página {{n}} para a direita",
+    "delete": "Excluir a página {{n}}",
+    "matchesTitle": "Resultados: {{count}}"
+  },
+  "find": {
+    "placeholder": "Pesquisar nas páginas",
+    "label": "Pesquisar texto nas páginas",
+    "idle": "Digite uma palavra ou frase para encontrar as páginas que a contêm.",
+    "searching": "Pesquisando…",
+    "none": "Nenhuma página contém isso.",
+    "result": "Resultados: {{matches}} · Páginas: {{pages}}",
+    "select": "Selecionar páginas",
+    "selectCount": "Selecionar {{count}}",
+    "selectTitle": "Selecione todas as páginas encontradas, para extrair, girar ou excluir",
+    "noText": "Páginas sem texto para pesquisar, como digitalizações ou fotos: {{count}}. Organizar > OCR pode lê-las."
+  },
+  "viewer": {
+    "previous": "Anterior",
+    "next": "Próxima",
+    "pageOf": "Página {{n}} de {{total}}",
+    "previousMatch": "Resultado anterior",
+    "previousMatchTitle": "A página anterior que corresponde à pesquisa",
+    "nextMatch": "Próximo resultado",
+    "nextMatchTitle": "A próxima página que corresponde à pesquisa",
+    "tool": "Ferramenta",
+    "matches": "resultados: {{count}}",
+    "failed": "Não foi possível desenhar esta página.",
+    "textLabel": "Texto a adicionar à página",
+    "badCharacters": "As fontes não conseguem desenhar {{characters}}. Letras latinas, incluindo as romenas, funcionam; cirílico e grego não.",
+    "modes": {
+      "select": "Selecionar",
+      "text": "Texto",
+      "draw": "Desenhar",
+      "highlight": "Destacar",
+      "box": "Caixa",
+      "arrow": "Seta",
+      "redact": "Ocultar",
+      "sign": "Assinar",
+      "crop": "Recortar"
+    },
+    "hints": {
+      "select": "Clique em uma marca para selecioná-la e arraste para movê-la. Clique duas vezes em um texto para editá-lo.",
+      "text": "Clique na página e digite. Enter termina, Shift+Enter adiciona uma linha, Esc cancela.",
+      "draw": "Desenhe na página com o mouse, uma caneta ou o dedo.",
+      "highlight": "Arraste sobre o texto para destacá-lo.",
+      "box": "Arraste para desenhar uma caixa em volta de algo.",
+      "arrow": "Arraste de onde a seta começa até o que ela aponta.",
+      "redact": "Arraste sobre o que deve ser removido. No download, a página vira uma imagem, então o texto sob a caixa some para sempre.",
+      "sign": "Clique na página onde a assinatura deve ficar. Depois você pode movê-la e redimensioná-la.",
+      "crop": "Arraste as bordas, os cantos ou a moldura. Com uma alça em foco, as setas do teclado a movem (Shift para passos maiores)."
+    },
+    "options": {
+      "resetCrop": "Redefinir recorte",
+      "useOnAll": "Usar em todas as páginas",
+      "useOnAllTitle": "Recortar o mesmo tanto em todas as páginas",
+      "colour": "Cor",
+      "colourValue": "Cor {{value}}",
+      "size": "Tamanho",
+      "thickness": "Espessura",
+      "drawSignature": "Desenhar assinatura",
+      "drawNewSignature": "Desenhar uma nova assinatura",
+      "forget": "Esquecer",
+      "forgetTitle": "Remover a assinatura guardada neste navegador"
+    },
+    "crop": {
+      "handle": "Recorte: {{side}}",
+      "nw": "canto superior esquerdo",
+      "n": "borda superior",
+      "ne": "canto superior direito",
+      "e": "borda direita",
+      "se": "canto inferior direito",
+      "s": "borda inferior",
+      "sw": "canto inferior esquerdo",
+      "w": "borda esquerda"
+    }
+  },
+  "restore": {
+    "label": "Sessão anterior",
+    "question": "Continuar de onde parou?",
+    "detail": "Páginas: {{pages}} · Arquivos: {{files}} · Salvo {{when}}. Guardado só neste navegador.",
+    "restore": "Restaurar",
+    "addHere": "Adicionar aqui",
+    "discard": "Descartar",
+    "failed": "Não foi possível abrir a sessão salva.",
+    "moment": "agora há pouco"
+  },
+  "problems": {
+    "onlyPdf": "{{name}}: só é possível adicionar arquivos PDF e de imagem.",
+    "item": "{{name}}: {{reason}}",
+    "unreadablePdf": "Não foi possível ler como PDF.",
+    "unreadableImage": "Não foi possível ler como imagem."
+  },
+  "password": {
+    "title": "Este PDF tem senha",
+    "lede": "{{name}} está protegido. Digite a senha para abri-lo aqui.",
+    "label": "Senha",
+    "show": "Mostrar a senha",
+    "wrong": "Essa senha não funcionou. Confira e tente de novo.",
+    "note": "A senha é usada apenas nesta aba. O PDF que você baixar não será protegido.",
+    "skip": "Pular este arquivo",
+    "skipMore": "Pular este arquivo ({{count}} aguardando)",
+    "open": "Abrir"
+  },
+  "split": {
+    "title": "Dividir em arquivos",
+    "lede": "As páginas são divididas na ordem da grade e os arquivos chegam em um ZIP.",
+    "how": "Como dividir",
+    "each": "Um arquivo por página",
+    "everyBefore": "Um novo arquivo a cada",
+    "everyAfter": "páginas",
+    "perFile": "Páginas por arquivo",
+    "ranges": "Intervalos personalizados",
+    "rangesLabel": "Intervalos de páginas, separados por vírgulas",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "Criando o arquivo {{n}} de {{total}}…",
+    "failed": "Não foi possível criar os arquivos. Um dos PDFs pode estar danificado.",
+    "summary": "Arquivos: {{files}} · Páginas: {{pages}}",
+    "downloadPdf": "Baixar PDF",
+    "downloadZip": "Baixar ZIP",
+    "errors": {
+      "none": "Não há páginas para dividir.",
+      "size": "Digite um número inteiro de páginas, 1 ou mais.",
+      "empty": "Digite pelo menos um intervalo, como 1-3, 5.",
+      "invalid": "“{{part}}” não é uma página nem um intervalo.",
+      "outside": "“{{part}}” está fora das páginas 1 a {{count}}.",
+      "backwards": "“{{part}}” está de trás para a frente."
+    }
+  },
+  "document": {
+    "title": "Números, marca-d'água, dados",
+    "lede": "Valem para tudo que você baixar, extrair ou dividir. Cada arquivo dividido recomeça no primeiro número.",
+    "numbers": "Números de página",
+    "numberPages": "Numerar as páginas",
+    "position": "Posição",
+    "style": "Estilo",
+    "startAt": "Começar em",
+    "skipFirst": "Deixar a primeira página sem número",
+    "positions": {
+      "bottom-center": "Embaixo, centro",
+      "bottom-right": "Embaixo, direita",
+      "bottom-left": "Embaixo, esquerda",
+      "top-center": "Em cima, centro",
+      "top-right": "Em cima, direita",
+      "top-left": "Em cima, esquerda"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "Página 1 de 12"
+    },
+    "watermark": "Marca-d'água",
+    "stamp": "Carimbar texto em cada página",
+    "text": "Texto",
+    "watermarkPlaceholder": "CONFIDENCIAL",
+    "badCharacters": "As fontes não conseguem desenhar {{characters}}. Letras latinas, incluindo as romenas, funcionam. Cirílico, grego e outras escritas não.",
+    "strength": "Intensidade",
+    "diagonal": "Na diagonal",
+    "details": "Dados do arquivo",
+    "titleField": "Título",
+    "author": "Autor",
+    "subject": "Assunto",
+    "keywords": "Palavras-chave, separadas por vírgulas",
+    "filledFrom": "Preenchido a partir de {{name}}.",
+    "allOff": "Desativar tudo",
+    "previewOf": "Prévia da página {{n}}",
+    "previewFailed": "Não foi possível desenhar a prévia",
+    "previewCaption": "Página {{n}} de {{total}}"
+  },
+  "images": {
+    "title": "Exportar como imagens",
+    "lede": "Cada página vira uma imagem, na ordem da grade. Várias imagens chegam em um ZIP.",
+    "pages": "Páginas",
+    "all": "Todas as {{count}} páginas",
+    "selected": "{{count}} selecionadas",
+    "noneSelected": "Páginas selecionadas (nenhuma selecionada)",
+    "format": "Formato",
+    "png": "PNG: nítido, arquivos maiores",
+    "jpeg": "JPG: arquivos menores",
+    "resolution": "Resolução",
+    "dpi72": "Tela, 72 dpi",
+    "dpi150": "Padrão, 150 dpi",
+    "dpi300": "Impressão, 300 dpi",
+    "rendering": "Criando a imagem {{n}} de {{total}}…",
+    "failed": "Não foi possível criar as imagens. Um dos PDFs pode estar danificado.",
+    "heavy": "Qualidade de impressão com tantas páginas é lenta e usa muita memória.",
+    "summary": "Imagens: {{count}}",
+    "downloadImage": "Baixar imagem",
+    "downloadZip": "Baixar ZIP"
+  },
+  "ocr": {
+    "title": "Tornar digitalizações pesquisáveis",
+    "lede": "Páginas que são apenas uma imagem de texto ganham uma camada de texto invisível, então a pesquisa funciona nelas e o texto pode ser copiado. As páginas continuam iguais. Tudo acontece neste dispositivo.",
+    "languages": "Idiomas",
+    "english": "Inglês",
+    "romanian": "Romeno",
+    "loading": "Carregando o leitor…",
+    "adding": "Adicionando o texto ao arquivo…",
+    "reading": "Lendo a página {{n}} de {{total}}…",
+    "failed": "Não foi possível ler as páginas. O primeiro uso precisa de cerca de 10 MB de memória para começar.",
+    "nothing": "Nada foi alterado.",
+    "done": "Páginas agora pesquisáveis: {{count}}.",
+    "checking": "Verificando quais páginas têm texto…",
+    "allHaveText": "Todas as páginas já têm texto.",
+    "pending": "Páginas sem texto: {{count}}. Ler leva alguns segundos por página.",
+    "stop": "Parar",
+    "read": "Ler páginas"
+  },
+  "signature": {
+    "title": "Sua assinatura",
+    "lede": "Desenhe-a com o mouse, uma caneta ou o dedo. Ela fica neste dispositivo.",
+    "pad": "Área de assinatura",
+    "keep": "Guardar neste navegador para a próxima vez",
+    "clear": "Limpar",
+    "use": "Usar assinatura"
+  }
+}

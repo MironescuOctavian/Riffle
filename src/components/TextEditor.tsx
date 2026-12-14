@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LINE_HEIGHT, textLines } from '../lib/marks'
 import { MARK_FONT, measureLine } from '../lib/pageView'
 
@@ -34,6 +35,7 @@ export function TextEditor({
   onCommit,
   onCancel,
 }: Props) {
+  const { t } = useTranslation()
   const box = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
@@ -63,7 +65,7 @@ export function TextEditor({
       value={text}
       rows={lines.length}
       spellCheck={false}
-      aria-label="Text to add to the page"
+      aria-label={t('viewer.textLabel')}
       onChange={(e) => onChange(e.target.value)}
       onBlur={onCommit}
       // Nothing typed here should reach the viewer's own shortcuts, such as

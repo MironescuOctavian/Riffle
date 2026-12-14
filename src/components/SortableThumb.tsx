@@ -1,4 +1,5 @@
 import { useSortable } from '@dnd-kit/sortable'
+import { useTranslation } from 'react-i18next'
 import { CSS } from '@dnd-kit/utilities'
 import { usePages } from '../store/pagesStore'
 import { useMatches, useSearch } from '../store/searchStore'
@@ -14,6 +15,7 @@ type Props = {
 }
 
 export function SortableThumb({ page, number, origin }: Props) {
+  const { t } = useTranslation()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: page.id })
 
@@ -38,9 +40,9 @@ export function SortableThumb({ page, number, origin }: Props) {
       ref={setNodeRef}
       className={`grid-item${isDragging ? ' is-dragging' : ''}${selected ? ' is-selected' : ''}${matches ? ' is-match' : ''}${searched && !matches ? ' is-miss' : ''}`}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      title={`Open page ${number} (drag to move it)`}
+      title={t('grid.open', { n: number })}
       {...attributes}
-      aria-label={`Page ${number}${origin ? ` of ${origin.name}` : ''}${matches ? `, ${matches.length} ${matches.length === 1 ? 'match' : 'matches'}` : ''}`}
+      aria-label={`${origin ? t('grid.pageOf', { n: number, name: origin.name }) : t('grid.page', { n: number })}${matches ? `, ${t('grid.matches', { count: matches.length })}` : ''}`}
       {...listeners}
       // A plain click opens the page. Holding Ctrl, Cmd or Shift while
       // clicking selects it instead, like the checkbox does.
@@ -61,15 +63,15 @@ export function SortableThumb({ page, number, origin }: Props) {
         checked={selected}
         onChange={() => toggleSelected(page.id)}
         onClick={(e) => e.stopPropagation()}
-        aria-label={`Select page ${number}`}
+        aria-label={t('grid.select', { n: number })}
       />
       <div className="page-actions">
         <button
           type="button"
           className="mini"
           onClick={act(() => rotate([page.id], -90))}
-          aria-label={`Rotate page ${number} left`}
-          title="Rotate left"
+          aria-label={t('grid.rotateLeft', { n: number })}
+          title={t('common.rotateLeft')}
         >
           <RotateLeftIcon />
         </button>
@@ -77,8 +79,8 @@ export function SortableThumb({ page, number, origin }: Props) {
           type="button"
           className="mini"
           onClick={act(() => rotate([page.id], 90))}
-          aria-label={`Rotate page ${number} right`}
-          title="Rotate right"
+          aria-label={t('grid.rotateRight', { n: number })}
+          title={t('common.rotateRight')}
         >
           <RotateRightIcon />
         </button>
@@ -86,8 +88,8 @@ export function SortableThumb({ page, number, origin }: Props) {
           type="button"
           className="mini mini--danger"
           onClick={act(() => remove([page.id]))}
-          aria-label={`Delete page ${number}`}
-          title="Delete"
+          aria-label={t('grid.delete', { n: number })}
+          title={t('common.delete')}
         >
           <TrashIcon />
         </button>

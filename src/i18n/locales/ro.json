@@ -1,0 +1,358 @@
+{
+  "meta": {
+    "title": "Riffle: editează, semnează și reorganizează PDF-uri în browser",
+    "description": "Reordonează, îmbină, împarte, decupează, adnotează, acoperă și semnează pagini PDF în browser. Fișierele nu pleacă niciodată de pe dispozitivul tău."
+  },
+  "common": {
+    "cancel": "Anulează",
+    "close": "Închide",
+    "apply": "Aplică",
+    "delete": "Șterge",
+    "opening": "Se deschide…",
+    "rotateLeft": "Rotește la stânga",
+    "rotateRight": "Rotește la dreapta"
+  },
+  "header": {
+    "home": "Riffle, acasă",
+    "private": "Fișierele rămân pe dispozitivul tău",
+    "language": "Limbă",
+    "themeLabel": "Temă: {{pref}}. Schimbă la {{next}}.",
+    "themeTitle": "Temă: {{pref}}",
+    "theme": { "system": "sistem", "light": "luminoasă", "dark": "întunecată" }
+  },
+  "hero": {
+    "eyebrow": "Instrumente PDF · Rulează în browserul tău",
+    "title": "Editează, semnează și acoperă date în <accent>PDF-uri.</accent>",
+    "lede": "Reordonează, îmbină și împarte pagini. Adnotează-le, semnează-le, acoperă ce nu trebuie văzut și caută în ele, inclusiv în scanări. Nimic nu se încarcă: fiecare pas se întâmplă pe dispozitivul tău.",
+    "formats": "PDF, JPG, PNG, WebP sau GIF · câte fișiere vrei",
+    "points": {
+      "private": "Nimic nu se încarcă",
+      "account": "Fără cont",
+      "scans": "Scanări și PDF-uri protejate"
+    },
+    "sheetStamp": "PLĂTIT"
+  },
+  "drop": {
+    "reading": "Se citesc fișierele tale…",
+    "more": "Adaugă alte PDF-uri sau imagini",
+    "title": "Trage aici PDF-uri sau imagini",
+    "hint": "Lasă-le oriunde pe această pagină sau alege-le de pe calculator.",
+    "choose": "Alege fișiere",
+    "overlay": "Lasă PDF-uri sau imagini pentru a le adăuga"
+  },
+  "features": {
+    "eyebrow": "Ce face",
+    "title": "Editează un PDF fără să-l dai nimănui",
+    "arrange": {
+      "title": "Organizează",
+      "text": "Trage paginile în ordine, rotește, duplică, inversează, șterge sau scoate câteva într-un fișier nou. Alege paginile pare sau impare dintr-un clic."
+    },
+    "markup": {
+      "title": "Adnotează",
+      "text": "Scrie, desenează, evidențiază, încadrează și arată cu săgeți pe o pagină, sau decupeaz-o. Fiecare modificare e un pas care se poate anula și apare în miniaturi."
+    },
+    "sign": {
+      "title": "Semnează",
+      "text": "Desenează-ți semnătura o dată, pune-o pe orice pagină și mut-o sau redimensionează-o. Se păstrează doar în acest browser, dacă permiți."
+    },
+    "find": {
+      "title": "Caută și scanează",
+      "text": "Caută în textul tuturor paginilor deodată. Scanările primesc un strat de text de la un cititor care rulează pe dispozitivul tău, în engleză sau română."
+    },
+    "redact": {
+      "title": "Acoperă date",
+      "text": "Acoperă nume, numere sau zone întregi. Pagina este aplatizată la descărcare, deci textul de sub casetă dispare cu adevărat."
+    },
+    "combine": {
+      "title": "Combină și finalizează",
+      "text": "Îmbină PDF-uri, transformă fotografii în pagini, împarte într-un ZIP, exportă PNG sau JPG, adaugă numere de pagină, filigran și detalii despre fișier."
+    }
+  },
+  "privacy": {
+    "eyebrow": "Confidențialitate",
+    "title": "Fișierele tale rămân pe dispozitivul tău",
+    "noUpload": {
+      "term": "Fără încărcare",
+      "detail": "Nu există niciun server unde să se trimită un fișier. Paginile sunt citite și scrise în această filă."
+    },
+    "noAccount": {
+      "term": "Fără cont",
+      "detail": "Nu ai la ce să te înscrii. Munca ta poate fi păstrată doar în acest browser, iar tu poți opri asta."
+    },
+    "check": {
+      "term": "Verifică singur",
+      "detail": "Deschide fila de rețea din uneltele browserului cât lucrezi. Niciun fișier nu pleacă."
+    }
+  },
+  "footer": {
+    "portfolio": "Mironescu Octavian",
+    "portfolioLabel": "Mironescu Octavian, portofoliu",
+    "github": "GitHub",
+    "githubLabel": "Riffle pe GitHub",
+    "autosave": "Salvare automată: {{state}}",
+    "autosaveOn": "activată",
+    "autosaveOff": "dezactivată",
+    "autosaveFailed": "salvarea a eșuat",
+    "autosaveTitleOn": "Paginile tale sunt păstrate în acest browser, doar pe acest dispozitiv, ca o reîncărcare să nu le piardă. Apasă pentru a opri și a șterge ce s-a păstrat.",
+    "autosaveTitleOff": "Apasă pentru a păstra paginile în acest browser, doar pe acest dispozitiv, ca o reîncărcare să nu le piardă.",
+    "built": "Paginile sunt desenate cu <pdfjs>pdf.js</pdfjs> și salvate cu <pdflib>pdf-lib</pdflib>."
+  },
+  "workspace": {
+    "heading": "Paginile tale",
+    "hint": "Apasă pe o pagină pentru a o deschide mare, unde poți decupa, scrie, desena, acoperi și semna. Trage paginile pentru a le reordona."
+  },
+  "toolbar": {
+    "label": "Acțiuni pe pagini",
+    "pages": "Pagini: {{count}}",
+    "selected": "Selectate: {{count}}",
+    "select": "Selectează",
+    "selectAll": "Selectează tot",
+    "clearSelection": "Șterge selecția",
+    "odd": "Pagini impare (1, 3, 5…)",
+    "even": "Pagini pare (2, 4, 6…)",
+    "invert": "Inversează selecția",
+    "arrange": "Organizează",
+    "duplicate": "Duplică selectatele",
+    "blank": "Inserează o pagină goală",
+    "reverseSelected": "Inversează paginile selectate",
+    "reverseAll": "Inversează toate paginile",
+    "extract": "Extrage selecția ca PDF nou",
+    "ocr": "Fă scanările căutabile (OCR)…",
+    "undo": "Anulează",
+    "redo": "Refă",
+    "find": "Caută",
+    "findTitle": "Caută text în pagini (Ctrl+F)",
+    "document": "Document…",
+    "documentTitle": "Numere de pagină, filigran și detalii despre fișier",
+    "documentOn": "{{count}} active",
+    "split": "Împarte…",
+    "images": "Imagini…",
+    "download": "Descarcă PDF",
+    "building": "Se creează…",
+    "errorBuild": "PDF-ul nu a putut fi creat. Poate că unul dintre fișiere este deteriorat.",
+    "errorExtract": "Paginile nu au putut fi extrase. Poate că unul dintre fișiere este deteriorat.",
+    "errorBlank": "Nu s-a putut adăuga o pagină goală."
+  },
+  "grid": {
+    "open": "Deschide pagina {{n}} (trage pentru a o muta)",
+    "page": "Pagina {{n}}",
+    "pageOf": "Pagina {{n}} din {{name}}",
+    "matches": "rezultate: {{count}}",
+    "select": "Selectează pagina {{n}}",
+    "rotateLeft": "Rotește pagina {{n}} la stânga",
+    "rotateRight": "Rotește pagina {{n}} la dreapta",
+    "delete": "Șterge pagina {{n}}",
+    "matchesTitle": "Rezultate: {{count}}"
+  },
+  "find": {
+    "placeholder": "Caută în pagini",
+    "label": "Caută text în pagini",
+    "idle": "Scrie un cuvânt sau o expresie pentru a găsi paginile care o conțin.",
+    "searching": "Se caută…",
+    "none": "Nicio pagină nu conține asta.",
+    "result": "Rezultate: {{matches}} · Pagini: {{pages}}",
+    "select": "Selectează paginile",
+    "selectCount": "Selectează {{count}}",
+    "selectTitle": "Selectează toate paginile găsite, pentru a le extrage, roti sau șterge",
+    "noText": "Pagini fără text în care să se caute, precum scanări sau fotografii: {{count}}. Organizează > OCR le poate citi."
+  },
+  "viewer": {
+    "previous": "Anterioara",
+    "next": "Următoarea",
+    "pageOf": "Pagina {{n}} din {{total}}",
+    "previousMatch": "Rezultatul anterior",
+    "previousMatchTitle": "Pagina anterioară care se potrivește căutării",
+    "nextMatch": "Rezultatul următor",
+    "nextMatchTitle": "Pagina următoare care se potrivește căutării",
+    "tool": "Instrument",
+    "matches": "rezultate: {{count}}",
+    "failed": "Această pagină nu a putut fi desenată.",
+    "textLabel": "Text de adăugat pe pagină",
+    "badCharacters": "Fonturile nu pot desena {{characters}}. Literele latine, inclusiv cele românești, funcționează; chirilicele și grecești nu.",
+    "modes": {
+      "select": "Selectează",
+      "text": "Text",
+      "draw": "Desenează",
+      "highlight": "Evidențiază",
+      "box": "Casetă",
+      "arrow": "Săgeată",
+      "redact": "Acoperă",
+      "sign": "Semnează",
+      "crop": "Decupează"
+    },
+    "hints": {
+      "select": "Apasă pe o adnotare pentru a o selecta și trage-o pentru a o muta. Dă dublu clic pe un text pentru a-l edita.",
+      "text": "Apasă pe pagină și scrie. Enter încheie, Shift+Enter adaugă o linie, Esc anulează.",
+      "draw": "Desenează pe pagină cu mouse-ul, un stilou digital sau degetul.",
+      "highlight": "Trage peste text pentru a-l evidenția.",
+      "box": "Trage pentru a desena o casetă în jurul unui element.",
+      "arrow": "Trage de unde începe săgeata până la ce arată.",
+      "redact": "Trage peste ce trebuie eliminat. La descărcare, pagina devine o imagine, deci textul de sub casetă dispare definitiv.",
+      "sign": "Apasă pe pagină unde trebuie să stea semnătura. Apoi o poți muta și redimensiona.",
+      "crop": "Trage marginile, colțurile sau cadrul. Cu un mâner selectat, săgețile de la tastatură îl mută (Shift pentru pași mai mari)."
+    },
+    "options": {
+      "resetCrop": "Resetează decuparea",
+      "useOnAll": "Folosește pe toate paginile",
+      "useOnAllTitle": "Decupează la fel pe fiecare pagină",
+      "colour": "Culoare",
+      "colourValue": "Culoare {{value}}",
+      "size": "Mărime",
+      "thickness": "Grosime",
+      "drawSignature": "Desenează semnătura",
+      "drawNewSignature": "Desenează o semnătură nouă",
+      "forget": "Uit-o",
+      "forgetTitle": "Elimină semnătura păstrată în acest browser"
+    },
+    "crop": {
+      "handle": "Decupare: {{side}}",
+      "nw": "colțul din stânga sus",
+      "n": "marginea de sus",
+      "ne": "colțul din dreapta sus",
+      "e": "marginea din dreapta",
+      "se": "colțul din dreapta jos",
+      "s": "marginea de jos",
+      "sw": "colțul din stânga jos",
+      "w": "marginea din stânga"
+    }
+  },
+  "restore": {
+    "label": "Sesiunea anterioară",
+    "question": "Continui de unde ai rămas?",
+    "detail": "Pagini: {{pages}} · Fișiere: {{files}} · Salvat {{when}}. Păstrat doar în acest browser.",
+    "restore": "Restaurează",
+    "addHere": "Adaugă-le aici",
+    "discard": "Renunță",
+    "failed": "Sesiunea salvată nu a putut fi deschisă.",
+    "moment": "chiar acum"
+  },
+  "problems": {
+    "onlyPdf": "{{name}}: se pot adăuga doar fișiere PDF și imagini.",
+    "item": "{{name}}: {{reason}}",
+    "unreadablePdf": "Nu a putut fi citit ca PDF.",
+    "unreadableImage": "Nu a putut fi citit ca imagine."
+  },
+  "password": {
+    "title": "Acest PDF are parolă",
+    "lede": "{{name}} este protejat. Scrie parola pentru a-l deschide aici.",
+    "label": "Parolă",
+    "show": "Arată parola",
+    "wrong": "Parola aceea nu a funcționat. Verific-o și încearcă din nou.",
+    "note": "Parola este folosită doar în această filă. PDF-ul pe care îl descarci nu va fi protejat.",
+    "skip": "Sari peste acest fișier",
+    "skipMore": "Sari peste acest fișier (mai așteaptă {{count}})",
+    "open": "Deschide"
+  },
+  "split": {
+    "title": "Împarte în fișiere",
+    "lede": "Paginile sunt împărțite în ordinea din grilă, iar fișierele vin într-un ZIP.",
+    "how": "Cum se împarte",
+    "each": "Un fișier pe pagină",
+    "everyBefore": "Un fișier nou la fiecare",
+    "everyAfter": "pagini",
+    "perFile": "Pagini pe fișier",
+    "ranges": "Intervale personalizate",
+    "rangesLabel": "Intervale de pagini, separate prin virgulă",
+    "rangesPlaceholder": "1-3, 5, 7-9",
+    "building": "Se creează fișierul {{n}} din {{total}}…",
+    "failed": "Fișierele nu au putut fi create. Poate că unul dintre PDF-uri este deteriorat.",
+    "summary": "Fișiere: {{files}} · Pagini: {{pages}}",
+    "downloadPdf": "Descarcă PDF",
+    "downloadZip": "Descarcă ZIP",
+    "errors": {
+      "none": "Nu există pagini de împărțit.",
+      "size": "Scrie un număr întreg de pagini, 1 sau mai mult.",
+      "empty": "Scrie cel puțin un interval, de exemplu 1-3, 5.",
+      "invalid": "„{{part}}” nu este o pagină sau un interval.",
+      "outside": "„{{part}}” este în afara paginilor 1–{{count}}.",
+      "backwards": "„{{part}}” merge înapoi."
+    }
+  },
+  "document": {
+    "title": "Numere, filigran, detalii",
+    "lede": "Se aplică la tot ce descarci, extragi sau împarți. Fiecare fișier împărțit reîncepe de la primul număr.",
+    "numbers": "Numere de pagină",
+    "numberPages": "Numerotează paginile",
+    "position": "Poziție",
+    "style": "Stil",
+    "startAt": "Începe de la",
+    "skipFirst": "Lasă prima pagină fără număr",
+    "positions": {
+      "bottom-center": "Jos, centru",
+      "bottom-right": "Jos, dreapta",
+      "bottom-left": "Jos, stânga",
+      "top-center": "Sus, centru",
+      "top-right": "Sus, dreapta",
+      "top-left": "Sus, stânga"
+    },
+    "formats": {
+      "n": "1, 2, 3",
+      "n-of-total": "1 / 12",
+      "page-n-of-total": "Pagina 1 din 12"
+    },
+    "watermark": "Filigran",
+    "stamp": "Ștampilează text pe fiecare pagină",
+    "text": "Text",
+    "watermarkPlaceholder": "CONFIDENȚIAL",
+    "badCharacters": "Fonturile nu pot desena {{characters}}. Literele latine, inclusiv cele românești, funcționează. Chirilica, greaca și alte scrieri nu.",
+    "strength": "Intensitate",
+    "diagonal": "În diagonală",
+    "details": "Detalii despre fișier",
+    "titleField": "Titlu",
+    "author": "Autor",
+    "subject": "Subiect",
+    "keywords": "Cuvinte-cheie, separate prin virgulă",
+    "filledFrom": "Completat din {{name}}.",
+    "allOff": "Dezactivează tot",
+    "previewOf": "Previzualizare a paginii {{n}}",
+    "previewFailed": "Previzualizarea nu a putut fi desenată",
+    "previewCaption": "Pagina {{n}} din {{total}}"
+  },
+  "images": {
+    "title": "Exportă ca imagini",
+    "lede": "Fiecare pagină devine o imagine, în ordinea din grilă. Mai multe imagini vin într-un ZIP.",
+    "pages": "Pagini",
+    "all": "Toate cele {{count}} pagini",
+    "selected": "{{count}} selectate",
+    "noneSelected": "Pagini selectate (niciuna selectată)",
+    "format": "Format",
+    "png": "PNG: clar, fișiere mai mari",
+    "jpeg": "JPG: fișiere mai mici",
+    "resolution": "Rezoluție",
+    "dpi72": "Ecran, 72 dpi",
+    "dpi150": "Standard, 150 dpi",
+    "dpi300": "Tipar, 300 dpi",
+    "rendering": "Se creează imaginea {{n}} din {{total}}…",
+    "failed": "Imaginile nu au putut fi create. Poate că unul dintre PDF-uri este deteriorat.",
+    "heavy": "Calitatea de tipar pentru atâtea pagini este lentă și folosește multă memorie.",
+    "summary": "Imagini: {{count}}",
+    "downloadImage": "Descarcă imaginea",
+    "downloadZip": "Descarcă ZIP"
+  },
+  "ocr": {
+    "title": "Fă scanările căutabile",
+    "lede": "Paginile care sunt doar o imagine a unui text primesc un strat de text invizibil, deci căutarea funcționează pe ele, iar textul poate fi copiat. Paginile arată la fel. Totul se întâmplă pe acest dispozitiv.",
+    "languages": "Limbi",
+    "english": "Engleză",
+    "romanian": "Română",
+    "loading": "Se încarcă cititorul…",
+    "adding": "Se adaugă textul în fișier…",
+    "reading": "Se citește pagina {{n}} din {{total}}…",
+    "failed": "Paginile nu au putut fi citite. Prima utilizare are nevoie de aproximativ 10 MB de memorie pentru a porni.",
+    "nothing": "Nu s-a schimbat nimic.",
+    "done": "Pagini care acum sunt căutabile: {{count}}.",
+    "checking": "Se verifică ce pagini au text…",
+    "allHaveText": "Toate paginile au deja text.",
+    "pending": "Pagini fără text: {{count}}. Citirea durează câteva secunde pe pagină.",
+    "stop": "Oprește",
+    "read": "Citește paginile"
+  },
+  "signature": {
+    "title": "Semnătura ta",
+    "lede": "Desenează-o cu mouse-ul, un stilou digital sau degetul. Rămâne pe acest dispozitiv.",
+    "pad": "Zonă de semnătură",
+    "keep": "Păstreaz-o în acest browser pentru data viitoare",
+    "clear": "Șterge",
+    "use": "Folosește semnătura"
+  }
+}

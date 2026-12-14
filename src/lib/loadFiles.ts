@@ -1,3 +1,4 @@
+import i18n from '../i18n'
 import type { PageItem, Source, SourceKind } from '../store/types'
 import type { Details, Unlocked } from './decrypt'
 import { looksEncrypted } from './encrypted'
@@ -118,7 +119,7 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
       }
       result.failures.push({
         name: file.name,
-        reason: isPdf ? 'It could not be read as a PDF.' : 'It could not be read as an image.',
+        reason: isPdf ? i18n.t('problems.unreadablePdf') : i18n.t('problems.unreadableImage'),
       })
     }
   }

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { download } from '../lib/download'
 import { loadBlank } from '../lib/loadFiles'
 import { baseName, suggestedName } from '../lib/naming'
@@ -17,6 +18,7 @@ const OcrDialog = lazy(() => import('./OcrDialog').then((m) => ({ default: m.Ocr
 const SplitDialog = lazy(() => import('./SplitDialog').then((m) => ({ default: m.SplitDialog })))
 
 export function Toolbar() {
+  const { t } = useTranslation()
   const pageCount = usePages((s) => s.pages.length)
   const selected = usePages((s) => s.selected)
   const canUndo = usePages((s) => s.past.length > 0)
@@ -54,7 +56,7 @@ export function Toolbar() {
       const { pages, sources } = usePages.getState()
       const bytes = await exportPdf(pages, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, suggestedName(pages, sources))
-    }, 'Could not build the PDF. One of the files may be damaged.')
+    }, t('toolbar.errorBuild'))
 
   const extractSelected = () =>
     build(async () => {
@@ -63,7 +65,7 @@ export function Toolbar() {
       const chosen = selectedInOrder(pages, selected)
       const bytes = await exportPdf(chosen, sources, useOptions.getState().options)
       download(bytes as Uint8Array<ArrayBuffer>, `${baseName(chosen, sources)}-extract.pdf`)
-    }, 'Could not extract those pages. One of the files may be damaged.')
+    }, t('toolbar.errorExtract'))
 
   // A blank page goes after the last selected page, or at the end.
   const addBlank = () =>
@@ -73,25 +75,27 @@ export function Toolbar() {
       const at = chosen.length > 0 ? pages.indexOf(chosen[chosen.length - 1]) + 1 : pages.length
       const blank = await loadBlank()
       addLoaded(blank.sources, blank.pages, at)
-    }, 'Could not add a blank page.')
+    }, t('toolbar.errorBlank'))
 
   return (
-    <div className="toolbar" role="toolbar" aria-label="Page actions">
+    <div className="toolbar" role="toolbar" aria-label={t('toolbar.label')}>
       <p className="toolbar-count mono" aria-live="polite">
-        {pageCount} {pageCount === 1 ? 'page' : 'pages'}
-        {hasSelection && <span className="toolbar-selected"> · {selected.length} selected</span>}
+        {t('toolbar.pages', { count: pageCount })}
+        {hasSelection && (
+          <span className="toolbar-selected"> · {t('toolbar.selected', { count: selected.length })}</span>
+        )}
       </p>
 
       <div className="toolbar-group">
-        <Menu label="Select">
-          <MenuItem onClick={store.selectAll}>Select all</MenuItem>
+        <Menu label={t('toolbar.select')}>
+          <MenuItem onClick={store.selectAll}>{t('toolbar.selectAll')}</MenuItem>
           <MenuItem onClick={store.clearSelection} disabled={!hasSelection}>
-            Clear selection
+            {t('toolbar.clearSelection')}
           </MenuItem>
           <MenuDivider />
-          <MenuItem onClick={() => store.selectParity('odd')}>Odd pages (1, 3, 5…)</MenuItem>
-          <MenuItem onClick={() => store.selectParity('even')}>Even pages (2, 4, 6…)</MenuItem>
-          <MenuItem onClick={store.invertSelection}>Invert selection</MenuItem>
+          <MenuItem onClick={() => store.selectParity('odd')}>{t('toolbar.odd')}</MenuItem>
+          <MenuItem onClick={() => store.selectParity('even')}>{t('toolbar.even')}</MenuItem>
+          <MenuItem onClick={store.invertSelection}>{t('toolbar.invert')}</MenuItem>
         </Menu>
 
         <button
@@ -100,7 +104,7 @@ export function Toolbar() {
           disabled={!hasSelection}
           onClick={() => store.rotate(selected, -90)}
         >
-          Rotate left
+          {t('common.rotateLeft')}
         </button>
         <button
           type="button"
@@ -108,7 +112,7 @@ export function Toolbar() {
           disabled={!hasSelection}
           onClick={() => store.rotate(selected, 90)}
         >
-          Rotate right
+          {t('common.rotateRight')}
         </button>
         <button
           type="button"
@@ -116,35 +120,35 @@ export function Toolbar() {
           disabled={!hasSelection}
           onClick={() => store.remove(selected)}
         >
-          Delete
+          {t('common.delete')}
         </button>
 
-        <Menu label="Arrange">
+        <Menu label={t('toolbar.arrange')}>
           <MenuItem onClick={() => store.duplicate(selected)} disabled={!hasSelection}>
-            Duplicate selected
+            {t('toolbar.duplicate')}
           </MenuItem>
           <MenuItem onClick={addBlank} disabled={exporting}>
-            Insert blank page
+            {t('toolbar.blank')}
           </MenuItem>
           <MenuItem onClick={() => store.reverse(selected)} disabled={pageCount < 2}>
-            {selected.length >= 2 ? 'Reverse selected pages' : 'Reverse all pages'}
+            {selected.length >= 2 ? t('toolbar.reverseSelected') : t('toolbar.reverseAll')}
           </MenuItem>
           <MenuDivider />
           <MenuItem onClick={extractSelected} disabled={!hasSelection || exporting}>
-            Extract selected as new PDF
+            {t('toolbar.extract')}
           </MenuItem>
           <MenuItem onClick={() => setReading(true)} disabled={pageCount === 0}>
-            Make scans searchable (OCR)…
+            {t('toolbar.ocr')}
           </MenuItem>
         </Menu>
       </div>
 
       <div className="toolbar-group">
         <button type="button" className="btn" disabled={!canUndo} onClick={store.undo} title="Ctrl+Z">
-          Undo
+          {t('toolbar.undo')}
         </button>
         <button type="button" className="btn" disabled={!canRedo} onClick={store.redo} title="Ctrl+Y">
-          Redo
+          {t('toolbar.redo')}
         </button>
       </div>
 
@@ -153,20 +157,20 @@ export function Toolbar() {
           type="button"
           className="btn"
           aria-pressed={finding}
-          title="Find text in the pages (Ctrl+F)"
+          title={t('toolbar.findTitle')}
           onClick={() => (finding ? useSearch.getState().hide() : useSearch.getState().show())}
         >
-          Find
+          {t('toolbar.find')}
         </button>
         <button
           type="button"
           className="btn"
-          title="Page numbers, watermark and file details"
+          title={t('toolbar.documentTitle')}
           onClick={() => setDocumenting(true)}
         >
-          Document…
+          {t('toolbar.document')}
           {active > 0 && (
-            <span className="btn-dot" role="img" aria-label={`${active} on`} />
+            <span className="btn-dot" role="img" aria-label={t('toolbar.documentOn', { count: active })} />
           )}
         </button>
         <button
@@ -175,10 +179,10 @@ export function Toolbar() {
           disabled={pageCount < 2}
           onClick={() => setSplitting(true)}
         >
-          Split…
+          {t('toolbar.split')}
         </button>
         <button type="button" className="btn" onClick={() => setImaging(true)}>
-          Images…
+          {t('toolbar.images')}
         </button>
         <button
           type="button"
@@ -186,7 +190,7 @@ export function Toolbar() {
           disabled={pageCount === 0 || exporting}
           onClick={saveAll}
         >
-          {exporting ? 'Building…' : 'Download PDF'}
+          {exporting ? t('toolbar.building') : t('toolbar.download')}
         </button>
       </div>
 

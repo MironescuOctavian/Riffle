@@ -1,17 +1,10 @@
 import { useRef, type RefObject } from 'react'
+import { useTranslation } from 'react-i18next'
 import { dragCrop, type Handle } from '../lib/crop'
 import type { Crop } from '../store/types'
 
-const HANDLES: { handle: Exclude<Handle, 'move'>; label: string }[] = [
-  { handle: 'nw', label: 'top left corner' },
-  { handle: 'n', label: 'top edge' },
-  { handle: 'ne', label: 'top right corner' },
-  { handle: 'e', label: 'right edge' },
-  { handle: 'se', label: 'bottom right corner' },
-  { handle: 's', label: 'bottom edge' },
-  { handle: 'sw', label: 'bottom left corner' },
-  { handle: 'w', label: 'left edge' },
-]
+// Named in the language files, under viewer.crop.
+const HANDLES: Exclude<Handle, 'move'>[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
 
 type Props = {
   // The crop as it looks on the page on screen.
@@ -25,6 +18,7 @@ type Props = {
 
 // The frame, the dimmed outside and the handles that make up the crop tool.
 export function CropOverlay({ crop, frame, onLive, onCommit }: Props) {
+  const { t } = useTranslation()
   const drag = useRef<{ handle: Handle; start: Crop; rect: DOMRect; x: number; y: number } | null>(null)
 
   const begin = (handle: Handle) => (e: React.PointerEvent<HTMLElement>) => {
@@ -103,12 +97,12 @@ export function CropOverlay({ crop, frame, onLive, onCommit }: Props) {
         onPointerUp={end}
         onPointerCancel={cancel}
       >
-        {HANDLES.map(({ handle, label }) => (
+        {HANDLES.map((handle) => (
           <button
             key={handle}
             type="button"
             className={`crop-handle crop-handle--${handle}`}
-            aria-label={`Crop ${label}`}
+            aria-label={t('viewer.crop.handle', { side: t(`viewer.crop.${handle}`) })}
             onPointerDown={begin(handle)}
             onPointerMove={move}
             onPointerUp={end}

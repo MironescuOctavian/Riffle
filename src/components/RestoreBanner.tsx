@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { ago } from '../lib/ago'
 import type { Summary } from '../lib/sessionDb'
 import './RestoreBanner.css'
@@ -13,21 +14,20 @@ type Props = {
 
 // Offered when an earlier visit left work behind in this browser.
 export function RestoreBanner({ saved, hasPages, busy, onRestore, onDiscard }: Props) {
-  const pages = `${saved.pages} ${saved.pages === 1 ? 'page' : 'pages'}`
-  const files = `${saved.files} ${saved.files === 1 ? 'file' : 'files'}`
+  const { t } = useTranslation()
 
   return (
-    <section className="restore" aria-label="Earlier session">
+    <section className="restore" aria-label={t('restore.label')}>
       <p>
-        <strong>Pick up where you left off?</strong> {pages} from {files}, saved {ago(saved.savedAt)}. It
-        is kept in this browser only.
+        <strong>{t('restore.question')}</strong>{' '}
+        {t('restore.detail', { pages: saved.pages, files: saved.files, when: ago(saved.savedAt) })}
       </p>
       <div className="restore-actions">
         <button type="button" className="btn btn--primary" disabled={busy} onClick={onRestore}>
-          {busy ? 'Opening…' : hasPages ? 'Add them here' : 'Restore'}
+          {busy ? t('common.opening') : hasPages ? t('restore.addHere') : t('restore.restore')}
         </button>
         <button type="button" className="btn" disabled={busy} onClick={onDiscard}>
-          Discard
+          {t('restore.discard')}
         </button>
       </div>
     </section>

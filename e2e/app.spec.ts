@@ -22,7 +22,7 @@ async function download(page: Page) {
 test('opens a PDF and shows its pages', async ({ page }) => {
   await open(page, await makePdf(['one', 'two', 'three']))
   await expect(page.locator('.grid-item')).toHaveCount(3)
-  await expect(page.getByText('3 pages')).toBeVisible()
+  await expect(page.getByText('Pages: 3')).toBeVisible()
 })
 
 test('merges two files into one download', async ({ page }) => {
@@ -132,9 +132,9 @@ test('reads a scanned page and makes it searchable', async ({ page }) => {
 
   await page.getByText('Arrange').click()
   await page.getByRole('button', { name: /Make scans searchable/ }).click()
-  await expect(page.getByText('1 page has no text')).toBeVisible()
+  await expect(page.getByText('Pages with no text: 1')).toBeVisible()
   await page.getByRole('button', { name: 'Read pages' }).click()
-  await expect(page.getByText('1 page is now searchable.')).toBeVisible({ timeout: 90_000 })
+  await expect(page.getByText('Pages that are now searchable: 1.')).toBeVisible({ timeout: 90_000 })
   await page.getByRole('button', { name: 'Close' }).click()
 
   await page.getByRole('button', { name: 'Find', exact: true }).click()

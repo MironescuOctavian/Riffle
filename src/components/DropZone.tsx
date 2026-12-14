@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ACCEPT } from '../lib/fileTypes'
 import { UploadIcon } from './icons'
 import './DropZone.css'
@@ -13,13 +14,14 @@ type Props = {
 // Dropping is handled for the whole window (see useFileDrag). This
 // component is the visible target and the "choose files" fallback.
 export function DropZone({ onFiles, compact = false, busy = false, dragging = false }: Props) {
+  const { t } = useTranslation()
   const input = useRef<HTMLInputElement>(null)
 
   const title = busy
-    ? 'Reading your files…'
+    ? t('drop.reading')
     : compact
-      ? 'Add more PDFs or images'
-      : 'Drop PDFs or images here'
+      ? t('drop.more')
+      : t('drop.title')
 
   return (
     <div
@@ -35,9 +37,7 @@ export function DropZone({ onFiles, compact = false, busy = false, dragging = fa
       <div className="dropzone-text">
         <p className="dropzone-title">{title}</p>
         {!compact && (
-          <p className="dropzone-hint">
-            Drop them anywhere on this page, or pick them from your computer.
-          </p>
+          <p className="dropzone-hint">{t('drop.hint')}</p>
         )}
       </div>
 
@@ -47,7 +47,7 @@ export function DropZone({ onFiles, compact = false, busy = false, dragging = fa
         disabled={busy}
         onClick={() => input.current?.click()}
       >
-        Choose files
+        {t('drop.choose')}
       </button>
       <input
         ref={input}

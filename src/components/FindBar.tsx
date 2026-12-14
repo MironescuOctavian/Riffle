@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getPageText } from '../lib/pageText'
 import { findRanges, foldQuery, type Range } from '../lib/search'
 import { yieldToBrowser } from '../lib/yieldToBrowser'
@@ -13,6 +14,7 @@ const BATCH = 25
 // The search box under the toolbar. It reads the text of every page once,
 // keeps it, and shows which pages match as the query changes.
 export function FindBar() {
+  const { t } = useTranslation()
   const query = useSearch((s) => s.query)
   const results = useSearch((s) => s.results)
   const pages = usePages((s) => s.pages)
@@ -63,12 +65,10 @@ export function FindBar() {
   const matching = pages.filter((p) => results.hits.has(pageKey(p)))
   const total = matching.reduce((sum, p) => sum + (results.hits.get(pageKey(p))?.length ?? 0), 0)
 
-  let status = 'Type a word or phrase to find the pages that have it.'
-  if (searching && !results.done) status = 'Searching…'
-  else if (searching && matching.length === 0) status = 'No page has that.'
-  else if (searching) {
-    status = `${total} ${total === 1 ? 'match' : 'matches'} on ${matching.length} ${matching.length === 1 ? 'page' : 'pages'}`
-  }
+  let status = t('find.idle')
+  if (searching && !results.done) status = t('find.searching')
+  else if (searching && matching.length === 0) status = t('find.none')
+  else if (searching) status = t('find.result', { matches: total, pages: matching.length })
 
   return (
     <div className="findbar" role="search">
@@ -76,8 +76,8 @@ export function FindBar() {
         id="find-input"
         type="search"
         className="field findbar-input"
-        placeholder="Find in pages"
-        aria-label="Find text in the pages"
+        placeholder={t('find.placeholder')}
+        aria-label={t('find.label')}
         value={query}
         autoFocus
         autoComplete="off"
@@ -101,18 +101,17 @@ export function FindBar() {
         className="btn"
         disabled={matching.length === 0}
         onClick={() => usePages.getState().select(matching.map((p) => p.id))}
-        title="Select every page that matches, to extract, rotate or delete them"
+        title={t('find.selectTitle')}
       >
-        Select {matching.length > 0 ? matching.length : ''} {matching.length === 1 ? 'page' : 'pages'}
+        {matching.length > 0 ? t('find.selectCount', { count: matching.length }) : t('find.select')}
       </button>
       <button type="button" className="btn" onClick={() => useSearch.getState().hide()}>
-        Close
+        {t('common.close')}
       </button>
 
       {searching && results.done && results.noText > 0 && (
         <p className="findbar-note">
-          {results.noText} {results.noText === 1 ? 'page has' : 'pages have'} no text to search,
-          such as scans or photos.
+          {t('find.noText', { count: results.noText })}
         </p>
       )}
     </div>

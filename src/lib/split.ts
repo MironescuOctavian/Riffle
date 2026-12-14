@@ -1,3 +1,5 @@
+import i18n from '../i18n'
+
 export type SplitMode =
   | { kind: 'each' }
   | { kind: 'every'; size: number }
@@ -10,7 +12,7 @@ const span = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 export function planSplit(pageCount: number, mode: SplitMode): SplitPlan {
-  if (pageCount === 0) return { ok: false, error: 'There are no pages to split.' }
+  if (pageCount === 0) return { ok: false, error: i18n.t('split.errors.none') }
 
   switch (mode.kind) {
     case 'each':
@@ -19,7 +21,7 @@ export function planSplit(pageCount: number, mode: SplitMode): SplitPlan {
     case 'every': {
       const { size } = mode
       if (!Number.isInteger(size) || size < 1) {
-        return { ok: false, error: 'Enter a whole number of pages, 1 or more.' }
+        return { ok: false, error: i18n.t('split.errors.size') }
       }
       const groups: number[][] = []
       for (let start = 0; start < pageCount; start += size) {
@@ -41,21 +43,21 @@ function parseRanges(text: string, pageCount: number): SplitPlan {
     .filter(Boolean)
 
   if (parts.length === 0) {
-    return { ok: false, error: 'Enter at least one range, like 1-3, 5.' }
+    return { ok: false, error: i18n.t('split.errors.empty') }
   }
 
   const groups: number[][] = []
   for (const part of parts) {
     const match = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(part)
-    if (!match) return { ok: false, error: `"${part}" is not a page or a range.` }
+    if (!match) return { ok: false, error: i18n.t('split.errors.invalid', { part }) }
 
     const from = Number(match[1])
     const to = match[2] === undefined ? from : Number(match[2])
 
     if (from < 1 || to < 1 || from > pageCount || to > pageCount) {
-      return { ok: false, error: `"${part}" is outside pages 1 to ${pageCount}.` }
+      return { ok: false, error: i18n.t('split.errors.outside', { part, count: pageCount }) }
     }
-    if (to < from) return { ok: false, error: `"${part}" runs backwards.` }
+    if (to < from) return { ok: false, error: i18n.t('split.errors.backwards', { part }) }
 
     groups.push(span(from - 1, to - 1))
   }

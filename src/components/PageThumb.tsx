@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { getOpenDocument } from '../lib/pdfjs'
 import { describePage, renderRegion } from '../lib/pageView'
 import type { PageItem } from '../store/types'
@@ -21,6 +22,7 @@ const shapes = new WeakMap<PageItem, number>()
 const A4 = 1 / 1.414
 
 export function PageThumb({ page, number, origin, matches }: Props) {
+  const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [ratio, setRatio] = useState(() => shapes.get(page) ?? A4)
@@ -82,7 +84,7 @@ export function PageThumb({ page, number, origin, matches }: Props) {
       <div ref={box} className="thumb-paper" style={{ aspectRatio: ratio }}>
         {near && <canvas ref={canvas} aria-hidden="true" />}
         {matches !== undefined && (
-          <span className="thumb-hits mono" title={`${matches} ${matches === 1 ? 'match' : 'matches'}`}>
+          <span className="thumb-hits mono" title={t('grid.matchesTitle', { count: matches })}>
             {matches}
           </span>
         )}

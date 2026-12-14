@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { exportPreview } from '../lib/exportClient'
 import { drawPreview, readProperties } from '../lib/previewPage'
 import {
@@ -13,20 +14,17 @@ import { useOptions } from '../store/optionsStore'
 import { usePages } from '../store/pagesStore'
 import { Modal } from './Modal'
 
-const POSITIONS: { value: NumberPosition; label: string }[] = [
-  { value: 'bottom-center', label: 'Bottom, centre' },
-  { value: 'bottom-right', label: 'Bottom, right' },
-  { value: 'bottom-left', label: 'Bottom, left' },
-  { value: 'top-center', label: 'Top, centre' },
-  { value: 'top-right', label: 'Top, right' },
-  { value: 'top-left', label: 'Top, left' },
+// Named in the language files, under document.positions and document.formats.
+const POSITIONS: NumberPosition[] = [
+  'bottom-center',
+  'bottom-right',
+  'bottom-left',
+  'top-center',
+  'top-right',
+  'top-left',
 ]
 
-const FORMATS: { value: NumberFormat; label: string }[] = [
-  { value: 'n', label: '1, 2, 3' },
-  { value: 'n-of-total', label: '1 / 12' },
-  { value: 'page-n-of-total', label: 'Page 1 of 12' },
-]
+const FORMATS: NumberFormat[] = ['n', 'n-of-total', 'page-n-of-total']
 
 const MAX_START = 99999
 
@@ -40,6 +38,7 @@ type Props = {
  * everything that is exported until switched off.
  */
 export function DocumentDialog({ open, onClose }: Props) {
+  const { t } = useTranslation()
   // Mounted only while open (see Toolbar), so this starts from what is set.
   const [draft, setDraft] = useState<ExportOptions>(() => useOptions.getState().options)
   const [startText, setStartText] = useState(() => String(draft.numbers.start))
@@ -96,26 +95,26 @@ export function DocumentDialog({ open, onClose }: Props) {
       open={open}
       onClose={onClose}
       wide
-      title="Numbers, watermark, details"
-      lede="These apply to everything you download, extract or split. Split files each start counting again from the first number."
+      title={t('document.title')}
+      lede={t('document.lede')}
     >
       <form onSubmit={apply}>
         <div className="options-layout">
           <div>
             <fieldset>
-              <legend>Page numbers</legend>
+              <legend>{t('document.numbers')}</legend>
               <label className="check">
                 <input
                   type="checkbox"
                   checked={numbers.enabled}
                   onChange={(e) => patchNumbers({ enabled: e.target.checked })}
                 />
-                <span>Number the pages</span>
+                <span>{t('document.numberPages')}</span>
               </label>
 
               <div className="field-row">
                 <label className="labelled">
-                  Position
+                  {t('document.position')}
                   <select
                     className="field"
                     value={numbers.position}
@@ -123,14 +122,14 @@ export function DocumentDialog({ open, onClose }: Props) {
                     onChange={(e) => patchNumbers({ position: e.target.value as NumberPosition })}
                   >
                     {POSITIONS.map((p) => (
-                      <option key={p.value} value={p.value}>
-                        {p.label}
+                      <option key={p} value={p}>
+                        {t(`document.positions.${p}`)}
                       </option>
                     ))}
                   </select>
                 </label>
                 <label className="labelled">
-                  Style
+                  {t('document.style')}
                   <select
                     className="field"
                     value={numbers.format}
@@ -138,8 +137,8 @@ export function DocumentDialog({ open, onClose }: Props) {
                     onChange={(e) => patchNumbers({ format: e.target.value as NumberFormat })}
                   >
                     {FORMATS.map((f) => (
-                      <option key={f.value} value={f.value}>
-                        {f.label}
+                      <option key={f} value={f}>
+                        {t(`document.formats.${f}`)}
                       </option>
                     ))}
                   </select>
@@ -147,7 +146,7 @@ export function DocumentDialog({ open, onClose }: Props) {
               </div>
 
               <label className="labelled">
-                Start at
+                {t('document.startAt')}
                 <input
                   type="text"
                   inputMode="numeric"
@@ -170,26 +169,26 @@ export function DocumentDialog({ open, onClose }: Props) {
                   disabled={!numbers.enabled}
                   onChange={(e) => patchNumbers({ skipFirst: e.target.checked })}
                 />
-                <span>Leave the first page unnumbered</span>
+                <span>{t('document.skipFirst')}</span>
               </label>
             </fieldset>
 
             <fieldset>
-              <legend>Watermark</legend>
+              <legend>{t('document.watermark')}</legend>
               <label className="check">
                 <input
                   type="checkbox"
                   checked={watermark.enabled}
                   onChange={(e) => patchWatermark({ enabled: e.target.checked })}
                 />
-                <span>Stamp text on every page</span>
+                <span>{t('document.stamp')}</span>
               </label>
               <label className="labelled">
-                Text
+                {t('document.text')}
                 <input
                   type="text"
                   className="field"
-                  placeholder="CONFIDENTIAL"
+                  placeholder={t('document.watermarkPlaceholder')}
                   maxLength={60}
                   value={watermark.text}
                   disabled={!watermark.enabled}
@@ -199,13 +198,12 @@ export function DocumentDialog({ open, onClose }: Props) {
               </label>
               {badCharacters.length > 0 && (
                 <p className="field-note field-note--error" role="alert">
-                  The fonts cannot draw {badCharacters.join(' ')}. Latin letters, Romanian ones
-                  included, work. Cyrillic, Greek and other scripts do not.
+                  {t('document.badCharacters', { characters: badCharacters.join(' ') })}
                 </p>
               )}
               <label className="labelled">
                 <span>
-                  Strength <output>{Math.round(watermark.opacity * 100)}%</output>
+                  {t('document.strength')} <output>{Math.round(watermark.opacity * 100)}%</output>
                 </span>
                 <input
                   type="range"
@@ -224,14 +222,14 @@ export function DocumentDialog({ open, onClose }: Props) {
                   disabled={!watermark.enabled}
                   onChange={(e) => patchWatermark({ diagonal: e.target.checked })}
                 />
-                <span>Run it diagonally</span>
+                <span>{t('document.diagonal')}</span>
               </label>
             </fieldset>
 
             <fieldset>
-              <legend>File details</legend>
+              <legend>{t('document.details')}</legend>
               <label className="labelled">
-                Title
+                {t('document.titleField')}
                 <input
                   type="text"
                   className="field"
@@ -241,7 +239,7 @@ export function DocumentDialog({ open, onClose }: Props) {
               </label>
               <div className="field-row">
                 <label className="labelled">
-                  Author
+                  {t('document.author')}
                   <input
                     type="text"
                     className="field"
@@ -250,7 +248,7 @@ export function DocumentDialog({ open, onClose }: Props) {
                   />
                 </label>
                 <label className="labelled">
-                  Subject
+                  {t('document.subject')}
                   <input
                     type="text"
                     className="field"
@@ -260,7 +258,7 @@ export function DocumentDialog({ open, onClose }: Props) {
                 </label>
               </div>
               <label className="labelled">
-                Keywords, separated by commas
+                {t('document.keywords')}
                 <input
                   type="text"
                   className="field"
@@ -268,7 +266,7 @@ export function DocumentDialog({ open, onClose }: Props) {
                   onChange={(e) => patchProperties({ keywords: e.target.value })}
                 />
               </label>
-              {fromFile && <p className="field-note">Filled in from {fromFile}.</p>}
+              {fromFile && <p className="field-note">{t('document.filledFrom', { name: fromFile })}</p>}
             </fieldset>
           </div>
 
@@ -277,13 +275,13 @@ export function DocumentDialog({ open, onClose }: Props) {
 
         <div className="modal-actions">
           <button type="button" className="btn" onClick={reset}>
-            Turn all off
+            {t('document.allOff')}
           </button>
           <button type="button" className="btn" onClick={onClose}>
-            Cancel
+            {t('common.cancel')}
           </button>
           <button type="submit" className="btn btn--primary" disabled={!valid}>
-            Apply
+            {t('common.apply')}
           </button>
         </div>
       </form>
@@ -294,6 +292,7 @@ export function DocumentDialog({ open, onClose }: Props) {
 // The first page that will carry a number, run through the real export so
 // that what is shown is what is written.
 function Preview({ options, valid }: { options: ExportOptions; valid: boolean }) {
+  const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const pages = usePages((s) => s.pages)
   const sources = usePages((s) => s.sources)
@@ -329,9 +328,9 @@ function Preview({ options, valid }: { options: ExportOptions; valid: boolean })
 
   return (
     <figure className="options-preview">
-      <canvas ref={canvas} aria-label={`Preview of page ${index + 1}`} />
+      <canvas ref={canvas} aria-label={t('document.previewOf', { n: index + 1 })} />
       <figcaption>
-        {failed ? 'Could not draw the preview' : `Page ${index + 1} of ${pages.length}`}
+        {failed ? t('document.previewFailed') : t('document.previewCaption', { n: index + 1, total: pages.length })}
       </figcaption>
     </figure>
   )

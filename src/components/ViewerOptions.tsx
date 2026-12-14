@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { COLORS } from '../lib/marks'
 import { isCropped } from '../lib/crop'
 import type { Crop } from '../store/types'
@@ -11,19 +12,21 @@ type CropProps = {
 }
 
 export function CropActions({ crop, canCopy, onReset, onCopyToAll }: CropProps) {
+  const { t } = useTranslation()
+
   return (
     <div className="viewer-options">
       <button type="button" className="btn" disabled={!isCropped(crop)} onClick={onReset}>
-        Reset crop
+        {t('viewer.options.resetCrop')}
       </button>
       <button
         type="button"
         className="btn"
         disabled={!isCropped(crop) || !canCopy}
         onClick={onCopyToAll}
-        title="Cut the same amount off every page"
+        title={t('viewer.options.useOnAllTitle')}
       >
-        Use on all pages
+        {t('viewer.options.useOnAll')}
       </button>
     </div>
   )
@@ -58,16 +61,18 @@ export function MarkOptions({
   signature,
   onDelete,
 }: MarkProps) {
+  const { t } = useTranslation()
+
   return (
     <div className="viewer-options">
-      <div className="swatches" role="group" aria-label="Colour">
+      <div className="swatches" role="group" aria-label={t('viewer.options.colour')}>
         {colors.map((c) => (
           <button
             key={c}
             type="button"
             className="swatch"
             style={{ background: c }}
-            aria-label={`Colour ${c}`}
+            aria-label={t('viewer.options.colourValue', { value: c })}
             aria-pressed={color === c}
             onMouseDown={(e) => keepFocus && e.preventDefault()}
             onClick={() => onColor(c)}
@@ -100,23 +105,23 @@ export function MarkOptions({
       {signature && (
         <>
           <button type="button" className="btn" onClick={signature.onDraw}>
-            {signature.saved ? 'Draw a new signature' : 'Draw signature'}
+            {signature.saved ? t('viewer.options.drawNewSignature') : t('viewer.options.drawSignature')}
           </button>
           {signature.saved && (
             <button
               type="button"
               className="btn"
               onClick={signature.onForget}
-              title="Remove the signature saved in this browser"
+              title={t('viewer.options.forgetTitle')}
             >
-              Forget it
+              {t('viewer.options.forget')}
             </button>
           )}
         </>
       )}
       {onDelete && (
         <button type="button" className="btn" onClick={onDelete}>
-          Delete
+          {t('common.delete')}
         </button>
       )}
     </div>

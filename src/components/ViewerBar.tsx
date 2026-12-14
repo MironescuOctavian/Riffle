@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CloseIcon, RotateLeftIcon, RotateRightIcon } from './icons'
-import { HINTS, MODES, type Mode } from './viewerModes'
+import { MODES, type Mode } from './viewerModes'
 
 type Props = {
   index: number
@@ -36,11 +37,13 @@ export function ViewerBar({
   children,
   warning,
 }: Props) {
+  const { t } = useTranslation()
+
   return (
     <header className="viewer-bar">
       <div className="viewer-nav">
         <button type="button" className="btn" disabled={index === 0} onClick={() => onGo(index - 1)}>
-          Previous
+          {t('viewer.previous')}
         </button>
         <button
           type="button"
@@ -48,13 +51,13 @@ export function ViewerBar({
           disabled={index === total - 1}
           onClick={() => onGo(index + 1)}
         >
-          Next
+          {t('viewer.next')}
         </button>
       </div>
 
       <p className="viewer-title" aria-live="polite">
         <strong>
-          Page {index + 1} of {total}
+          {t('viewer.pageOf', { n: index + 1, total })}
         </strong>
         <span className="mono">{details}</span>
       </p>
@@ -66,17 +69,17 @@ export function ViewerBar({
               type="button"
               className="btn"
               onClick={() => onMatch(-1)}
-              title="The previous page that matches the search"
+              title={t('viewer.previousMatchTitle')}
             >
-              Previous match
+              {t('viewer.previousMatch')}
             </button>
             <button
               type="button"
               className="btn"
               onClick={() => onMatch(1)}
-              title="The next page that matches the search"
+              title={t('viewer.nextMatchTitle')}
             >
-              Next match
+              {t('viewer.nextMatch')}
             </button>
           </>
         )}
@@ -84,8 +87,8 @@ export function ViewerBar({
           type="button"
           className="btn btn--icon"
           onClick={() => onRotate(-90)}
-          aria-label="Rotate left"
-          title="Rotate left"
+          aria-label={t('common.rotateLeft')}
+          title={t('common.rotateLeft')}
         >
           <RotateLeftIcon />
         </button>
@@ -93,8 +96,8 @@ export function ViewerBar({
           type="button"
           className="btn btn--icon"
           onClick={() => onRotate(90)}
-          aria-label="Rotate right"
-          title="Rotate right"
+          aria-label={t('common.rotateRight')}
+          title={t('common.rotateRight')}
         >
           <RotateRightIcon />
         </button>
@@ -102,29 +105,29 @@ export function ViewerBar({
           type="button"
           className="btn btn--icon"
           onClick={onClose}
-          aria-label="Close"
-          title="Close"
+          aria-label={t('common.close')}
+          title={t('common.close')}
         >
           <CloseIcon />
         </button>
       </div>
 
       <div className="viewer-toolrow">
-        <div className="viewer-modes" role="group" aria-label="Tool">
+        <div className="viewer-modes" role="group" aria-label={t('viewer.tool')}>
           {MODES.map((m) => (
             <button
-              key={m.mode}
+              key={m}
               type="button"
-              className={mode === m.mode ? 'btn btn--primary' : 'btn'}
-              aria-pressed={mode === m.mode}
-              onClick={() => onMode(m.mode)}
+              className={mode === m ? 'btn btn--primary' : 'btn'}
+              aria-pressed={mode === m}
+              onClick={() => onMode(m)}
             >
-              {m.label}
+              {t(`viewer.modes.${m}`)}
             </button>
           ))}
         </div>
 
-        <p className="viewer-hint">{HINTS[mode]}</p>
+        <p className="viewer-hint">{t(`viewer.hints.${mode}`)}</p>
 
         {children}
 

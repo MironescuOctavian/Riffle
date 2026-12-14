@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Modal } from './Modal'
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
 
 // Asks for the password of a protected PDF. Mounted only while one is waiting.
 export function PasswordDialog({ name, more, onUnlock, onSkip }: Props) {
+  const { t } = useTranslation()
   const input = useRef<HTMLInputElement>(null)
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
@@ -37,12 +39,12 @@ export function PasswordDialog({ name, more, onUnlock, onSkip }: Props) {
       open
       onClose={onSkip}
       busy={working}
-      title="This PDF has a password"
-      lede={`${name} is protected. Enter its password to open it here.`}
+      title={t('password.title')}
+      lede={t('password.lede', { name })}
     >
       <form onSubmit={submit}>
         <label className="labelled">
-          <span>Password</span>
+          <span>{t('password.label')}</span>
           <input
             ref={input}
             className="field"
@@ -61,7 +63,7 @@ export function PasswordDialog({ name, more, onUnlock, onSkip }: Props) {
         </label>
         <label className="check">
           <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
-          Show the password
+          {t('password.show')}
         </label>
 
         <p
@@ -70,16 +72,16 @@ export function PasswordDialog({ name, more, onUnlock, onSkip }: Props) {
           role={wrong ? 'alert' : undefined}
         >
           {wrong
-            ? 'That password did not work. Check it and try again.'
-            : 'The password is only used in this tab. The PDF you download will not be protected.'}
+            ? t('password.wrong')
+            : t('password.note')}
         </p>
 
         <div className="modal-actions">
           <button type="button" className="btn" onClick={onSkip} disabled={working}>
-            {more > 0 ? `Skip this file (${more} more waiting)` : 'Skip this file'}
+            {more > 0 ? t('password.skipMore', { count: more }) : t('password.skip')}
           </button>
           <button type="submit" className="btn btn--primary" disabled={password === '' || working}>
-            {working ? 'Opening…' : 'Open'}
+            {working ? t('common.opening') : t('password.open')}
           </button>
         </div>
       </form>

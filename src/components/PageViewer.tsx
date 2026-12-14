@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useFindRects } from '../hooks/useFindRects'
 import { usePageRender } from '../hooks/usePageRender'
 import { NO_CROP, rotateCrop, tidyCrop, unrotateCrop } from '../lib/crop'
@@ -63,6 +64,7 @@ export function PageViewer() {
 type Props = { page: PageItem; index: number; total: number }
 
 function ViewerDialog({ page, index, total }: Props) {
+  const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -521,7 +523,7 @@ function ViewerDialog({ page, index, total }: Props) {
   }
   const details =
     (kept ? ` · ${mm(kept.w)} × ${mm(kept.h)} mm` : '') +
-    (ranges ? ` · ${ranges.length} ${ranges.length === 1 ? 'match' : 'matches'}` : '') +
+    (ranges ? ` · ${t('viewer.matches', { count: ranges.length })}` : '') +
     (sourceName ? ` · ${sourceName}` : '')
 
   // A box around the selected mark.
@@ -543,7 +545,7 @@ function ViewerDialog({ page, index, total }: Props) {
       <dialog
         ref={dialog}
         className="viewer"
-        aria-label={`Page ${index + 1} of ${total}`}
+        aria-label={t('viewer.pageOf', { n: index + 1, total })}
         onClose={() => useViewer.getState().close()}
         onKeyDown={onKeyDown}
       >
@@ -560,7 +562,7 @@ function ViewerDialog({ page, index, total }: Props) {
           onClose={() => dialog.current?.close()}
           warning={
             badCharacters.length > 0
-              ? `The fonts cannot draw ${badCharacters.join(' ')}. Latin letters, Romanian ones included, work; Cyrillic and Greek do not.`
+              ? t('viewer.badCharacters', { characters: badCharacters.join(' ') })
               : undefined
           }
         >
@@ -591,7 +593,10 @@ function ViewerDialog({ page, index, total }: Props) {
                 controlKind === 'highlight'
                   ? undefined
                   : {
-                      label: controlKind === 'text' || controlKind === 'sign' ? 'Size' : 'Thickness',
+                      label:
+                        controlKind === 'text' || controlKind === 'sign'
+                          ? t('viewer.options.size')
+                          : t('viewer.options.thickness'),
                       unit: controlKind === 'sign' ? '%' : 'pt',
                       min: limits.min,
                       max: limits.max,
@@ -623,7 +628,7 @@ function ViewerDialog({ page, index, total }: Props) {
           // Clicking the empty space around the page lets go of the selected mark.
           onPointerDown={(e) => e.target === e.currentTarget && setSelectedId(null)}
         >
-          {failed && <p className="viewer-error">Could not draw this page.</p>}
+          {failed && <p className="viewer-error">{t('viewer.failed')}</p>}
           <div
             ref={frame}
             className={`viewer-frame viewer-frame--${mode}`}
@@ -634,7 +639,7 @@ function ViewerDialog({ page, index, total }: Props) {
             onPointerCancel={onFrameCancel}
             onDoubleClick={onDoubleClick}
           >
-            <canvas ref={canvas} role="img" aria-label={`Page ${index + 1}`} />
+            <canvas ref={canvas} role="img" aria-label={t('grid.page', { n: index + 1 })} />
 
             {layout && hits.length > 0 && (
               <div className="find-layer" aria-hidden="true">
