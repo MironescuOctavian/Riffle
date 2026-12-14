@@ -28,7 +28,11 @@ The page list and the files it uses are saved to the browser's IndexedDB a secon
 
 ### Find
 
-"Find" (or Ctrl/Cmd+F) searches the text of every page. It ignores case, accents (so "soseaua" finds "Șoseaua") and the amount of whitespace. Pages that match get a count and the others fade. Enter opens the first match, "Select pages" selects them all so they can be extracted, rotated or deleted. Pages with no text layer, such as scans, are counted and mentioned, since they cannot be searched without OCR.
+"Find" (or Ctrl/Cmd+F) searches the text of every page. It ignores case, accents (so "soseaua" finds "Șoseaua") and the amount of whitespace. Pages that match get a count and the others fade. Enter opens the first match, "Select pages" selects them all so they can be extracted, rotated or deleted. Pages with no text layer, such as scans, are counted and mentioned. Arrange > "Make scans searchable (OCR)" gives them one.
+
+### Scans (OCR)
+
+Arrange > "Make scans searchable (OCR)…" finds the pages that have no text, reads them in English, Romanian or both, and adds the words to the file as an invisible layer. The pages look the same, but Find works on them and the text can be copied. It takes a few seconds a page. Everything runs on the device, the reader and its language files come with the app and nothing is fetched from elsewhere. Reading can be stopped, and pages already done are kept.
 
 ### The full size view
 
@@ -82,6 +86,10 @@ While a mark is being drawn or dragged the live state stays in the component and
 
 Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
 
+### OCR internals
+
+Tesseract (`tesseract.js`, LSTM only) runs in its own worker. A page is drawn to a canvas at 200 dpi and the words come back with boxes, which are turned into fractions of the displayed page (`src/lib/ocr.ts`). `src/lib/ocrLayer.ts` writes each word with pdf-lib as text with zero opacity, mapped through the page's crop box and rotation, using the same fonts as text marks so Romanian letters work. The result replaces the file's bytes in the store (`replaceSourceBytes`), pdf.js reopens it, and search, export and autosave all pick it up without knowing about OCR, since they only see a PDF that has text. The two language files are small `best_int` models, served from `/ocr/` by a Vite plugin in `vite.config.ts` so the engine never goes to a CDN.
+
 ### Autosave internals
 
 `src/lib/autosave.ts` subscribes to the page store and writes through `src/lib/sessionDb.ts`, a thin wrapper over IndexedDB. The page list is one small record and each source file is its own record, written once and removed when no page uses it, so a rotation rewrites a few kilobytes and not the PDFs. Writes are debounced and also flushed when the tab is hidden. An earlier session is never overwritten before it has been restored or discarded (the store has a `waiting` state for that), and the tests run the real database code against `fake-indexeddb`.
@@ -119,10 +127,10 @@ Other scripts: `pnpm test`, `pnpm lint`, `pnpm build`. The same three run on eve
 
 ## Not done yet
 
-- Search needs a text layer. Scanned pages are reported but not searched, since that would need OCR
+- OCR is only as good as the scan. Handwriting, very low resolution and unusual layouts read badly, and languages other than English and Romanian are not bundled. Text of a scan that is turned by a quarter is read the wrong way up
 - A crop only hides the outer part of a page. It sets the page's crop box, and the content outside it is still in the file, where a PDF tool could recover it. It is for trimming, not for removing something sensitive
 - Building PDFs runs in a worker, but zipping, exporting pages as images and turning photos into pages still run on the main thread, so a very large ZIP can pause the page briefly
-- Thumbnails are lazy, but the grid is not virtualized, so documents with hundreds of pages use a lot of memory
+- The grid keeps a canvas only for the pages near the screen, but every page is still an element in it, so a document of several thousand pages is slow to drag around in
 - A protected PDF is opened once and saved without its password, so the downloaded file is not protected. There is no option to protect the output
 - Compression
 - The watermark and text marks cover the Latin alphabets (Romanian, Polish, Czech, Turkish, Vietnamese and so on) but not Cyrillic, Greek, Arabic or CJK. The dialog and the viewer say which character is the problem
@@ -137,4 +145,4 @@ The colors, type and component style come from my portfolio, [octavianmironescu.
 
 ## Stack
 
-React, TypeScript, Vite, pdf.js, pdf-lib, Zustand, dnd-kit, fflate, Vitest, with Noto Sans and JetBrains Mono.
+React, TypeScript, Vite, pdf.js, pdf-lib, tesseract.js, Zustand, dnd-kit, fflate, Vitest, with Noto Sans and JetBrains Mono.

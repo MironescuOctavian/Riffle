@@ -33,8 +33,9 @@ async function withRedactionsFlattened(groups: PageItem[][], sources: Sources) {
 export function createExportClient(makeTransport: () => Transport) {
   let transport: Transport | undefined
   let idle: ReturnType<typeof setTimeout> | undefined
-  // The sources the current transport already has.
-  const sent = new Set<string>()
+  // The sources the current transport already has, by the bytes that were sent,
+  // so a file that changed (OCR adds text to it) goes over again.
+  const sent = new Map<string, Uint8Array>()
   const pending = new Map<number, Pending>()
   let nextId = 1
 
@@ -90,10 +91,10 @@ export function createExportClient(makeTransport: () => Transport) {
     // Each source goes over once. The copy is what moves, so the page keeps
     // its own bytes for pdf.js and for later exports.
     for (const id of ids) {
-      if (sent.has(id)) continue
+      if (sent.get(id) === sources[id].bytes) continue
       const bytes = sources[id].bytes.slice()
       link.send({ type: 'source', id, bytes }, [bytes.buffer])
-      sent.add(id)
+      sent.set(id, sources[id].bytes)
     }
 
     return new Promise((resolve, reject) => {

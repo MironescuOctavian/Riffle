@@ -123,6 +123,11 @@ export function matchRects(
 // each keystroke, so it is read once and kept.
 const cache = new Map<string, Promise<PageText>>()
 
+/** Forgets what was read of a source, after its file has changed. */
+export function forgetPageText(sourceId: string) {
+  for (const key of [...cache.keys()]) if (key.startsWith(`${sourceId}:`)) cache.delete(key)
+}
+
 /** The text of one page of a source, read once. */
 export function getPageText(sourceId: string, pageIndex: number): Promise<PageText> {
   const key = `${sourceId}:${pageIndex}`

@@ -20,8 +20,9 @@ export function snapshotOf(pages: PageItem[], sources: Record<string, Source>) {
  * uses it any more. Returns a function that stops it.
  */
 export function startAutosave(db: SessionDb, delay = 1000) {
-  // The files already in storage.
-  const stored = new Set<string>()
+  // The files already in storage, by the bytes that were written, so a file
+  // that changed is written again.
+  const stored = new Map<string, Uint8Array>()
   let timer: ReturnType<typeof setTimeout> | undefined
   let chain: Promise<void> = Promise.resolve()
   // Set once what was kept has been deleted because autosave is off.
@@ -55,10 +56,10 @@ export function startAutosave(db: SessionDb, delay = 1000) {
         stored.clear()
       } else {
         const ids = new Set(snapshot.sources.map((s) => s.id))
-        const put = snapshot.sources.filter((s) => !stored.has(s.id))
-        const remove = [...stored].filter((id) => !ids.has(id))
+        const put = snapshot.sources.filter((s) => stored.get(s.id) !== s.bytes)
+        const remove = [...stored.keys()].filter((id) => !ids.has(id))
         await db.write({ savedAt: Date.now(), pages: snapshot.pages, files: ids.size }, put, remove)
-        for (const s of put) stored.add(s.id)
+        for (const s of put) stored.set(s.id, s.bytes)
         for (const id of remove) stored.delete(id)
       }
       useSession.getState().setFailed(false)

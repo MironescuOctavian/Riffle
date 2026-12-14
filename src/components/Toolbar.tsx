@@ -13,6 +13,7 @@ import './Toolbar.css'
 // The dialogs and pdf-lib are only fetched when someone opens them.
 const DocumentDialog = lazy(() => import('./DocumentDialog').then((m) => ({ default: m.DocumentDialog })))
 const ImagesDialog = lazy(() => import('./ImagesDialog').then((m) => ({ default: m.ImagesDialog })))
+const OcrDialog = lazy(() => import('./OcrDialog').then((m) => ({ default: m.OcrDialog })))
 const SplitDialog = lazy(() => import('./SplitDialog').then((m) => ({ default: m.SplitDialog })))
 
 export function Toolbar() {
@@ -26,6 +27,7 @@ export function Toolbar() {
   const [error, setError] = useState<string | null>(null)
   const [splitting, setSplitting] = useState(false)
   const [imaging, setImaging] = useState(false)
+  const [reading, setReading] = useState(false)
   const [documenting, setDocumenting] = useState(false)
   const active = useOptions((s) => activeCount(s.options))
   const finding = useSearch((s) => s.open)
@@ -131,6 +133,9 @@ export function Toolbar() {
           <MenuItem onClick={extractSelected} disabled={!hasSelection || exporting}>
             Extract selected as new PDF
           </MenuItem>
+          <MenuItem onClick={() => setReading(true)} disabled={pageCount === 0}>
+            Make scans searchable (OCR)…
+          </MenuItem>
         </Menu>
       </div>
 
@@ -188,6 +193,7 @@ export function Toolbar() {
       <Suspense fallback={null}>
         {splitting && <SplitDialog open onClose={() => setSplitting(false)} />}
         {imaging && <ImagesDialog open onClose={() => setImaging(false)} />}
+        {reading && <OcrDialog open onClose={() => setReading(false)} />}
         {documenting && <DocumentDialog open onClose={() => setDocumenting(false)} />}
       </Suspense>
 

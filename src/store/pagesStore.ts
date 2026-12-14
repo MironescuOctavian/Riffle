@@ -14,6 +14,8 @@ type PagesState = {
 
   /** Adds pages, at the end unless an index is given. */
   addLoaded: (sources: Source[], pages: PageItem[], at?: number) => void
+  /** Swaps in new bytes for a file whose pages stay the same, such as after OCR. Not an undo step. */
+  replaceSourceBytes: (id: string, bytes: Uint8Array) => void
   movePage: (fromIndex: number, toIndex: number) => void
   rotate: (ids: string[], by: 90 | -90) => void
   /** Sets the crop of the given pages, or clears it when none is given. */
@@ -87,6 +89,11 @@ export const usePages = create<PagesState>((set) => {
           ...commit(state, next),
         }
       }),
+
+    replaceSourceBytes: (id, bytes) =>
+      set((state) =>
+        state.sources[id] ? { sources: { ...state.sources, [id]: { ...state.sources[id], bytes } } } : state,
+      ),
 
     movePage: (fromIndex, toIndex) =>
       set((state) => {
