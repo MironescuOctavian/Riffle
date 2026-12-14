@@ -12,6 +12,9 @@ export type Source = {
   kind: SourceKind
   bytes: Uint8Array
   pageCount: number
+  // Opened with a password the person typed. Such a file is not kept between
+  // visits, as that would store an unprotected copy of it.
+  decrypted?: boolean
 }
 
 // How much to cut from each edge, as a fraction of the page's width or

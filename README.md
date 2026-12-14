@@ -20,7 +20,11 @@ A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop t
 - "Select" picks everything, odd or even pages, or inverts the selection.
 - "Arrange" duplicates the selected pages, inserts a blank page after them, reverses the order (of the selected pages if there are two or more, otherwise of the whole document) and extracts the selected pages into a new PDF.
 - `Ctrl+Z` / `Ctrl+Y` undo and redo, `Ctrl+A` selects everything, `Delete` removes the selection, `Esc` clears it.
-- When pages from several files are in the grid, each page shows which file it came from, with a tint per file. The page asks before you leave it while there are edits, since nothing is saved between visits.
+- When pages from several files are in the grid, each page shows which file it came from, with a tint per file. Your work is kept in this browser as you go (see Autosave below), and if that is turned off the page asks before you leave it while there are edits.
+
+### Autosave
+
+The page list and the files it uses are saved to the browser's IndexedDB a second after each change, so a refresh or a crash does not lose the work. The next visit offers "Restore" or "Discard" at the top, with how many pages and files and when they were saved. It stays on the device like everything else, and the Autosave link in the footer turns it off and deletes what was kept. Files you opened with a password are not saved, since that would leave an unprotected copy on the disk, and neither is the undo history.
 
 ### Find
 
@@ -76,6 +80,10 @@ While a mark is being drawn or dragged the live state stays in the component and
 ### Search
 
 Each page's text is read once with pdf.js (`getTextContent`) and kept (`src/lib/pageText.ts`). Matching is done on a folded copy of that text, with a map back to the original so ranges point at the real letters (`src/lib/search.ts`). To highlight a match, each piece of text keeps a box in the same page-fraction frame the marks use, and a match is placed inside it by measuring the letters before it, which is close enough to sit on the word. Results are keyed by source page, so duplicates of a page share them.
+
+### Autosave internals
+
+`src/lib/autosave.ts` subscribes to the page store and writes through `src/lib/sessionDb.ts`, a thin wrapper over IndexedDB. The page list is one small record and each source file is its own record, written once and removed when no page uses it, so a rotation rewrites a few kilobytes and not the PDFs. Writes are debounced and also flushed when the tab is hidden. An earlier session is never overwritten before it has been restored or discarded (the store has a `waiting` state for that), and the tests run the real database code against `fake-indexeddb`.
 
 ### The export worker
 

@@ -6,12 +6,16 @@ import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { PasswordDialog } from './components/PasswordDialog'
 import { Problems } from './components/Problems'
+import { RestoreBanner } from './components/RestoreBanner'
 import { useFileDrag } from './hooks/useFileDrag'
 import { useLeaveWarning } from './hooks/useLeaveWarning'
 import { useShortcuts } from './hooks/useShortcuts'
+import { startAutosave } from './lib/autosave'
 import { sortFiles } from './lib/fileTypes'
 import type { LockedFile } from './lib/loadFiles'
+import { getSessionDb } from './lib/sessionDb'
 import { usePages } from './store/pagesStore'
+import { useSession } from './store/sessionStore'
 import './App.css'
 
 // The page grid, the viewer and the PDF libraries are separate chunks. They are
@@ -41,9 +45,44 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   // Protected PDFs wait here for their password, one dialog at a time.
   const [locked, setLocked] = useState<LockedFile[]>([])
+  const saved = useSession((s) => s.saved)
+  const autosaving = useSession((s) => s.enabled && !s.failed)
+  const [restoring, setRestoring] = useState(false)
   useShortcuts()
   useEffect(prefetchWhenIdle, [])
-  useLeaveWarning(hasPages)
+  // With autosave working there is nothing to lose by leaving.
+  useLeaveWarning(hasPages && !autosaving)
+
+  // Look for work an earlier visit left behind, then keep saving this one.
+  useEffect(() => {
+    const db = getSessionDb()
+    db.summary()
+      .then((summary) => useSession.getState().found(summary))
+      // Storage that cannot be read (private windows, for one) just means no session.
+      .catch(() => useSession.getState().found(null))
+    return startAutosave(db)
+  }, [])
+
+  async function restoreSaved() {
+    setRestoring(true)
+    try {
+      const snapshot = await getSessionDb().load()
+      const { restoreSession } = await loadFilesModule()
+      const restored = snapshot ? await restoreSession(snapshot) : null
+      if (restored && restored.pages.length > 0) addLoaded(restored.sources, restored.pages)
+      else setProblems(['The saved session could not be opened.'])
+    } catch {
+      setProblems(['The saved session could not be opened.'])
+    } finally {
+      setRestoring(false)
+      useSession.getState().settle()
+    }
+  }
+
+  function discardSaved() {
+    useSession.getState().settle()
+    void getSessionDb().clear().catch(() => {})
+  }
 
   async function handleFiles(files: File[]) {
     if (files.length === 0) return
@@ -84,6 +123,16 @@ export default function App() {
     <div className="app">
       <Header />
       <DropOverlay show={dragging} />
+
+      {saved && (
+        <RestoreBanner
+          saved={saved}
+          hasPages={hasPages}
+          busy={restoring}
+          onRestore={restoreSaved}
+          onDiscard={discardSaved}
+        />
+      )}
 
       {hasPages ? (
         <Suspense fallback={<main className="workspace" aria-busy="true" />}>

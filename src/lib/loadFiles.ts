@@ -3,6 +3,7 @@ import type { Details, Unlocked } from './decrypt'
 import { looksEncrypted } from './encrypted'
 import { fileKind } from './fileTypes'
 import { closeDocument, isPasswordError, openDocument } from './pdfjs'
+import type { Snapshot } from './sessionDb'
 
 /** A PDF that needs a password before it can be read. */
 export type LockedFile = { id: string; name: string; bytes: Uint8Array }
@@ -16,11 +17,11 @@ export type LoadResult = {
 
 // Opens the bytes in pdf.js (which is what draws the thumbnails) and
 // describes every page in them. Throws if the bytes are not a readable PDF.
-async function register(name: string, kind: SourceKind, bytes: Uint8Array) {
+async function register(name: string, kind: SourceKind, bytes: Uint8Array, decrypted = false) {
   const id = crypto.randomUUID()
   try {
     const doc = await openDocument(id, bytes)
-    const source: Source = { id, name, kind, bytes, pageCount: doc.numPages }
+    const source: Source = { id, name, kind, bytes, pageCount: doc.numPages, ...(decrypted && { decrypted }) }
     const pages: PageItem[] = Array.from({ length: doc.numPages }, (_, pageIndex) => ({
       id: crypto.randomUUID(),
       sourceId: id,
@@ -73,7 +74,7 @@ export async function loadUnlocked(file: LockedFile, password: string): Promise<
   const opened = await unlock(file.bytes, password)
   if (!opened.ok) return { status: opened.reason === 'password' ? 'wrong' : 'failed' }
   try {
-    const { source, pages } = await register(file.name, 'pdf', opened.bytes)
+    const { source, pages } = await register(file.name, 'pdf', opened.bytes, true)
     return { status: 'ok', sources: [source], pages }
   } catch {
     return { status: 'failed' }
@@ -123,6 +124,24 @@ export async function loadFiles(files: File[]): Promise<LoadResult> {
   }
 
   return result
+}
+
+/**
+ * Opens the files of a saved session again, under the ids the pages know
+ * them by. A file that no longer opens is left out along with its pages.
+ */
+export async function restoreSession(snapshot: Snapshot): Promise<{ sources: Source[]; pages: PageItem[] }> {
+  const sources: Source[] = []
+  for (const source of snapshot.sources) {
+    try {
+      const doc = await openDocument(source.id, source.bytes)
+      sources.push({ ...source, pageCount: doc.numPages })
+    } catch {
+      closeDocument(source.id)
+    }
+  }
+  const ids = new Set(sources.map((s) => s.id))
+  return { sources, pages: snapshot.pages.filter((p) => ids.has(p.sourceId)) }
 }
 
 export async function loadBlank(): Promise<{ sources: Source[]; pages: PageItem[] }> {
