@@ -15,3 +15,11 @@ void startI18n().then(() => {
     </StrictMode>,
   )
 })
+
+// Offline support. Only in the built app: in development a cached copy would
+// hide changes.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}

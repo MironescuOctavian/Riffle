@@ -141,3 +141,16 @@ test('reads a scanned page and makes it searchable', async ({ page }) => {
   await page.getByLabel('Find text in the pages').fill('invoice')
   await expect(page.locator('.grid-item.is-match')).toHaveCount(1)
 })
+
+test('still opens a PDF with the network gone', async ({ page, context }) => {
+  await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready)
+  // The build's files are kept when the worker installs.
+  await page.waitForTimeout(500)
+  await page.reload()
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.locator('input[type=file]').first().setInputFiles(await makePdf(['one', 'two']))
+  await expect(page.locator('.grid-item')).toHaveCount(2)
+})
