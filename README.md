@@ -8,7 +8,7 @@ A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop t
 
 ![Finding a word across the pages](docs/search.jpg)
 
-![A page open full size, with text, a signature and the search matches](docs/viewer.jpg)
+![A page open full size, with a redaction, a signature and the search matches](docs/viewer.jpg)
 
 ## Using it
 
