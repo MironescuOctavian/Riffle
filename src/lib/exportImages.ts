@@ -1,6 +1,7 @@
-import type { PageItem } from '../store/types'
+import type { PageItem, Source } from '../store/types'
 import { describePage, renderRegion } from './pageView'
-import { getOpenDocument } from './pdfjs'
+import { closeDocument, getOpenDocument, openDocument } from './pdfjs'
+import { watermarkText, type ExportOptions } from './stamp'
 import { yieldToBrowser } from './yieldToBrowser'
 
 export type ImageFormat = 'png' | 'jpeg'
@@ -71,18 +72,47 @@ async function renderPage(
   return new Uint8Array(await blob.arrayBuffer())
 }
 
+// Page numbers and the watermark are written by the PDF export, so when they
+// are on, the pictures are taken from the finished document rather than from
+// the pages as they are now.
+async function finishedDocument(all: PageItem[], sources: Record<string, Source>, options: ExportOptions) {
+  const { exportPdf } = await import('./exportClient')
+  const bytes = await exportPdf(all, sources, options)
+  const id = `images-${crypto.randomUUID()}`
+  await openDocument(id, bytes)
+  const pages = all.map((page, pageIndex) => ({ id: page.id, sourceId: id, pageIndex, rotation: 0 as const }))
+  return { pages, close: () => closeDocument(id) }
+}
+
+export type ImageDocument = {
+  /** Every page of the document, so that numbers come out as in the PDF. */
+  all: PageItem[]
+  sources: Record<string, Source>
+  options: ExportOptions
+}
+
 export async function exportImages(
   pages: PageItem[],
   format: ImageFormat,
   dpi: Dpi,
   onProgress?: (done: number, total: number) => void,
+  document?: ImageDocument,
 ): Promise<Uint8Array<ArrayBuffer>[]> {
-  const images: Uint8Array<ArrayBuffer>[] = []
-  for (const page of pages) {
-    images.push(await renderPage(page, format, dpi))
-    onProgress?.(images.length, pages.length)
-    // Let the browser paint between pages so progress can show.
-    await yieldToBrowser()
+  const stamped = document && (document.options.numbers.enabled || watermarkText(document.options) !== '')
+  const finished = stamped ? await finishedDocument(document.all, document.sources, document.options) : undefined
+  try {
+    const wanted = finished
+      ? pages.map((page) => finished.pages.find((p) => p.id === page.id)!)
+      : pages
+    const images: Uint8Array<ArrayBuffer>[] = []
+    for (const page of wanted) {
+      images.push(await renderPage(page, format, dpi))
+      onProgress?.(images.length, wanted.length)
+      // Let the browser paint between pages so progress can show.
+      await yieldToBrowser()
+    }
+    return images
+  } finally {
+    finished?.close()
   }
-  return images
 }

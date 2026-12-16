@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { PDFDocument } from 'pdf-lib'
-import { makePdf } from './files.ts'
+import { heic, makePdf, svg } from './files.ts'
 
 type Upload = Awaited<ReturnType<typeof makePdf>>
 
@@ -153,4 +153,30 @@ test('still opens a PDF with the network gone', async ({ page, context }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.locator('input[type=file]').first().setInputFiles(await makePdf(['one', 'two']))
   await expect(page.locator('.grid-item')).toHaveCount(2)
+})
+
+test('turns a drawing and an iPhone photo into pages', async ({ page }) => {
+  await open(page, svg, heic)
+  await expect(page.locator('.grid-item')).toHaveCount(2)
+  const out = await PDFDocument.load(await download(page))
+  // Both are wider than they are tall, so both pages are landscape.
+  for (const sheet of out.getPages()) expect(sheet.getWidth()).toBeGreaterThan(sheet.getHeight())
+})
+
+test('writes page numbers into exported images', async ({ page }) => {
+  await open(page, await makePdf(['one']))
+  const image = async () => {
+    await page.getByRole('button', { name: 'Images…' }).click()
+    const [saved] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download image' }).click(),
+    ])
+    return readFileSync((await saved.path())!)
+  }
+  const plain = await image()
+
+  await page.getByRole('button', { name: 'Document…' }).click()
+  await page.getByLabel('Number the pages').check()
+  await page.getByRole('button', { name: 'Apply' }).click()
+  expect((await image()).equals(plain)).toBe(false)
 })

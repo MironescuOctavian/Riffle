@@ -4,6 +4,7 @@ import { download } from '../lib/download'
 import { MIME, exportImages, imageFileNames, type Dpi, type ImageFormat } from '../lib/exportImages'
 import { baseName } from '../lib/naming'
 import { zipFiles } from '../lib/zip'
+import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
 import { Modal } from './Modal'
 
@@ -57,9 +58,11 @@ export function ImagesDialog({ open, onClose }: Props) {
     setFailed(false)
     setProgress([0, targets.length])
     try {
-      const images = await exportImages(targets, format, dpi, (done, total) =>
-        setProgress([done, total]),
-      )
+      const images = await exportImages(targets, format, dpi, (done, total) => setProgress([done, total]), {
+        all: pages,
+        sources,
+        options: useOptions.getState().options,
+      })
 
       if (images.length === 1) {
         download(images[0], names[0], MIME[format])
