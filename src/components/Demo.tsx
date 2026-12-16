@@ -5,7 +5,7 @@ import './Demo.css'
 
 // The made-up company the demo searches for. Its length is what the typing
 // animation counts in Demo.css.
-const QUERY = 'Larkspur'
+const QUERY = 'Rimelight'
 
 const ROWS = [
   { key: 'design', amount: '1,200.00' },
