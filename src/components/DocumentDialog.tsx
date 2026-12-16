@@ -47,7 +47,7 @@ export function DocumentDialog({ open, onClose }: Props) {
   const [fromFile, setFromFile] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
-  const { numbers, watermark, properties, password, compress } = draft
+  const { numbers, watermark, properties, password, compress, removeCropped } = draft
   const startValid = /^\d+$/.test(startText) && Number(startText) <= MAX_START
   const badCharacters = watermark.enabled ? unsupportedCharacters(watermark.text) : []
   const valid = startValid && badCharacters.length === 0
@@ -243,6 +243,19 @@ export function DocumentDialog({ open, onClose }: Props) {
                 </label>
               ))}
               <p className="field-note">{t('document.sizeNote')}</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t('document.cropped')}</legend>
+              <label className="check">
+                <input
+                  type="checkbox"
+                  checked={removeCropped}
+                  onChange={(e) => setDraft((d) => ({ ...d, removeCropped: e.target.checked }))}
+                />
+                <span>{t('document.removeCropped')}</span>
+              </label>
+              <p className="field-note">{t('document.removeCroppedNote')}</p>
             </fieldset>
 
             <fieldset>

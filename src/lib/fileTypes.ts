@@ -5,6 +5,14 @@ export type FileKind = 'pdf' | 'jpeg' | 'png' | 'image'
 const IMAGE_EXTENSIONS = ['webp', 'gif', 'bmp', 'avif', 'svg', 'heic', 'heif']
 const IMAGE_TYPES = ['image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/svg+xml', 'image/heic', 'image/heif']
 
+const extension = (name: string) => name.toLowerCase().split('.').pop() ?? ''
+
+export const isSvg = (file: Pick<File, 'name' | 'type'>) =>
+  file.type === 'image/svg+xml' || extension(file.name) === 'svg'
+
+export const isHeic = (file: Pick<File, 'name' | 'type'>) =>
+  /hei[cf]/i.test(file.type) || ['heic', 'heif'].includes(extension(file.name))
+
 // Both the MIME type and the extension are checked, because dropped files
 // sometimes arrive with an empty type.
 export function fileKind(file: Pick<File, 'name' | 'type'>): FileKind | null {

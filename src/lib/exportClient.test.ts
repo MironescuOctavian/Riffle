@@ -162,3 +162,12 @@ describe('the export client', () => {
     await expect(waiting).rejects.toThrow('stopped unexpectedly')
   })
 })
+
+describe('the other jobs', () => {
+  it('zips files', async () => {
+    const client = createExportClient(spied().make)
+    const zip = await client.zipFiles([{ name: 'a.txt', bytes: new Uint8Array([1, 2, 3]) }])
+    // "PK", as every ZIP starts.
+    expect([zip[0], zip[1]]).toEqual([0x50, 0x4b])
+  })
+})

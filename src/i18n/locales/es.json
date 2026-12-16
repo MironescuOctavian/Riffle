@@ -324,7 +324,10 @@
       "balanced": "Más pequeño, aún nítido",
       "small": "Lo más pequeño"
     },
-    "sizeNote": "Reduce los escaneos y fotos del archivo. El texto queda igual."
+    "sizeNote": "Reduce los escaneos y fotos del archivo. El texto queda igual.",
+    "cropped": "Páginas recortadas",
+    "removeCropped": "Eliminar lo recortado",
+    "removeCroppedNote": "Por defecto el recorte solo oculta. Con esto activado, las páginas recortadas se guardan como imágenes de lo que queda."
   },
   "images": {
     "title": "Exportar como imágenes",

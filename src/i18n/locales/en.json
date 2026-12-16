@@ -324,7 +324,10 @@
       "balanced": "Smaller, still sharp",
       "small": "Smallest"
     },
-    "sizeNote": "Shrinks the scans and photos inside. Text stays as it is."
+    "sizeNote": "Shrinks the scans and photos inside. Text stays as it is.",
+    "cropped": "Cropped pages",
+    "removeCropped": "Remove what was cropped off",
+    "removeCroppedNote": "Cropping only hides by default. With this on, cropped pages are saved as pictures of what is left."
   },
   "images": {
     "title": "Export as images",

@@ -324,7 +324,10 @@
       "balanced": "Mai mic, încă clar",
       "small": "Cât mai mic"
     },
-    "sizeNote": "Micșorează scanările și fotografiile din fișier. Textul rămâne la fel."
+    "sizeNote": "Micșorează scanările și fotografiile din fișier. Textul rămâne la fel.",
+    "cropped": "Pagini decupate",
+    "removeCropped": "Șterge ce a fost decupat",
+    "removeCroppedNote": "Implicit, decuparea doar ascunde. Cu opțiunea activă, paginile decupate sunt salvate ca imagini cu ce a rămas."
   },
   "images": {
     "title": "Exportă ca imagini",

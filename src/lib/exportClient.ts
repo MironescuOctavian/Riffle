@@ -1,6 +1,9 @@
 import type { PageItem, Source } from '../store/types'
+import { isCropped } from './crop'
 import type { Request, Response } from './exportProtocol'
+import { isHeic, isSvg } from './fileTypes'
 import { DEFAULT_OPTIONS, type ExportOptions } from './stamp'
+import type { NamedFile } from './zip'
 
 type Sources = Record<string, Source>
 
@@ -22,12 +25,13 @@ type Pending = {
   onProgress?: (done: number, total: number) => void
 }
 
-// Pages with a redaction go over as pictures, made here because only the
-// page can draw them. The code for it loads only when it is needed.
-async function withRedactionsFlattened(groups: PageItem[][], sources: Sources) {
-  const redacted = (p: PageItem) => p.marks?.some((m) => m.kind === 'shape' && m.shape === 'redact')
-  if (!groups.some((g) => g.some(redacted))) return { groups, sources }
-  return (await import('./redact')).flattenRedacted(groups, sources)
+// Pages with a redaction, and cropped ones if asked, go over as pictures, made
+// here because only the page can draw them. The code loads only when needed.
+async function withHiddenContentFlattened(groups: PageItem[][], sources: Sources, removeCropped: boolean) {
+  const hidden = (p: PageItem) =>
+    p.marks?.some((m) => m.kind === 'shape' && m.shape === 'redact') || (removeCropped && isCropped(p.crop))
+  if (!groups.some((g) => g.some(hidden))) return { groups, sources }
+  return (await import('./redact')).flattenPages(groups, sources, removeCropped)
 }
 
 export function createExportClient(makeTransport: () => Transport) {
@@ -83,6 +87,7 @@ export function createExportClient(makeTransport: () => Transport) {
     pages: PageItem[],
     make: (requestId: number) => Request,
     onProgress?: (done: number, total: number) => void,
+    transfer?: Transferable[],
   ): Promise<Uint8Array[]> {
     const ids = [...new Set(pages.map((page) => page.sourceId))]
     for (const id of ids) if (!sources[id]) return Promise.reject(new Error(`Missing source ${id}`))
@@ -100,11 +105,33 @@ export function createExportClient(makeTransport: () => Transport) {
     return new Promise((resolve, reject) => {
       const requestId = nextId++
       pending.set(requestId, { resolve, reject, onProgress })
-      link.send(make(requestId))
+      link.send(make(requestId), transfer)
     })
   }
 
   return {
+    /** A ZIP of the files. Their bytes are handed over, not copied. */
+    async zipFiles(files: NamedFile[]): Promise<Uint8Array<ArrayBuffer>> {
+      const transfer = files.map((f) => f.bytes.buffer)
+      const [zip] = await ask({}, [], (requestId) => ({ type: 'zip', requestId, files }), undefined, transfer)
+      return zip as Uint8Array<ArrayBuffer>
+    },
+
+    /** A one-page PDF holding the image. */
+    async imageToPdf(file: File): Promise<Uint8Array> {
+      // Drawings and iPhone photos can only be read on the page, as can
+      // anything where a worker has no canvas to draw on.
+      if (isSvg(file) || isHeic(file) || typeof OffscreenCanvas === 'undefined') {
+        const [{ imageToPdf }, { decodeOnPage }] = await Promise.all([
+          import('./imagePdf'),
+          import('./imageDecoders'),
+        ])
+        return imageToPdf(file, decodeOnPage)
+      }
+      const [pdf] = await ask({}, [], (requestId) => ({ type: 'image', requestId, file }))
+      return pdf
+    },
+
     /** One output PDF from the pages in the order given. */
     async exportPdf(
       pages: PageItem[],
@@ -122,7 +149,7 @@ export function createExportClient(makeTransport: () => Transport) {
       onProgress?: (done: number, total: number) => void,
       options: ExportOptions = DEFAULT_OPTIONS,
     ): Promise<Uint8Array[]> {
-      const ready = await withRedactionsFlattened(groups, sources)
+      const ready = await withHiddenContentFlattened(groups, sources, options.removeCropped)
       return ask(
         ready.sources,
         ready.groups.flat(),
@@ -139,7 +166,8 @@ export function createExportClient(makeTransport: () => Transport) {
       sources: Sources,
       options: ExportOptions,
     ): Promise<Uint8Array> {
-      const ready = await withRedactionsFlattened([[page]], sources)
+      // The preview looks the same either way, so cropped pages are left as they are.
+      const ready = await withHiddenContentFlattened([[page]], sources, false)
       const [file] = await ask(ready.sources, ready.groups[0], (requestId) => ({
         type: 'preview',
         requestId,
@@ -193,3 +221,5 @@ const client = createExportClient(defaultTransport)
 export const exportPdf = client.exportPdf.bind(client)
 export const exportGroups = client.exportGroups.bind(client)
 export const exportPreview = client.exportPreview.bind(client)
+export const zipFiles = client.zipFiles.bind(client)
+export const imageToPdf = client.imageToPdf.bind(client)

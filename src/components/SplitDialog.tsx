@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { download } from '../lib/download'
-import { exportGroups } from '../lib/exportClient'
+import { exportGroups, zipFiles } from '../lib/exportClient'
 import { baseName } from '../lib/naming'
 import { planSplit, splitFileNames, type SplitMode } from '../lib/split'
-import { zipFiles } from '../lib/zip'
 import { useOptions } from '../store/optionsStore'
 import { usePages } from '../store/pagesStore'
 import { Modal } from './Modal'
@@ -59,7 +58,7 @@ export function SplitDialog({ open, onClose }: Props) {
         download(files[0] as Uint8Array<ArrayBuffer>, `${base}-split.pdf`)
       } else {
         const names = splitFileNames(base, plan.groups)
-        const zip = zipFiles(files.map((bytes, i) => ({ name: names[i], bytes })))
+        const zip = await zipFiles(files.map((bytes, i) => ({ name: names[i], bytes })))
         download(zip, `${base}-split.zip`, 'application/zip')
       }
       onClose()

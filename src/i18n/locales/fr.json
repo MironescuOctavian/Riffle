@@ -324,7 +324,10 @@
       "balanced": "Plus léger, toujours net",
       "small": "Le plus léger"
     },
-    "sizeNote": "Réduit les numérisations et les photos du fichier. Le texte ne change pas."
+    "sizeNote": "Réduit les numérisations et les photos du fichier. Le texte ne change pas.",
+    "cropped": "Pages rognées",
+    "removeCropped": "Supprimer ce qui a été rogné",
+    "removeCroppedNote": "Par défaut, le rognage masque seulement. Avec cette option, les pages rognées sont enregistrées comme images de ce qui reste."
   },
   "images": {
     "title": "Exporter en images",

@@ -35,6 +35,8 @@ export type ExportOptions = {
   password: string
   /** How hard to shrink the pictures in the file. */
   compress: Level
+  /** Leave nothing outside a crop in the file. */
+  removeCropped: boolean
 }
 
 export const DEFAULT_OPTIONS: ExportOptions = {
@@ -49,6 +51,7 @@ export const DEFAULT_OPTIONS: ExportOptions = {
   properties: { title: '', author: '', subject: '', keywords: '' },
   password: '',
   compress: 'off',
+  removeCropped: false,
 }
 
 const MARGIN = 28
@@ -71,6 +74,7 @@ export function activeCount(options: ExportOptions): number {
     watermarkText(options) !== '',
     options.password !== '',
     options.compress !== 'off',
+    options.removeCropped,
     hasProperties(options),
   ].filter(Boolean).length
 }

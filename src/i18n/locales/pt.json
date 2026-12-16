@@ -324,7 +324,10 @@
       "balanced": "Menor, ainda nítido",
       "small": "O menor possível"
     },
-    "sizeNote": "Reduz digitalizações e fotos do arquivo. O texto não muda."
+    "sizeNote": "Reduz digitalizações e fotos do arquivo. O texto não muda.",
+    "cropped": "Páginas cortadas",
+    "removeCropped": "Remover o que foi cortado",
+    "removeCroppedNote": "Por padrão, o corte só esconde. Com isto ativado, as páginas cortadas são salvas como imagens do que sobrou."
   },
   "images": {
     "title": "Exportar como imagens",

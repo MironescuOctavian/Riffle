@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { download } from '../lib/download'
 import { MIME, exportImages, imageFileNames, type Dpi, type ImageFormat } from '../lib/exportImages'
 import { baseName } from '../lib/naming'
-import { zipFiles } from '../lib/zip'
 import { useOptions } from '../store/optionsStore'
 import { selectedInOrder, usePages } from '../store/pagesStore'
 import { Modal } from './Modal'
@@ -67,7 +66,8 @@ export function ImagesDialog({ open, onClose }: Props) {
       if (images.length === 1) {
         download(images[0], names[0], MIME[format])
       } else {
-        const zip = zipFiles(images.map((bytes, i) => ({ name: names[i], bytes })))
+        const { zipFiles } = await import('../lib/exportClient')
+        const zip = await zipFiles(images.map((bytes, i) => ({ name: names[i], bytes })))
         download(zip, `${base}-images.zip`, 'application/zip')
       }
       onClose()

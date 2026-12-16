@@ -324,7 +324,10 @@
       "balanced": "Kleiner, noch scharf",
       "small": "So klein wie möglich"
     },
-    "sizeNote": "Verkleinert Scans und Fotos in der Datei. Text bleibt, wie er ist."
+    "sizeNote": "Verkleinert Scans und Fotos in der Datei. Text bleibt, wie er ist.",
+    "cropped": "Zugeschnittene Seiten",
+    "removeCropped": "Abgeschnittenes entfernen",
+    "removeCroppedNote": "Zuschneiden blendet standardmäßig nur aus. Mit dieser Option werden solche Seiten als Bild dessen gespeichert, was übrig ist."
   },
   "images": {
     "title": "Als Bilder exportieren",

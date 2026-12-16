@@ -228,3 +228,27 @@ test('makes a file of photos smaller when asked', async ({ page }) => {
   expect(after.length).toBeLessThan(before.length / 2)
   expect((await PDFDocument.load(after)).getPageCount()).toBe(1)
 })
+
+test('can leave nothing outside a crop in the file', async ({ page }) => {
+  await open(page, await makePdf(['hidden words']))
+  await page.locator('.grid-item').first().click()
+  await page.getByRole('button', { name: 'Crop', exact: true }).click()
+  // Cut the left edge in, with the keyboard.
+  await page.getByRole('button', { name: 'Crop left edge' }).focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  await page.keyboard.press('Escape')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  const textOf = async (bytes: Buffer) => (await PDFDocument.load(bytes)).getPage(0).node.Resources()?.toString() ?? ''
+  const first = await download(page)
+  expect((await PDFDocument.load(first)).getPage(0).getCropBox().width).toBeLessThan(300)
+  // A font in the page's resources means there is still text in there.
+  const fonts = /\/Font <<\s*\//
+  expect(await textOf(first)).toMatch(fonts)
+
+  await page.getByRole('button', { name: 'Document…' }).click()
+  await page.getByLabel('Remove what was cropped off').check()
+  await page.getByRole('button', { name: 'Apply' }).click()
+  expect(await textOf(await download(page))).not.toMatch(fonts)
+})

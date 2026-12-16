@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib'
 import type { PageItem, Source } from '../store/types'
+import { isCropped } from './crop'
 import { describePage, renderRegion } from './pageView'
 import { getOpenDocument } from './pdfjs'
 
@@ -34,24 +35,31 @@ async function flattenPage(item: PageItem): Promise<Uint8Array> {
   return doc.save()
 }
 
+const redacted = (p: PageItem) => p.marks?.some((m) => m.kind === 'shape' && m.shape === 'redact') ?? false
+
+/** Whether the page must not go out with its original content. */
+export const needsFlattening = (page: PageItem, removeCropped: boolean) =>
+  redacted(page) || (removeCropped && isCropped(page.crop))
+
 /**
- * Swaps every page that has a redaction for a picture of itself. Text
- * under a black box would otherwise still be in the file, ready to be
- * copied out, so these pages must not keep any of their original content.
- * The other pages, and the stored pages themselves, are left alone.
+ * Swaps every page with something to hide for a picture of itself. Text
+ * under a black box, or outside a crop, would otherwise still be in the
+ * file, ready to be copied out, so these pages must not keep any of their
+ * original content. The other pages, and the stored pages themselves, are
+ * left alone.
  */
-export async function flattenRedacted(groups: PageItem[][], sources: Sources) {
+export async function flattenPages(groups: PageItem[][], sources: Sources, removeCropped = false) {
   const extra: Sources = {}
   const flat: PageItem[][] = []
 
   for (const group of groups) {
     const pages: PageItem[] = []
     for (const item of group) {
-      if (!item.marks?.some((m) => m.kind === 'shape' && m.shape === 'redact')) {
+      if (!needsFlattening(item, removeCropped)) {
         pages.push(item)
         continue
       }
-      const id = `redacted-${item.id}`
+      const id = `flat-${item.id}`
       const bytes = await flattenPage(item)
       extra[id] = { id, name: sources[item.sourceId]?.name ?? 'page', kind: 'pdf', bytes, pageCount: 1 }
       pages.push({ id: item.id, sourceId: id, pageIndex: 0, rotation: 0 })

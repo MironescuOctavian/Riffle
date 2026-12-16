@@ -37,7 +37,7 @@ async function register(name: string, kind: SourceKind, bytes: Uint8Array, decry
 }
 
 async function toPdf(image: File) {
-  const { imageToPdf } = await import('./imagePdf')
+  const { imageToPdf } = await import('./exportClient')
   return imageToPdf(image)
 }
 

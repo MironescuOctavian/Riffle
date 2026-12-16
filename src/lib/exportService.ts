@@ -19,16 +19,25 @@ export function createExportService(reply: (response: Response, transfer?: Trans
     }
 
     const { requestId } = request
+    const run = async (): Promise<Uint8Array[]> => {
+      switch (request.type) {
+        case 'groups':
+          return exportGroups(
+            request.groups,
+            sources,
+            (done, total) => reply({ requestId, kind: 'progress', done, total }),
+            request.options,
+          )
+        case 'preview':
+          return [await exportPreview(request.page, request.index, request.total, sources, request.options)]
+        case 'zip':
+          return [(await import('./zip')).zipFiles(request.files)]
+        case 'image':
+          return [await (await import('./imagePdf')).imageToPdf(request.file)]
+      }
+    }
     try {
-      const files =
-        request.type === 'groups'
-          ? await exportGroups(
-              request.groups,
-              sources,
-              (done, total) => reply({ requestId, kind: 'progress', done, total }),
-              request.options,
-            )
-          : [await exportPreview(request.page, request.index, request.total, sources, request.options)]
+      const files = await run()
 
       // The finished files move across instead of being copied.
       reply({ requestId, kind: 'done', files }, files.map((file) => file.buffer))
