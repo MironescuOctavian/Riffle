@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Pesquisar e digitalizar",
-      "text": "Pesquise o texto de todas as páginas de uma vez. Digitalizações ganham uma camada de texto de um leitor que roda no seu dispositivo, em inglês ou romeno."
+      "text": "Pesquise o texto de todas as páginas de uma vez. Digitalizações ganham uma camada de texto de um leitor que roda no seu dispositivo."
     },
     "redact": {
       "title": "Ocultar dados",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Combinar e finalizar",
-      "text": "Una PDFs, transforme fotos em páginas, divida em um ZIP, exporte PNG ou JPG, adicione números de página, marca-d'água e dados do arquivo."
+      "text": "Junte PDFs, transforme fotos em páginas, divida em um ZIP, exporte imagens, reduza arquivos grandes e adicione números de página, marca d’água ou senha."
     }
   },
   "privacy": {

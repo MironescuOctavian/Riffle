@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Caută și scanează",
-      "text": "Caută în textul tuturor paginilor deodată. Scanările primesc un strat de text de la un cititor care rulează pe dispozitivul tău, în engleză sau română."
+      "text": "Caută în textul tuturor paginilor deodată. Scanările primesc un strat de text de la un cititor care rulează pe dispozitivul tău."
     },
     "redact": {
       "title": "Acoperă date",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Combină și finalizează",
-      "text": "Îmbină PDF-uri, transformă fotografii în pagini, împarte într-un ZIP, exportă PNG sau JPG, adaugă numere de pagină, filigran și detalii despre fișier."
+      "text": "Unește PDF-uri, transformă fotografii în pagini, împarte într-un ZIP, exportă imagini, micșorează fișierele mari și adaugă numere de pagină, filigran sau parolă."
     }
   },
   "privacy": {

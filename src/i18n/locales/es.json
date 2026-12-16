@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Buscar y escanear",
-      "text": "Busca en el texto de todas las páginas a la vez. Los escaneos reciben una capa de texto de un lector que se ejecuta en tu dispositivo, en inglés o rumano."
+      "text": "Busca en el texto de todas las páginas a la vez. Los escaneos reciben una capa de texto de un lector que funciona en tu dispositivo."
     },
     "redact": {
       "title": "Ocultar datos",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Combinar y terminar",
-      "text": "Une PDF, convierte fotos en páginas, divide en un ZIP, exporta PNG o JPG, añade números de página, una marca de agua y datos del archivo."
+      "text": "Une PDF, convierte fotos en páginas, divide en un ZIP, exporta imágenes, reduce archivos grandes y añade números de página, marca de agua o contraseña."
     }
   },
   "privacy": {

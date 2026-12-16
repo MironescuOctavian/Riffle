@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Search and scan",
-      "text": "Search the text of every page at once. Scans get a text layer from a reader that runs on your device, in English or Romanian."
+      "text": "Search the text of every page at once. Scans get a text layer from a reader that runs on your device."
     },
     "redact": {
       "title": "Redact",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Combine and finish",
-      "text": "Merge PDFs, turn photos into pages, split into a ZIP, export PNG or JPG, add page numbers, a watermark and file details."
+      "text": "Merge PDFs, turn photos into pages, split into a ZIP, export images, shrink large files and add page numbers, a watermark or a password."
     }
   },
   "privacy": {

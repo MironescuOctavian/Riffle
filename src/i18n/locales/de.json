@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Suchen und scannen",
-      "text": "Den Text aller Seiten auf einmal durchsuchen. Scans erhalten eine Textebene von einem Leser, der auf deinem Gerät läuft, auf Englisch oder Rumänisch."
+      "text": "Durchsuche den Text aller Seiten auf einmal. Scans bekommen eine Textebene von einer Erkennung, die auf deinem Gerät läuft."
     },
     "redact": {
       "title": "Schwärzen",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Kombinieren und abschließen",
-      "text": "PDFs zusammenfügen, Fotos in Seiten verwandeln, als ZIP teilen, als PNG oder JPG exportieren, Seitenzahlen, Wasserzeichen und Dateiangaben hinzufügen."
+      "text": "PDFs zusammenfügen, Fotos zu Seiten machen, in ein ZIP aufteilen, als Bilder exportieren, große Dateien verkleinern und Seitenzahlen, Wasserzeichen oder Passwort hinzufügen."
     }
   },
   "privacy": {

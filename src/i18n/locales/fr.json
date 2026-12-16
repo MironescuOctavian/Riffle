@@ -60,7 +60,7 @@
     },
     "find": {
       "title": "Chercher et numériser",
-      "text": "Cherchez dans le texte de toutes les pages à la fois. Les scans reçoivent une couche de texte grâce à un lecteur qui tourne sur votre appareil, en anglais ou en roumain."
+      "text": "Cherchez dans le texte de toutes les pages à la fois. Les numérisations reçoivent une couche de texte grâce à un lecteur qui tourne sur votre appareil."
     },
     "redact": {
       "title": "Caviarder",
@@ -68,7 +68,7 @@
     },
     "combine": {
       "title": "Assembler et finaliser",
-      "text": "Fusionnez des PDF, transformez des photos en pages, divisez en ZIP, exportez en PNG ou JPG, ajoutez numéros de page, filigrane et informations du fichier."
+      "text": "Fusionnez des PDF, transformez des photos en pages, découpez en ZIP, exportez des images, allégez les gros fichiers et ajoutez numéros de page, filigrane ou mot de passe."
     }
   },
   "privacy": {
