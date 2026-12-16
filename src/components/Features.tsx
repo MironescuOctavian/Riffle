@@ -1,6 +1,16 @@
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrangeIcon, LayersIcon, MarkupIcon, RedactIcon, SearchIcon, SignIcon } from './icons'
+import {
+  AnywhereIcon,
+  ArrangeIcon,
+  LayersIcon,
+  MarkupIcon,
+  PasswordIcon,
+  RedactIcon,
+  SearchIcon,
+  ShrinkIcon,
+  SignIcon,
+} from './icons'
 import { Shortcuts } from './Shortcuts'
 import './Features.css'
 
@@ -11,6 +21,9 @@ const FEATURES: { key: string; Icon: ComponentType }[] = [
   { key: 'find', Icon: SearchIcon },
   { key: 'redact', Icon: RedactIcon },
   { key: 'combine', Icon: LayersIcon },
+  { key: 'shrink', Icon: ShrinkIcon },
+  { key: 'protect', Icon: PasswordIcon },
+  { key: 'anywhere', Icon: AnywhereIcon },
 ]
 
 const FACTS = ['noUpload', 'noAccount', 'offline', 'check']

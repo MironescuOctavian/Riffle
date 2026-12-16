@@ -24,8 +24,7 @@
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   transition: border-color 0.3s var(--ease);
 }
 
@@ -103,6 +102,11 @@
 @media (max-width: 56rem) {
   .feature-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Nine cards in two columns: the last takes the row. */
+  .feature:last-child {
+    grid-column: 1 / -1;
   }
 
   .privacy-band-inner {

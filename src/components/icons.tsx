@@ -96,6 +96,24 @@ export const LayersIcon = () => (
     <path d="M3 17l9 5 9-5" />
   </Icon24>
 )
+export const ShrinkIcon = () => (
+  <Icon24>
+    <path d="M4 4l5.5 5.5M9.5 4.5v5h-5M20 20l-5.5-5.5M14.5 19.5v-5h5M20 4l-5.5 5.5M14.5 4.5v5h5M4 20l5.5-5.5M9.5 19.5v-5h-5" />
+  </Icon24>
+)
+export const PasswordIcon = () => (
+  <Icon24>
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+    <path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7M12 14.5v2.5" />
+  </Icon24>
+)
+export const AnywhereIcon = () => (
+  <Icon24>
+    <rect x="3" y="4.5" width="13" height="10" rx="1.5" />
+    <path d="M6 19h7M9.5 14.5V19" />
+    <rect x="15" y="9.5" width="6.5" height="11" rx="1.5" />
+  </Icon24>
+)
 export const GlobeIcon = () => (
   <Icon24 size={16}>
     <circle cx="12" cy="12" r="9" />
