@@ -43,7 +43,7 @@ function offline(): Plugin {
       const files = (readdirSync(out, { recursive: true, withFileTypes: true }) as import('node:fs').Dirent[])
         .filter((e) => e.isFile())
         .map((e) => `${e.parentPath}/${e.name}`.replaceAll('\\', '/').split('/dist/')[1].replace(/^\/+/, ''))
-        .filter((f) => f !== 'sw.js' && f !== 'index.html' && f !== 'og.png' && !f.startsWith('ocr/') && !f.includes('tesseract-core') && !f.endsWith('.map'))
+        .filter((f) => f !== 'sw.js' && f !== 'index.html' && f !== 'og.png' && !f.startsWith('ocr/') && !f.includes('tesseract-core') && !f.includes('heic-to') && !f.endsWith('.map'))
       const sw = new URL('sw.js', out)
       const source = readFileSync(sw, 'utf8')
         .replace("'__BUILD__'", JSON.stringify(Date.now().toString(36)))

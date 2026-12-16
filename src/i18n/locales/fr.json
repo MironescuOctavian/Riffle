@@ -28,7 +28,7 @@
     "eyebrow": "Outils PDF · Fonctionne dans votre navigateur",
     "title": "Modifiez, signez et caviardez vos <accent>PDF.</accent>",
     "lede": "Réorganisez, fusionnez et divisez des pages. Annotez-les, signez-les, masquez ce qui ne doit pas être vu et cherchez dedans, scans compris. Rien n’est envoyé : tout se passe sur votre appareil.",
-    "formats": "PDF, JPG, PNG, WebP ou GIF · autant de fichiers que vous voulez",
+    "formats": "PDF, JPG, PNG, WebP, HEIC, SVG ou GIF · autant de fichiers que vous voulez",
     "points": {
       "private": "Rien n’est envoyé",
       "account": "Aucun compte requis",

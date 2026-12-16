@@ -1,7 +1,9 @@
 export type FileKind = 'pdf' | 'jpeg' | 'png' | 'image'
 
-const IMAGE_EXTENSIONS = ['webp', 'gif', 'bmp', 'avif']
-const IMAGE_TYPES = ['image/webp', 'image/gif', 'image/bmp', 'image/avif']
+
+// Anything that is not a JPEG or PNG is redrawn as one before it goes into a PDF.
+const IMAGE_EXTENSIONS = ['webp', 'gif', 'bmp', 'avif', 'svg', 'heic', 'heif']
+const IMAGE_TYPES = ['image/webp', 'image/gif', 'image/bmp', 'image/avif', 'image/svg+xml', 'image/heic', 'image/heif']
 
 // Both the MIME type and the extension are checked, because dropped files
 // sometimes arrive with an empty type.

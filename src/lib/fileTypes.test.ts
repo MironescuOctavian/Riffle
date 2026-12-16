@@ -15,9 +15,12 @@ describe('fileKind', () => {
     expect(fileKind(file('x', 'image/gif'))).toBe('image')
   })
 
-  it('does not accept formats the browser cannot decode into a canvas', () => {
-    expect(fileKind(file('logo.svg', 'image/svg+xml'))).toBeNull()
-    expect(fileKind(file('photo.heic'))).toBeNull()
+  it('takes drawings and iPhone photos as images', () => {
+    expect(fileKind(file('logo.svg', 'image/svg+xml'))).toBe('image')
+    expect(fileKind(file('IMG_0001.HEIC'))).toBe('image')
+  })
+
+  it('does not accept anything else', () => {
     expect(fileKind(file('notes.txt', 'text/plain'))).toBeNull()
     expect(fileKind(file('noextension'))).toBeNull()
   })

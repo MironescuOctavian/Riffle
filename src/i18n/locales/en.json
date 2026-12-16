@@ -28,7 +28,7 @@
     "eyebrow": "PDF toolkit · Runs in your browser",
     "title": "Edit, sign and redact <accent>PDFs.</accent>",
     "lede": "Reorder, merge and split pages. Mark them up, sign them, black out what must not be seen and search them, scans included. Nothing is uploaded: every step happens on your device.",
-    "formats": "PDF, JPG, PNG, WebP or GIF · as many files as you like",
+    "formats": "PDF, JPG, PNG, WebP, HEIC, SVG or GIF · as many files as you like",
     "points": {
       "private": "Nothing is uploaded",
       "account": "No account needed",

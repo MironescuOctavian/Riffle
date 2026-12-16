@@ -28,7 +28,7 @@
     "eyebrow": "Herramientas PDF · Se ejecuta en tu navegador",
     "title": "Edita, firma y oculta datos en <accent>PDF.</accent>",
     "lede": "Reordena, une y divide páginas. Anótalas, fírmalas, tacha lo que no debe verse y busca en ellas, incluso en escaneos. No se sube nada: cada paso ocurre en tu dispositivo.",
-    "formats": "PDF, JPG, PNG, WebP o GIF · todos los archivos que quieras",
+    "formats": "PDF, JPG, PNG, WebP, HEIC, SVG o GIF · todos los archivos que quieras",
     "points": {
       "private": "No se sube nada",
       "account": "Sin cuenta",

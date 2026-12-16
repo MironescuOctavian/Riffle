@@ -28,7 +28,7 @@
     "eyebrow": "PDF 工具 · 在浏览器中运行",
     "title": "编辑、签署并涂黑 <accent>PDF。</accent>",
     "lede": "重新排序、合并和拆分页面。批注、签名、涂黑不该被看到的内容，并在其中搜索，扫描件也可以。不会上传任何内容：每一步都在你的设备上完成。",
-    "formats": "PDF、JPG、PNG、WebP 或 GIF · 文件数量不限",
+    "formats": "PDF、JPG、PNG、WebP, HEIC, SVG 或 GIF · 文件数量不限",
     "points": {
       "private": "不上传任何内容",
       "account": "无需账号",
