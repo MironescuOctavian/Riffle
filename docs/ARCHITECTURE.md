@@ -30,7 +30,7 @@ Helvetica is used when it can draw the text, which adds nothing to the file. Oth
 
 Each page's text is read once and kept. Matching ignores case, accents and spacing, with a map back to the original so that highlights land on the right letters.
 
-Tesseract runs in its own worker, with its engine and language files served by the app. A page that reads badly is turned and tried again, which covers sideways and upside down scans. The words are written back as invisible text using a font that has no letter shapes, only a table saying which code is which character, so any script costs a few hundred bytes.
+Tesseract runs in its own worker, with its engine and language files served by the app. A page that reads badly is turned and tried again, which covers sideways and upside down scans. The words are written back as invisible text using a font that has no letter shapes, only a table saying which code is which character, so any script costs next to nothing.
 
 ## Shrinking files
 
