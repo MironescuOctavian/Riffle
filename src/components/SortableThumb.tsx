@@ -1,4 +1,5 @@
 import { useSortable } from '@dnd-kit/sortable'
+import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CSS } from '@dnd-kit/utilities'
 import { usePages } from '../store/pagesStore'
@@ -25,15 +26,6 @@ export function SortableThumb({ page, number, origin }: Props) {
   const searched = useSearch((s) => s.results.done)
   const toggleSelected = usePages((s) => s.toggleSelected)
   const openViewer = useViewer((s) => s.open)
-  const rotate = usePages((s) => s.rotate)
-  const remove = usePages((s) => s.remove)
-
-  // The little buttons sit inside the draggable item, so they must not
-  // let their clicks reach it and flip the selection.
-  const act = (fn: () => void) => (e: React.MouseEvent) => {
-    e.stopPropagation()
-    fn()
-  }
 
   return (
     <li
@@ -55,7 +47,50 @@ export function SortableThumb({ page, number, origin }: Props) {
         if (e.key === 'Enter' && e.target === e.currentTarget) openViewer(page.id)
       }}
     >
-      <PageThumb page={page} number={number} origin={origin} matches={matches?.length} />
+      <Contents
+        page={page}
+        number={number}
+        name={origin?.name}
+        color={origin?.color}
+        matches={matches?.length}
+        selected={selected}
+      />
+    </li>
+  )
+}
+
+type ContentsProps = {
+  page: PageItem
+  number: number
+  name?: string
+  color?: string
+  matches?: number
+  selected: boolean
+}
+
+// Every item is rendered again on each step of a drag, which adds up over
+// hundreds of pages. What is inside does not change then, so it is kept.
+const Contents = memo(function Contents({ page, number, name, color, matches, selected }: ContentsProps) {
+  const { t } = useTranslation()
+  const toggleSelected = usePages((s) => s.toggleSelected)
+  const rotate = usePages((s) => s.rotate)
+  const remove = usePages((s) => s.remove)
+
+  // The little buttons sit inside the draggable item, so they must not
+  // let their clicks reach it and flip the selection.
+  const act = (fn: () => void) => (e: React.MouseEvent) => {
+    e.stopPropagation()
+    fn()
+  }
+
+  return (
+    <>
+      <PageThumb
+        page={page}
+        number={number}
+        origin={name === undefined ? undefined : { name, color: color! }}
+        matches={matches}
+      />
 
       <input
         type="checkbox"
@@ -94,6 +129,6 @@ export function SortableThumb({ page, number, origin }: Props) {
           <TrashIcon />
         </button>
       </div>
-    </li>
+    </>
   )
-}
+})
