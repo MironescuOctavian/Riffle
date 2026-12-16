@@ -1,4 +1,5 @@
 import { PDFDocument, degrees } from 'pdf-lib'
+import type { Turn } from './ocrOrientation'
 import { createFaces } from './pdfFonts'
 
 /**
@@ -7,7 +8,26 @@ import { createFaces } from './pdfFonts'
  * the frame the rest of the app uses for text.
  */
 export type OcrWord = { text: string; left: number; top: number; right: number; bottom: number }
-export type OcrPage = { pageIndex: number; words: OcrWord[] }
+export type OcrPage = {
+  pageIndex: number
+  words: OcrWord[]
+  /** If the scan lay on its side, the turn that was needed to read it. The word boxes are in that frame. */
+  turn?: Turn
+}
+
+/** Where a point of the picture as it was read lies on the page as displayed. */
+export function unturn(fx: number, fy: number, turn: Turn): [number, number] {
+  switch (turn) {
+    case 90:
+      return [fy, 1 - fx]
+    case 180:
+      return [1 - fx, 1 - fy]
+    case 270:
+      return [1 - fy, fx]
+    default:
+      return [fx, fy]
+  }
+}
 
 type Frame = { x: number; y: number; width: number; height: number; rotation: number }
 
@@ -37,7 +57,7 @@ export async function addTextLayer(bytes: Uint8Array, pages: OcrPage[]): Promise
   const faces = createFaces(doc)
   const all = doc.getPages()
 
-  for (const { pageIndex, words } of pages) {
+  for (const { pageIndex, words, turn = 0 } of pages) {
     const page = all[pageIndex]
     if (!page || words.length === 0) continue
 
@@ -45,13 +65,13 @@ export async function addTextLayer(bytes: Uint8Array, pages: OcrPage[]): Promise
     const rotation = ((page.getRotation().angle % 360) + 360) % 360
     const frame: Frame = { x: box.x, y: box.y, width: box.width, height: box.height, rotation }
     // The page as displayed: a quarter turn swaps its sides.
-    const sideways = rotation % 180 !== 0
-    const shownWidth = sideways ? box.height : box.width
-    const shownHeight = sideways ? box.width : box.height
+    const sideways = (rotation + turn) % 180 !== 0
+    const readWidth = sideways ? box.height : box.width
+    const readHeight = sideways ? box.width : box.height
 
     for (const word of words) {
-      const wordWidth = (word.right - word.left) * shownWidth
-      const wordHeight = (word.bottom - word.top) * shownHeight
+      const wordWidth = (word.right - word.left) * readWidth
+      const wordHeight = (word.bottom - word.top) * readHeight
       if (!(wordWidth > 0) || !(wordHeight > 0)) continue
 
       try {
@@ -62,8 +82,9 @@ export async function addTextLayer(bytes: Uint8Array, pages: OcrPage[]): Promise
         const natural = face.width(word.text, size)
         if (natural > 0) size = Math.max(1, Math.min(size * 1.5, (size * wordWidth) / natural))
 
-        const [x, y] = toPageSpace(word.left, word.bottom - (word.bottom - word.top) * DESCENT, frame)
-        face.draw(page, text, { x, y, size, rotate: degrees(rotation), opacity: 0 })
+        const start = unturn(word.left, word.bottom - (word.bottom - word.top) * DESCENT, turn)
+        const [x, y] = toPageSpace(...start, frame)
+        face.draw(page, text, { x, y, size, rotate: degrees((rotation + turn) % 360), opacity: 0 })
       } catch {
         // A word with letters no font here has is skipped, not fatal.
       }

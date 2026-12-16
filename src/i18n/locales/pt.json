@@ -354,8 +354,6 @@
     "title": "Tornar digitalizações pesquisáveis",
     "lede": "Páginas que são apenas uma imagem de texto ganham uma camada de texto invisível, então a pesquisa funciona nelas e o texto pode ser copiado. As páginas continuam iguais. Tudo acontece neste dispositivo.",
     "languages": "Idiomas",
-    "english": "Inglês",
-    "romanian": "Romeno",
     "loading": "Carregando o leitor…",
     "adding": "Adicionando o texto ao arquivo…",
     "reading": "Lendo a página {{n}} de {{total}}…",

@@ -354,8 +354,6 @@
     "title": "Scans durchsuchbar machen",
     "lede": "Seiten, die nur ein Bild von Text sind, erhalten eine unsichtbare Textebene, sodass die Suche auf ihnen funktioniert und der Text kopiert werden kann. Die Seiten sehen gleich aus. Alles passiert auf diesem Gerät.",
     "languages": "Sprachen",
-    "english": "Englisch",
-    "romanian": "Rumänisch",
     "loading": "Der Leser wird geladen…",
     "adding": "Der Text wird der Datei hinzugefügt…",
     "reading": "Seite {{n}} von {{total}} wird gelesen…",

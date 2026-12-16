@@ -2,11 +2,12 @@ import react from '@vitejs/plugin-react'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { type Plugin } from 'vite'
 import { configDefaults, defineConfig } from 'vitest/config'
+import { LANGUAGES as OCR_LANGUAGES } from './src/lib/ocrLanguages.ts'
 
 // The text recogniser reads its language files from one folder, so they are
 // served (and written to the build) under /ocr/ instead of getting hashed
 // names in different places.
-const LANGUAGES = ['eng', 'ron']
+const LANGUAGES = Object.keys(OCR_LANGUAGES)
 const dataFile = (code: string) =>
   new URL(`./node_modules/@tesseract.js-data/${code}/4.0.0_best_int/${code}.traineddata.gz`, import.meta.url)
 

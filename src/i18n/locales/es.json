@@ -354,8 +354,6 @@
     "title": "Hacer buscables los escaneos",
     "lede": "Las páginas que son solo una imagen de texto reciben una capa de texto invisible, así que Buscar funciona en ellas y el texto se puede copiar. Las páginas se ven igual. Todo ocurre en este dispositivo.",
     "languages": "Idiomas",
-    "english": "Inglés",
-    "romanian": "Rumano",
     "loading": "Cargando el lector…",
     "adding": "Añadiendo el texto al archivo…",
     "reading": "Leyendo la página {{n}} de {{total}}…",

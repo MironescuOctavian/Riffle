@@ -354,8 +354,6 @@
     "title": "Rendre les scans consultables",
     "lede": "Les pages qui ne sont qu’une image de texte reçoivent une couche de texte invisible : la recherche fonctionne dessus et le texte peut être copié. Les pages gardent le même aspect. Tout se passe sur cet appareil.",
     "languages": "Langues",
-    "english": "Anglais",
-    "romanian": "Roumain",
     "loading": "Chargement du lecteur…",
     "adding": "Ajout du texte au fichier…",
     "reading": "Lecture de la page {{n}} sur {{total}}…",

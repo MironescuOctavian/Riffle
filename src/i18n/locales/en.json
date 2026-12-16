@@ -354,8 +354,6 @@
     "title": "Make scans searchable",
     "lede": "Pages that are only a picture of text get an invisible text layer, so Find works on them and the text can be copied. The pages look the same. It all happens on this device.",
     "languages": "Languages",
-    "english": "English",
-    "romanian": "Romanian",
     "loading": "Loading the reader…",
     "adding": "Adding the text to the file…",
     "reading": "Reading page {{n}} of {{total}}…",

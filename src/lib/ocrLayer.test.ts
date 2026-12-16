@@ -1,6 +1,6 @@
 import { PDFArray, PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, degrees } from 'pdf-lib'
 import { describe, expect, it } from 'vitest'
-import { addTextLayer, toPageSpace } from './ocrLayer'
+import { addTextLayer, toPageSpace, unturn } from './ocrLayer'
 
 const frame = { x: 10, y: 20, width: 300, height: 200 }
 const hex = (text: string) =>
@@ -73,5 +73,15 @@ describe('addTextLayer', () => {
   it('skips boxes with no size', async () => {
     const out = await addTextLayer(await scan(), [{ pageIndex: 0, words: [{ ...hello, right: 0.1 }] }])
     expect((await content(out)).text).not.toContain('Tj')
+  })
+})
+
+describe('unturn', () => {
+  it('takes a point of the turned picture back to the page', () => {
+    // Turned a quarter clockwise to be read, its top left was the bottom left.
+    expect(unturn(0, 0, 90)).toEqual([0, 1])
+    expect(unturn(0, 0, 180)).toEqual([1, 1])
+    expect(unturn(0, 0, 270)).toEqual([1, 0])
+    expect(unturn(0.25, 0.5, 0)).toEqual([0.25, 0.5])
   })
 })

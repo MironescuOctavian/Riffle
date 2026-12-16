@@ -59,6 +59,19 @@
   accent-color: var(--accent);
 }
 
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  column-gap: 1rem;
+}
+
+.choice input[type='checkbox'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
 .choice:has(input:disabled) {
   opacity: 0.45;
   cursor: default;

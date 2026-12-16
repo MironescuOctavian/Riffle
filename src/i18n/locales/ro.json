@@ -354,8 +354,6 @@
     "title": "Fă scanările căutabile",
     "lede": "Paginile care sunt doar o imagine a unui text primesc un strat de text invizibil, deci căutarea funcționează pe ele, iar textul poate fi copiat. Paginile arată la fel. Totul se întâmplă pe acest dispozitiv.",
     "languages": "Limbi",
-    "english": "Engleză",
-    "romanian": "Română",
     "loading": "Se încarcă cititorul…",
     "adding": "Se adaugă textul în fișier…",
     "reading": "Se citește pagina {{n}} din {{total}}…",

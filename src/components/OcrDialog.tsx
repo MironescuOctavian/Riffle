@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LANGUAGES, type Language } from '../lib/ocrLanguages'
+import { LANGUAGES, languageFor, type Language } from '../lib/ocrLanguages'
 import { forgetPageText, getPageText } from '../lib/pageText'
 import { replaceDocument } from '../lib/pdfjs'
 import { usePages } from '../store/pagesStore'
@@ -17,9 +17,9 @@ type Todo = Map<string, number[]>
 const count = (todo: Todo) => [...todo.values()].reduce((sum, list) => sum + list.length, 0)
 
 export function OcrDialog({ open, onClose }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [todo, setTodo] = useState<Todo | null>(null)
-  const [languages, setLanguages] = useState<Language[]>(['eng'])
+  const [languages, setLanguages] = useState<Language[]>(() => [languageFor(i18n.language)])
   const [progress, setProgress] = useState<{ done: number; total: number; step?: string } | null>(null)
   const [result, setResult] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -111,13 +111,15 @@ export function OcrDialog({ open, onClose }: Props) {
     >
       <form onSubmit={run}>
         <fieldset disabled={working}>
-          <legend className="visually-hidden">{t('ocr.languages')}</legend>
-          {(Object.keys(LANGUAGES) as Language[]).map((code) => (
-            <label className="choice" key={code}>
-              <input type="checkbox" checked={languages.includes(code)} onChange={() => toggle(code)} />
-              <span>{t(`ocr.${code === 'ron' ? 'romanian' : 'english'}`)}</span>
-            </label>
-          ))}
+          <legend>{t('ocr.languages')}</legend>
+          <div className="choice-grid">
+            {(Object.keys(LANGUAGES) as Language[]).map((code) => (
+              <label className="choice" key={code}>
+                <input type="checkbox" checked={languages.includes(code)} onChange={() => toggle(code)} />
+                <span lang={LANGUAGES[code].tag}>{LANGUAGES[code].label}</span>
+              </label>
+            ))}
+          </div>
         </fieldset>
 
         <p className="modal-status" aria-live="polite">

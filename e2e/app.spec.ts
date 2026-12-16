@@ -106,41 +106,50 @@ test('offers to bring the work back after a reload', async ({ page }) => {
   await expect(page.locator('.grid-item')).toHaveCount(2)
 })
 
-test('reads a scanned page and makes it searchable', async ({ page }) => {
-  test.setTimeout(120_000)
-  await page.goto('/')
-  // A picture of text: nothing in the file to search until it is read.
-  const png = await page.evaluate(async () => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 1200
-    canvas.height = 500
-    const ctx = canvas.getContext('2d')!
-    ctx.fillStyle = '#fff'
-    ctx.fillRect(0, 0, 1200, 500)
-    ctx.fillStyle = '#000'
-    ctx.font = '64px Arial'
-    ctx.fillText('Invoice number 48213', 80, 200)
-    const blob = await new Promise<Blob>((done) => canvas.toBlob((b) => done(b!), 'image/png'))
-    return Array.from(new Uint8Array(await blob.arrayBuffer()))
-  })
-  await page.locator('input[type=file]').first().setInputFiles({
-    name: 'scan.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(png),
-  })
-  await expect(page.locator('.grid-item')).toHaveCount(1)
+for (const [name, turn] of [
+  ['reads a scanned page and makes it searchable', 0],
+  ['reads a scan that lies on its side', 90],
+  ['reads a scan that is upside down', 180],
+] as const) {
+  test(name, async ({ page }) => {
+    test.setTimeout(120_000)
+    await page.goto('/')
+    // A picture of text: nothing in the file to search until it is read.
+    const png = await page.evaluate(async (turn) => {
+      const canvas = document.createElement('canvas')
+      canvas.width = turn % 180 === 0 ? 1200 : 500
+      canvas.height = turn % 180 === 0 ? 500 : 1200
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.translate(canvas.width / 2, canvas.height / 2)
+      ctx.rotate((turn * Math.PI) / 180)
+      ctx.translate(-600, -250)
+      ctx.fillStyle = '#000'
+      ctx.font = '64px Arial'
+      ctx.fillText('Invoice number 48213', 80, 200)
+      const blob = await new Promise<Blob>((done) => canvas.toBlob((b) => done(b!), 'image/png'))
+      return Array.from(new Uint8Array(await blob.arrayBuffer()))
+    }, turn)
+    await page.locator('input[type=file]').first().setInputFiles({
+      name: 'scan.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(png),
+    })
+    await expect(page.locator('.grid-item')).toHaveCount(1)
 
-  await page.getByText('Arrange').click()
-  await page.getByRole('button', { name: /Make scans searchable/ }).click()
-  await expect(page.getByText('Pages with no text: 1')).toBeVisible()
-  await page.getByRole('button', { name: 'Read pages' }).click()
-  await expect(page.getByText('Pages that are now searchable: 1.')).toBeVisible({ timeout: 90_000 })
-  await page.getByRole('button', { name: 'Close' }).click()
+    await page.getByText('Arrange').click()
+    await page.getByRole('button', { name: /Make scans searchable/ }).click()
+    await expect(page.getByText('Pages with no text: 1')).toBeVisible()
+    await page.getByRole('button', { name: 'Read pages' }).click()
+    await expect(page.getByText('Pages that are now searchable: 1.')).toBeVisible({ timeout: 90_000 })
+    await page.getByRole('button', { name: 'Close' }).click()
 
-  await page.getByRole('button', { name: 'Find', exact: true }).click()
-  await page.getByLabel('Find text in the pages').fill('invoice')
-  await expect(page.locator('.grid-item.is-match')).toHaveCount(1)
-})
+    await page.getByRole('button', { name: 'Find', exact: true }).click()
+    await page.getByLabel('Find text in the pages').fill('invoice')
+    await expect(page.locator('.grid-item.is-match')).toHaveCount(1)
+  })
+}
 
 test('still opens a PDF with the network gone', async ({ page, context }) => {
   await page.goto('/')
