@@ -16,9 +16,8 @@ type Props = {
   onMatch: (by: 1 | -1) => void
   onRotate: (by: 90 | -90) => void
   onClose: () => void
-  // The options of the tool in use, and a warning about the text typed.
+  // The options of the tool in use.
   children?: ReactNode
-  warning?: string
 }
 
 // The top of the full size view: where you are, how to move, which tool is in
@@ -35,7 +34,6 @@ export function ViewerBar({
   onRotate,
   onClose,
   children,
-  warning,
 }: Props) {
   const { t } = useTranslation()
 
@@ -131,11 +129,6 @@ export function ViewerBar({
 
         {children}
 
-        {warning && (
-          <p className="viewer-warning" role="alert">
-            {warning}
-          </p>
-        )}
       </div>
     </header>
   )

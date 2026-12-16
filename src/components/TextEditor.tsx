@@ -14,7 +14,6 @@ type Props = {
   // Screen pixels per point.
   fit: number
   text: string
-  invalid: boolean
   onChange: (text: string) => void
   onCommit: () => void
   onCancel: () => void
@@ -30,7 +29,6 @@ export function TextEditor({
   color,
   fit,
   text,
-  invalid,
   onChange,
   onCommit,
   onCancel,
@@ -52,7 +50,7 @@ export function TextEditor({
   return (
     <textarea
       ref={box}
-      className={invalid ? 'text-editor text-editor--invalid' : 'text-editor'}
+      className="text-editor"
       style={{
         left: `${left}%`,
         top: `${top}%`,

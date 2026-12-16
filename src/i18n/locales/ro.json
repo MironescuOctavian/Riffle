@@ -175,7 +175,6 @@
     "matches": "rezultate: {{count}}",
     "failed": "Această pagină nu a putut fi desenată.",
     "textLabel": "Text de adăugat pe pagină",
-    "badCharacters": "Fonturile nu pot desena {{characters}}. Literele latine, inclusiv cele românești, funcționează; chirilicele și grecești nu.",
     "modes": {
       "select": "Selectează",
       "text": "Text",
@@ -301,7 +300,6 @@
     "stamp": "Ștampilează text pe fiecare pagină",
     "text": "Text",
     "watermarkPlaceholder": "CONFIDENȚIAL",
-    "badCharacters": "Fonturile nu pot desena {{characters}}. Literele latine, inclusiv cele românești, funcționează. Chirilica, greaca și alte scrieri nu.",
     "strength": "Intensitate",
     "diagonal": "În diagonală",
     "details": "Detalii despre fișier",

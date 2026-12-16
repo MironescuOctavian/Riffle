@@ -261,3 +261,14 @@ test('can leave nothing outside a crop in the file', async ({ page }) => {
   await page.getByRole('button', { name: 'Apply' }).click()
   expect(await textOf(await download(page))).not.toMatch(fonts)
 })
+
+test('stamps a watermark in a script the fonts do not have', async ({ page }) => {
+  await open(page, await makePdf(['one', 'two']))
+  await page.getByRole('button', { name: 'Document…' }).click()
+  await page.getByLabel('Stamp text on every page').check()
+  await page.getByPlaceholder('CONFIDENTIAL').fill('Секретно 机密 سري')
+  await page.getByRole('button', { name: 'Apply' }).click()
+
+  const out = await PDFDocument.load(await download(page))
+  for (const sheet of out.getPages()) expect(sheet.node.Resources()?.toString()).toMatch(/\/XObject <<\s*\//)
+})

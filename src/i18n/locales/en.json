@@ -175,7 +175,6 @@
     "matches": "matches: {{count}}",
     "failed": "Could not draw this page.",
     "textLabel": "Text to add to the page",
-    "badCharacters": "The fonts cannot draw {{characters}}. Latin letters, Romanian ones included, work; Cyrillic and Greek do not.",
     "modes": {
       "select": "Select",
       "text": "Text",
@@ -301,7 +300,6 @@
     "stamp": "Stamp text on every page",
     "text": "Text",
     "watermarkPlaceholder": "CONFIDENTIAL",
-    "badCharacters": "The fonts cannot draw {{characters}}. Latin letters, Romanian ones included, work. Cyrillic, Greek and other scripts do not.",
     "strength": "Strength",
     "diagonal": "Run it diagonally",
     "details": "File details",

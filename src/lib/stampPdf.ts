@@ -6,7 +6,6 @@ import {
   numberOrigin,
   pageLabel,
   toPageSpace,
-  unsupportedCharacters,
   watermarkFontSize,
   watermarkText,
   type ExportOptions,
@@ -38,11 +37,6 @@ export async function applyOptions(
   const mark = watermarkText(options)
   const pages = doc.getPages()
   const position = where ?? { first: 0, total: pages.length }
-
-  const bad = unsupportedCharacters(mark)
-  if (bad.length > 0) {
-    throw new Error(`These characters cannot be drawn: ${bad.join(' ')}`)
-  }
 
   if (numbers.enabled) {
     // Numbers are only digits and plain words, which Helvetica always has.
@@ -96,7 +90,7 @@ export async function applyOptions(
         y: height / 2 - (textWidth / 2) * Math.sin(rad) - ((size * CAP_HEIGHT) / 2) * Math.cos(rad),
       }
       const spot = toPageSpace(box, turn, start, angle)
-      face.draw(page, mark, {
+      await face.draw(page, mark, {
         x: spot.x,
         y: spot.y,
         size,

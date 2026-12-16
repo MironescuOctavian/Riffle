@@ -175,7 +175,6 @@
     "matches": "匹配：{{count}}",
     "failed": "无法绘制此页面。",
     "textLabel": "要添加到页面的文字",
-    "badCharacters": "字体无法绘制 {{characters}}。拉丁字母（包括罗马尼亚语）可以使用；西里尔字母和希腊字母不行。",
     "modes": {
       "select": "选择",
       "text": "文字",
@@ -301,7 +300,6 @@
     "stamp": "在每页上加盖文字",
     "text": "文字",
     "watermarkPlaceholder": "机密",
-    "badCharacters": "字体无法绘制 {{characters}}。拉丁字母（包括罗马尼亚语）可以使用。西里尔字母、希腊字母及其他文字不行。",
     "strength": "浓淡",
     "diagonal": "斜向排列",
     "details": "文件信息",

@@ -13,7 +13,6 @@ import {
   numberOrigin,
   pageLabel,
   toPageSpace,
-  unsupportedCharacters,
   watermarkFontSize,
   type ExportOptions,
 } from './stamp'
@@ -139,20 +138,6 @@ describe('watermarkFontSize', () => {
   })
 })
 
-describe('unsupportedCharacters', () => {
-  it('accepts plain text, Latin-1 accents and the Windows punctuation', () => {
-    expect(unsupportedCharacters('Confidential 2026 – draft “v2” é ü â î €')).toEqual([])
-  })
-
-  it('accepts Romanian and other Latin alphabets, which Noto Sans covers', () => {
-    expect(unsupportedCharacters('Confidențial ț ă ș Șoseaua Łódź Ünlü')).toEqual([])
-  })
-
-  it('names what cannot be drawn, once each', () => {
-    expect(unsupportedCharacters('Привет Привет 你好 ✓')).toEqual(['П', 'р', 'и', 'в', 'е', 'т', '你', '好', '✓'])
-  })
-})
-
 describe('activeCount', () => {
   it('counts the features that will change the file', () => {
     expect(activeCount(DEFAULT_OPTIONS)).toBe(0)
@@ -254,16 +239,6 @@ describe('applyOptions', () => {
     expect(angles[1]).toBeCloseTo(90)
     expect(Math.abs(angles[2])).toBeCloseTo(180)
     expect(angles[3]).toBeCloseTo(-90)
-  })
-
-  it('refuses text the font cannot draw instead of writing garbage', async () => {
-    const doc = await make(1)
-    await expect(
-      applyOptions(
-        doc,
-        options({ watermark: { ...DEFAULT_OPTIONS.watermark, enabled: true, text: 'Подпись' } }),
-      ),
-    ).rejects.toThrow('П')
   })
 
   it('writes the properties, ignoring blank ones', async () => {

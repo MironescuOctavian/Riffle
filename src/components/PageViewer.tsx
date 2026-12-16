@@ -16,7 +16,6 @@ import {
   isTiny,
   moveMark,
   thinStroke,
-  unsupportedInMarks,
   type Point,
 } from '../lib/marks'
 import { measureLine, paintMarks } from '../lib/pageView'
@@ -184,16 +183,10 @@ function ViewerDialog({ page, index, total }: Props) {
     return el && layout ? pointOnPage(layout, el.getBoundingClientRect(), e) : null
   }
 
-  const unsupported = (text: string) =>
-    unsupportedInMarks([{ id: '', kind: 'text', x: 0, y: 0, text, size: 1, color: '' }])
-  const badCharacters = activeEdit ? unsupported(activeEdit.text) : []
-
-  // Finishes the text being typed. Returns false if it has to stay open
-  // because of characters the PDF font cannot draw.
-  function commitEdit(): boolean {
-    if (!activeEdit) return true
+  // Finishes the text being typed.
+  function commitEdit() {
+    if (!activeEdit) return
     const text = activeEdit.text.replace(/\s+$/, '')
-    if (unsupported(text).length > 0) return false
 
     setEdit(null)
     if (activeEdit.markId) {
@@ -220,7 +213,6 @@ function ViewerDialog({ page, index, total }: Props) {
       put([...marks, mark])
       setSelectedId(mark.id)
     }
-    return true
   }
 
   function startEdit(mark: TextMark) {
@@ -242,7 +234,7 @@ function ViewerDialog({ page, index, total }: Props) {
     if (!p) return
 
     // Clicking away from text that is being typed finishes it first.
-    if (activeEdit && !commitEdit()) return
+    commitEdit()
 
     if (mode === 'draw') {
       e.preventDefault()
@@ -458,7 +450,7 @@ function ViewerDialog({ page, index, total }: Props) {
   /* ---- Moving between pages and tools ---- */
 
   function go(to: number) {
-    if (!commitEdit()) return
+    commitEdit()
     const target = usePages.getState().pages[to]
     if (target) useViewer.getState().open(target.id)
   }
@@ -469,7 +461,8 @@ function ViewerDialog({ page, index, total }: Props) {
   const matchingIds = allPages.filter((p) => allHits.has(pageKey(p))).map((p) => p.id)
 
   function jumpToMatch(by: 1 | -1) {
-    if (matchingIds.length === 0 || !commitEdit()) return
+    if (matchingIds.length === 0) return
+    commitEdit()
     const at = matchingIds.indexOf(page.id)
     const next =
       at === -1 ? (by === 1 ? 0 : matchingIds.length - 1) : (at + by + matchingIds.length) % matchingIds.length
@@ -477,7 +470,7 @@ function ViewerDialog({ page, index, total }: Props) {
   }
 
   function chooseMode(next: Mode) {
-    if (!commitEdit()) return
+    commitEdit()
     onFrameCancel()
     if (next !== 'select') setSelectedId(null)
     setMode(next)
@@ -560,11 +553,6 @@ function ViewerDialog({ page, index, total }: Props) {
           onMatch={jumpToMatch}
           onRotate={(by) => usePages.getState().rotate([page.id], by)}
           onClose={() => dialog.current?.close()}
-          warning={
-            badCharacters.length > 0
-              ? t('viewer.badCharacters', { characters: badCharacters.join(' ') })
-              : undefined
-          }
         >
           {cropping && (
             <CropActions
@@ -681,7 +669,6 @@ function ViewerDialog({ page, index, total }: Props) {
                 color={activeEdit.color}
                 fit={layout.fit}
                 text={activeEdit.text}
-                invalid={badCharacters.length > 0}
                 onChange={(text) => setEdit({ ...activeEdit, text })}
                 onCommit={commitEdit}
                 onCancel={() => setEdit(null)}

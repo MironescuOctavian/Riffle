@@ -175,7 +175,6 @@
     "matches": "resultados: {{count}}",
     "failed": "Não foi possível desenhar esta página.",
     "textLabel": "Texto a adicionar à página",
-    "badCharacters": "As fontes não conseguem desenhar {{characters}}. Letras latinas, incluindo as romenas, funcionam; cirílico e grego não.",
     "modes": {
       "select": "Selecionar",
       "text": "Texto",
@@ -301,7 +300,6 @@
     "stamp": "Carimbar texto em cada página",
     "text": "Texto",
     "watermarkPlaceholder": "CONFIDENCIAL",
-    "badCharacters": "As fontes não conseguem desenhar {{characters}}. Letras latinas, incluindo as romenas, funcionam. Cirílico, grego e outras escritas não.",
     "strength": "Intensidade",
     "diagonal": "Na diagonal",
     "details": "Dados do arquivo",

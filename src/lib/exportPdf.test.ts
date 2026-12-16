@@ -390,12 +390,6 @@ describe('marks', () => {
     expect(Number(m![2])).toBeCloseTo(1)
   })
 
-  it('refuses text no bundled font can draw', async () => {
-    const a = await makeSource('a', 'a.pdf', [300])
-    const bad = { ...note, text: 'Подпись' }
-    await expect(exportPdf([{ ...item('a', 0), marks: [bad] }], { a })).rejects.toThrow('П')
-  })
-
   it('draws Romanian text with an embedded font', async () => {
     setFontLoader(async (name) => readFileSync(new URL(`../../node_modules/@fontsource/noto-sans/files/noto-sans-${name}-normal.woff`, import.meta.url)))
     try {

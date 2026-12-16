@@ -5,7 +5,6 @@ import { drawPreview, readProperties } from '../lib/previewPage'
 import {
   DEFAULT_OPTIONS,
   hasProperties,
-  unsupportedCharacters,
   type ExportOptions,
   type NumberFormat,
   type NumberPosition,
@@ -49,8 +48,7 @@ export function DocumentDialog({ open, onClose }: Props) {
 
   const { numbers, watermark, properties, password, compress, removeCropped } = draft
   const startValid = /^\d+$/.test(startText) && Number(startText) <= MAX_START
-  const badCharacters = watermark.enabled ? unsupportedCharacters(watermark.text) : []
-  const valid = startValid && badCharacters.length === 0
+  const valid = startValid
 
   const patchNumbers = (patch: Partial<ExportOptions['numbers']>) =>
     setDraft((d) => ({ ...d, numbers: { ...d.numbers, ...patch } }))
@@ -195,15 +193,9 @@ export function DocumentDialog({ open, onClose }: Props) {
                   maxLength={60}
                   value={watermark.text}
                   disabled={!watermark.enabled}
-                  aria-invalid={badCharacters.length > 0}
                   onChange={(e) => patchWatermark({ text: e.target.value })}
                 />
               </label>
-              {badCharacters.length > 0 && (
-                <p className="field-note field-note--error" role="alert">
-                  {t('document.badCharacters', { characters: badCharacters.join(' ') })}
-                </p>
-              )}
               <label className="labelled">
                 <span>
                   {t('document.strength')} <output>{Math.round(watermark.opacity * 100)}%</output>
@@ -354,7 +346,7 @@ function Preview({ options, valid }: { options: ExportOptions; valid: boolean })
 
   useEffect(() => {
     const page = pages[index]
-    // Keep the last good preview while the text is not valid.
+    // Keep the last good preview while the number is not valid.
     if (!page || !valid) return
 
     let cancelled = false

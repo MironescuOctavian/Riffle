@@ -1,9 +1,9 @@
 import fontkit from '@pdf-lib/fontkit'
 import { readFileSync } from 'node:fs'
 import { PDFDocument, degrees, rgb } from 'pdf-lib'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { NOTO_RANGES, inNoto } from './fontCoverage'
-import { createFaces, type FontFile } from './pdfFonts'
+import { createFaces, setPainter, type FontFile } from './pdfFonts'
 import { DEFAULT_OPTIONS } from './stamp'
 import { applyOptions } from './stampPdf'
 
@@ -97,16 +97,29 @@ describe('a Romanian watermark', () => {
     expect(names(await doc.save({ useObjectStreams: false }))).toContain('NotoSans')
   })
 
-  it('still rejects letters no bundled font has', async () => {
+  it('draws other scripts as a picture, stored once', async () => {
     const doc = await PDFDocument.create()
     doc.addPage([400, 300])
-    await expect(
-      applyOptions(
+    doc.addPage([400, 300])
+    const paint = vi.fn(async () => ({ png: PNG, width: 4, height: 1.2, left: 0.1, bottom: 0.3 }))
+    setPainter({ measure: () => 3.5, paint })
+    try {
+      await applyOptions(
         doc,
         { ...DEFAULT_OPTIONS, watermark: { ...DEFAULT_OPTIONS.watermark, enabled: true, text: 'Привет' } },
         undefined,
         createFaces(doc, load),
-      ),
-    ).rejects.toThrow(/cannot be drawn/)
+      )
+    } finally {
+      setPainter(undefined)
+    }
+    expect(paint).toHaveBeenCalledExactlyOnceWith('Привет', true, 'rgb(128 128 128)')
+    expect(names(await doc.save({ useObjectStreams: false }))).toContain('/Subtype /Image')
   })
 })
+
+// A 1x1 PNG.
+const PNG = Uint8Array.from(
+  atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=='),
+  (c) => c.charCodeAt(0),
+)

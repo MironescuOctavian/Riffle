@@ -1,5 +1,4 @@
 import type { Level } from './compress'
-import { inNoto } from './fontCoverage'
 
 export type NumberPosition =
   | 'top-left'
@@ -82,8 +81,7 @@ export function activeCount(options: ExportOptions): number {
 /* ---- Text the fonts can draw ---- */
 
 // The standard PDF fonts only cover the Windows-1252 character set. Text with
-// anything else is drawn with the bundled Noto Sans (see pdfFonts.ts), which
-// adds the rest of the Latin alphabets, Romanian among them.
+// anything else is drawn another way, see pdfFonts.ts.
 const CP1252_EXTRAS = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'
 
 /** Can the standard PDF font draw it? Text made only of these needs no embedded font. */
@@ -92,15 +90,6 @@ export function isStandard(char: string): boolean {
   return (
     (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || CP1252_EXTRAS.includes(char)
   )
-}
-
-function isDrawable(char: string): boolean {
-  return isStandard(char) || inNoto(char.codePointAt(0)!)
-}
-
-/** Characters in the text that the font cannot draw, without repeats. */
-export function unsupportedCharacters(text: string): string[] {
-  return [...new Set([...text].filter((c) => !isDrawable(c)))]
 }
 
 /* ---- Geometry ---- */

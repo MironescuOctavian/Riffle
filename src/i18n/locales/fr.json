@@ -175,7 +175,6 @@
     "matches": "résultats : {{count}}",
     "failed": "Impossible d’afficher cette page.",
     "textLabel": "Texte à ajouter à la page",
-    "badCharacters": "Les polices ne peuvent pas dessiner {{characters}}. Les lettres latines, roumaines comprises, fonctionnent ; le cyrillique et le grec non.",
     "modes": {
       "select": "Sélection",
       "text": "Texte",
@@ -301,7 +300,6 @@
     "stamp": "Imprimer un texte sur chaque page",
     "text": "Texte",
     "watermarkPlaceholder": "CONFIDENTIEL",
-    "badCharacters": "Les polices ne peuvent pas dessiner {{characters}}. Les lettres latines, roumaines comprises, fonctionnent. Le cyrillique, le grec et d’autres écritures non.",
     "strength": "Intensité",
     "diagonal": "En diagonale",
     "details": "Informations du fichier",

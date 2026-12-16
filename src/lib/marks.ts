@@ -1,5 +1,4 @@
 import type { DrawMark, Mark, ShapeMark, SignMark, TextMark } from '../store/types'
-import { unsupportedCharacters } from './stamp'
 
 export type Point = [number, number]
 
@@ -251,10 +250,3 @@ export function arrowHead(mark: ShapeMark, page: PageSize): [Point, Point] {
 export const isBlank = (mark: Mark) => mark.kind === 'text' && mark.text.trim() === ''
 
 export const isDrawMark = (mark: Mark): mark is DrawMark => mark.kind === 'draw'
-
-/** Characters in the text marks that the PDF font cannot draw. */
-export function unsupportedInMarks(marks: Mark[]): string[] {
-  // Line breaks split the text into lines and are never drawn themselves.
-  const text = marks.flatMap((m) => (m.kind === 'text' ? [m.text] : [])).join('')
-  return unsupportedCharacters(text.replace(/\n/g, ''))
-}

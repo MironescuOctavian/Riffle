@@ -7,7 +7,6 @@ import {
   parseColor,
   plainMarks,
   textLines,
-  unsupportedInMarks,
 } from './marks'
 import type { Faces } from './pdfFonts'
 import { toPageSpace, type Box } from './stamp'
@@ -25,9 +24,6 @@ export async function drawMarks(
   frame: { box: Box; rotation: number },
   faces: Faces,
 ) {
-  const bad = unsupportedInMarks(marks)
-  if (bad.length > 0) throw new Error(`These characters cannot be drawn: ${bad.join(' ')}`)
-
   const { box, rotation } = frame
   const sideways = rotation % 180 !== 0
   const width = sideways ? box.height : box.width
@@ -45,18 +41,18 @@ export async function drawMarks(
 
     if (mark.kind === 'text') {
       if (mark.text.trim() === '') continue
-      const face = await faces.forText(mark.text)
-      textLines(mark.text).forEach((line, i) => {
-        if (line === '') return
+      for (const [i, line] of textLines(mark.text).entries()) {
+        if (line === '') continue
+        const face = await faces.forText(line)
         const spot = place(mark.x, mark.y, (BASELINE + i * LINE_HEIGHT) * mark.size)
-        face.draw(page, line, {
+        await face.draw(page, line, {
           x: spot.x,
           y: spot.y,
           size: mark.size,
           color,
           rotate: degrees(spot.angle),
         })
-      })
+      }
       continue
     }
 

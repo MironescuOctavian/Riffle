@@ -175,7 +175,6 @@
     "matches": "Treffer: {{count}}",
     "failed": "Diese Seite konnte nicht dargestellt werden.",
     "textLabel": "Text, der der Seite hinzugefügt wird",
-    "badCharacters": "Die Schriften können {{characters}} nicht darstellen. Lateinische Buchstaben, auch rumänische, funktionieren; kyrillische und griechische nicht.",
     "modes": {
       "select": "Auswählen",
       "text": "Text",
@@ -301,7 +300,6 @@
     "stamp": "Text auf jede Seite stempeln",
     "text": "Text",
     "watermarkPlaceholder": "VERTRAULICH",
-    "badCharacters": "Die Schriften können {{characters}} nicht darstellen. Lateinische Buchstaben, auch rumänische, funktionieren. Kyrillisch, Griechisch und andere Schriften nicht.",
     "strength": "Stärke",
     "diagonal": "Diagonal anordnen",
     "details": "Dateiangaben",

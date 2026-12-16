@@ -175,7 +175,6 @@
     "matches": "coincidencias: {{count}}",
     "failed": "No se pudo dibujar esta página.",
     "textLabel": "Texto que añadir a la página",
-    "badCharacters": "Las fuentes no pueden dibujar {{characters}}. Las letras latinas, incluidas las rumanas, funcionan; el cirílico y el griego no.",
     "modes": {
       "select": "Seleccionar",
       "text": "Texto",
@@ -301,7 +300,6 @@
     "stamp": "Estampar texto en cada página",
     "text": "Texto",
     "watermarkPlaceholder": "CONFIDENCIAL",
-    "badCharacters": "Las fuentes no pueden dibujar {{characters}}. Las letras latinas, incluidas las rumanas, funcionan. El cirílico, el griego y otras escrituras no.",
     "strength": "Intensidad",
     "diagonal": "En diagonal",
     "details": "Datos del archivo",
