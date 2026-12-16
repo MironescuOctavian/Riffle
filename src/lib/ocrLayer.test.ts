@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { addTextLayer, toPageSpace, unturn } from './ocrLayer'
 
 const frame = { x: 10, y: 20, width: 300, height: 200 }
-const hex = (text: string) =>
-  [...text].map((c) => c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')).join('')
+// Two bytes a letter, as the text layer writes them.
+const hex = (text: string) => [...text].map((c) => c.charCodeAt(0).toString(16).padStart(4, '0')).join('')
 
 async function scan(rotation = 0) {
   const doc = await PDFDocument.create()
@@ -47,8 +47,10 @@ describe('addTextLayer', () => {
   it('writes each word as invisible text followed by a space', async () => {
     const out = await addTextLayer(await scan(), [{ pageIndex: 0, words: [hello] }])
     const { text, objects } = await content(out)
-    expect(text).toContain(hex('Hello '))
-    expect(objects).toContain('/ca 0')
+    expect(text).toContain(`<${hex('Hello ')}> Tj`)
+    // Render mode 3 draws nothing.
+    expect(text).toContain('3 Tr')
+    expect(objects).toContain('/ToUnicode')
   })
 
   it('leaves pages without words alone and keeps the page count', async () => {
@@ -57,17 +59,22 @@ describe('addTextLayer', () => {
     expect((await content(out)).text).not.toContain('Tj')
   })
 
-  it('writes Romanian letters too', async () => {
-    const { setFontLoader } = await import('./pdfFonts')
-    const { readFileSync } = await import('node:fs')
-    const dir = new URL('../../node_modules/@fontsource/noto-sans/files/', import.meta.url)
-    setFontLoader(async (file) => readFileSync(new URL(`noto-sans-${file}-normal.woff`, dir)))
-    try {
-      const out = await addTextLayer(await scan(), [{ pageIndex: 0, words: [{ ...hello, text: 'ștefan' }] }])
-      expect((await content(out)).text).toContain('Tj')
-    } finally {
-      setFontLoader(undefined)
-    }
+  it('writes any script without carrying a font', async () => {
+    const words = ['ștefan', 'Привет', '发票'].map((text) => ({ ...hello, text }))
+    const out = await addTextLayer(await scan(), [{ pageIndex: 0, words }])
+    const { text, objects } = await content(out)
+    for (const word of words) expect(text).toContain(hex(word.text))
+    expect(objects).not.toContain('/FontFile')
+  })
+
+  it('puts no space after Chinese characters', async () => {
+    const out = await addTextLayer(await scan(), [{ pageIndex: 0, words: [{ ...hello, text: '发' }] }])
+    expect((await content(out)).text).toContain(`<${hex('发')}> Tj`)
+  })
+
+  it('writes right-to-left words last letter first', async () => {
+    const out = await addTextLayer(await scan(), [{ pageIndex: 0, words: [{ ...hello, text: 'אבג' }] }])
+    expect((await content(out)).text).toContain(hex('גבא '))
   })
 
   it('skips boxes with no size', async () => {
