@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle: edita, firma y reorganiza PDF en tu navegador",
-    "description": "Reordena, une, divide, recorta, anota, oculta y firma páginas PDF en tu navegador. Los archivos nunca salen de tu dispositivo."
+    "description": "Reordena, une, divide, recorta, censura, firma, busca, reduce y protege PDF con contraseña en tu navegador. Los archivos no salen de tu dispositivo."
   },
   "common": {
     "cancel": "Cancelar",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "Herramientas PDF · Se ejecuta en tu navegador",
     "title": "Edita, firma y oculta datos en <accent>PDF.</accent>",
-    "lede": "Reordena, une y divide páginas. Anótalas, fírmalas, tacha lo que no debe verse y busca en ellas, incluso en escaneos. No se sube nada: cada paso ocurre en tu dispositivo.",
+    "lede": "Reordena, une y divide páginas, márcalas y fírmalas, tapa lo que no debe verse y busca en escaneos. Reduce el resultado o ponle contraseña. Nada se sube: todo ocurre en tu dispositivo.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG o GIF · todos los archivos que quieras",
     "points": {
       "private": "No se sube nada",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Buscar y escanear",
-      "text": "Busca en el texto de todas las páginas a la vez. Los escaneos reciben una capa de texto de un lector que funciona en tu dispositivo."
+      "text": "Busca en el texto de todas las páginas a la vez. Los escaneos, incluso girados, reciben una capa de texto de un lector que funciona en tu dispositivo, en diez idiomas."
     },
     "redact": {
       "title": "Ocultar datos",
-      "text": "Tacha nombres, números o zonas enteras. La página se aplana al descargar, así que el texto bajo el recuadro desaparece de verdad."
+      "text": "Tapa nombres, números o zonas enteras. Al descargar, la página se convierte en imagen, así que el texto bajo el recuadro desaparece de verdad. También se pueden eliminar los bordes recortados."
     },
     "combine": {
       "title": "Combinar y terminar",
-      "text": "Une PDF, convierte fotos en páginas, divide en un ZIP, exporta imágenes, reduce archivos grandes y añade números de página, marca de agua o contraseña."
+      "text": "Une PDF, convierte fotos y dibujos en páginas, divide en un ZIP, exporta imágenes y añade números de página, marca de agua y datos del archivo."
+    },
+    "shrink": {
+      "title": "Hazlo más pequeño",
+      "text": "Los escaneos y fotos pesados se reducen al descargar. El texto queda igual de nítido."
+    },
+    "protect": {
+      "title": "Contraseñas",
+      "text": "Abre un PDF protegido con su contraseña o pon una al archivo que descargas."
+    },
+    "anywhere": {
+      "title": "Listo en cualquier parte",
+      "text": "Funciona sin conexión, se instala como una app, guarda tu trabajo si cierras la pestaña y habla diez idiomas."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Descarga el resultado",
-      "text": "Un PDF, un ZIP con partes o un conjunto de imágenes, creado en tu dispositivo en un momento."
+      "text": "Un PDF, más pequeño o con contraseña si quieres, un ZIP de partes o un conjunto de imágenes."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Eliminar las páginas seleccionadas",
     "clear": "Borrar la selección",
     "move": "Mover una página"
+  },
+  "demo": {
+    "invoice": "Factura",
+    "billedTo": "Cliente",
+    "item": "Concepto",
+    "amount": "Importe",
+    "design": "Diseño",
+    "hosting": "Alojamiento, 12 meses",
+    "photos": "Fotografía",
+    "total": "Total",
+    "payTo": "Pagar a",
+    "signature": "Firma",
+    "thanks": "Gracias,"
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle: edit, sign and rearrange PDFs in your browser",
-    "description": "Reorder, merge, split, crop, mark up, redact and sign PDF pages in your browser. Files never leave your device."
+    "description": "Reorder, merge, split, crop, redact, sign, search, shrink and password-protect PDFs in your browser. Files never leave your device."
   },
   "common": {
     "cancel": "Cancel",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "PDF toolkit · Runs in your browser",
     "title": "Edit, sign and redact <accent>PDFs.</accent>",
-    "lede": "Reorder, merge and split pages. Mark them up, sign them, black out what must not be seen and search them, scans included. Nothing is uploaded: every step happens on your device.",
+    "lede": "Reorder, merge and split pages, mark them up and sign them, black out what must not be seen and search scans. Shrink the result or lock it with a password. Nothing is uploaded: it all happens on your device.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG or GIF · as many files as you like",
     "points": {
       "private": "Nothing is uploaded",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Search and scan",
-      "text": "Search the text of every page at once. Scans get a text layer from a reader that runs on your device."
+      "text": "Search the text of every page at once. Scans, sideways ones too, get a text layer from a reader that runs on your device, in ten languages."
     },
     "redact": {
       "title": "Redact",
-      "text": "Black out names, numbers or whole areas. The page is flattened on download, so the text under the box is really gone."
+      "text": "Black out names, numbers or whole areas. The page is flattened on download, so the text under the box is really gone. Cropped-off edges can be removed too."
     },
     "combine": {
       "title": "Combine and finish",
-      "text": "Merge PDFs, turn photos into pages, split into a ZIP, export images, shrink large files and add page numbers, a watermark or a password."
+      "text": "Merge PDFs, turn photos and drawings into pages, split into a ZIP, export images, and add page numbers, a watermark and file details."
+    },
+    "shrink": {
+      "title": "Make it smaller",
+      "text": "Heavy scans and photos are scaled down when you download. Text stays as sharp as before."
+    },
+    "protect": {
+      "title": "Passwords",
+      "text": "Open a protected PDF with its password, or set one on the file you download."
+    },
+    "anywhere": {
+      "title": "Ready anywhere",
+      "text": "Works offline, installs like an app, keeps your work if the tab closes and speaks ten languages."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Download the result",
-      "text": "One PDF, a ZIP of parts or a set of images, built on your device in a moment."
+      "text": "One PDF, smaller or password protected if you like, a ZIP of parts or a set of images."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Delete the selected pages",
     "clear": "Clear the selection",
     "move": "Move a page"
+  },
+  "demo": {
+    "invoice": "Invoice",
+    "billedTo": "Billed to",
+    "item": "Item",
+    "amount": "Amount",
+    "design": "Design work",
+    "hosting": "Hosting, 12 months",
+    "photos": "Photography",
+    "total": "Total",
+    "payTo": "Pay to",
+    "signature": "Signature",
+    "thanks": "Thank you,"
   }
 }

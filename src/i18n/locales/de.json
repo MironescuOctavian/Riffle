@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle: PDFs im Browser bearbeiten, unterschreiben und neu ordnen",
-    "description": "Seiten sortieren, zusammenfügen, teilen, zuschneiden, markieren, schwärzen und unterschreiben, direkt im Browser. Dateien verlassen nie dein Gerät."
+    "description": "PDFs im Browser ordnen, zusammenfügen, teilen, zuschneiden, schwärzen, unterschreiben, durchsuchen, verkleinern und schützen. Dateien bleiben auf deinem Gerät."
   },
   "common": {
     "cancel": "Abbrechen",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "PDF-Werkzeuge · Läuft in deinem Browser",
     "title": "<accent>PDFs</accent> bearbeiten, unterschreiben und schwärzen.",
-    "lede": "Seiten sortieren, zusammenfügen und teilen. Sie markieren, unterschreiben, Vertrauliches schwärzen und durchsuchen, auch Scans. Nichts wird hochgeladen: Jeder Schritt passiert auf deinem Gerät.",
+    "lede": "Seiten ordnen, zusammenfügen und teilen, markieren und unterschreiben, Vertrauliches schwärzen und Scans durchsuchen. Das Ergebnis verkleinern oder mit Passwort schützen. Nichts wird hochgeladen: alles passiert auf deinem Gerät.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG oder GIF · so viele Dateien, wie du willst",
     "points": {
       "private": "Nichts wird hochgeladen",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Suchen und scannen",
-      "text": "Durchsuche den Text aller Seiten auf einmal. Scans bekommen eine Textebene von einer Erkennung, die auf deinem Gerät läuft."
+      "text": "Durchsuche den Text aller Seiten auf einmal. Scans, auch gedrehte, bekommen eine Textebene von einer Erkennung, die auf deinem Gerät läuft, in zehn Sprachen."
     },
     "redact": {
       "title": "Schwärzen",
-      "text": "Namen, Nummern oder ganze Bereiche schwärzen. Die Seite wird beim Download abgeflacht, der Text unter dem Kasten ist also wirklich weg."
+      "text": "Schwärze Namen, Zahlen oder ganze Bereiche. Beim Herunterladen wird die Seite zum Bild, der Text unter dem Kasten ist also wirklich weg. Auch abgeschnittene Ränder lassen sich entfernen."
     },
     "combine": {
       "title": "Kombinieren und abschließen",
-      "text": "PDFs zusammenfügen, Fotos zu Seiten machen, in ein ZIP aufteilen, als Bilder exportieren, große Dateien verkleinern und Seitenzahlen, Wasserzeichen oder Passwort hinzufügen."
+      "text": "PDFs zusammenfügen, Fotos und Zeichnungen zu Seiten machen, in ein ZIP aufteilen, als Bilder exportieren und Seitenzahlen, Wasserzeichen und Dateiangaben hinzufügen."
+    },
+    "shrink": {
+      "title": "Kleiner machen",
+      "text": "Große Scans und Fotos werden beim Herunterladen verkleinert. Text bleibt genauso scharf."
+    },
+    "protect": {
+      "title": "Passwörter",
+      "text": "Öffne ein geschütztes PDF mit seinem Passwort oder setze eines für die heruntergeladene Datei."
+    },
+    "anywhere": {
+      "title": "Überall bereit",
+      "text": "Funktioniert offline, lässt sich wie eine App installieren, behält deine Arbeit, wenn der Tab zugeht, und spricht zehn Sprachen."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Ergebnis herunterladen",
-      "text": "Ein PDF, ein ZIP aus Teilen oder eine Reihe von Bildern, in einem Moment auf deinem Gerät erstellt."
+      "text": "Ein PDF, auf Wunsch kleiner oder mit Passwort, ein ZIP mit Teilen oder eine Reihe von Bildern."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Ausgewählte Seiten löschen",
     "clear": "Auswahl aufheben",
     "move": "Eine Seite verschieben"
+  },
+  "demo": {
+    "invoice": "Rechnung",
+    "billedTo": "An",
+    "item": "Posten",
+    "amount": "Betrag",
+    "design": "Gestaltung",
+    "hosting": "Hosting, 12 Monate",
+    "photos": "Fotografie",
+    "total": "Summe",
+    "payTo": "Zahlbar an",
+    "signature": "Unterschrift",
+    "thanks": "Danke,"
   }
 }

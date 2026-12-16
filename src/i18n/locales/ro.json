@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle: editează, semnează și reorganizează PDF-uri în browser",
-    "description": "Reordonează, îmbină, împarte, decupează, adnotează, acoperă și semnează pagini PDF în browser. Fișierele nu pleacă niciodată de pe dispozitivul tău."
+    "description": "Reordonează, unește, împarte, decupează, cenzurează, semnează, caută, micșorează și protejează PDF-uri cu parolă în browser. Fișierele nu părăsesc dispozitivul."
   },
   "common": {
     "cancel": "Anulează",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "Instrumente PDF · Rulează în browserul tău",
     "title": "Editează, semnează și acoperă date în <accent>PDF-uri.</accent>",
-    "lede": "Reordonează, îmbină și împarte pagini. Adnotează-le, semnează-le, acoperă ce nu trebuie văzut și caută în ele, inclusiv în scanări. Nimic nu se încarcă: fiecare pas se întâmplă pe dispozitivul tău.",
+    "lede": "Reordonează, unește și împarte pagini, adnotează-le și semnează-le, acoperă ce nu trebuie văzut și caută în scanări. Micșorează rezultatul sau pune-i o parolă. Nimic nu se încarcă: totul se întâmplă pe dispozitivul tău.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG sau GIF · câte fișiere vrei",
     "points": {
       "private": "Nimic nu se încarcă",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Caută și scanează",
-      "text": "Caută în textul tuturor paginilor deodată. Scanările primesc un strat de text de la un cititor care rulează pe dispozitivul tău."
+      "text": "Caută în textul tuturor paginilor deodată. Scanările, chiar și cele întoarse, primesc un strat de text de la un cititor care rulează pe dispozitivul tău, în zece limbi."
     },
     "redact": {
       "title": "Acoperă date",
-      "text": "Acoperă nume, numere sau zone întregi. Pagina este aplatizată la descărcare, deci textul de sub casetă dispare cu adevărat."
+      "text": "Acoperă nume, numere sau zone întregi. La descărcare pagina devine imagine, deci textul de sub casetă chiar dispare. Și marginile decupate pot fi șterse."
     },
     "combine": {
       "title": "Combină și finalizează",
-      "text": "Unește PDF-uri, transformă fotografii în pagini, împarte într-un ZIP, exportă imagini, micșorează fișierele mari și adaugă numere de pagină, filigran sau parolă."
+      "text": "Unește PDF-uri, transformă fotografii și desene în pagini, împarte într-un ZIP, exportă imagini și adaugă numere de pagină, filigran și detalii."
+    },
+    "shrink": {
+      "title": "Mai mic",
+      "text": "Scanările și fotografiile grele sunt micșorate la descărcare. Textul rămâne la fel de clar."
+    },
+    "protect": {
+      "title": "Parole",
+      "text": "Deschide un PDF protejat cu parola lui sau pune o parolă pe fișierul descărcat."
+    },
+    "anywhere": {
+      "title": "La îndemână oriunde",
+      "text": "Merge fără internet, se instalează ca o aplicație, îți păstrează lucrul dacă închizi fila și vorbește zece limbi."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Descarcă rezultatul",
-      "text": "Un PDF, un ZIP cu părți sau un set de imagini, creat pe dispozitivul tău într-o clipă."
+      "text": "Un PDF, mai mic sau cu parolă dacă vrei, un ZIP cu părți sau un set de imagini."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Șterge paginile selectate",
     "clear": "Șterge selecția",
     "move": "Mută o pagină"
+  },
+  "demo": {
+    "invoice": "Factură",
+    "billedTo": "Client",
+    "item": "Articol",
+    "amount": "Sumă",
+    "design": "Servicii de design",
+    "hosting": "Găzduire, 12 luni",
+    "photos": "Fotografie",
+    "total": "Total",
+    "payTo": "Plată în",
+    "signature": "Semnătură",
+    "thanks": "Mulțumim,"
   }
 }

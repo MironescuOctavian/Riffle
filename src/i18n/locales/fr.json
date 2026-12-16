@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle : modifiez, signez et réorganisez des PDF dans votre navigateur",
-    "description": "Réorganisez, fusionnez, divisez, recadrez, annotez, caviardez et signez des pages PDF dans votre navigateur. Vos fichiers ne quittent jamais votre appareil."
+    "description": "Réorganisez, fusionnez, découpez, rognez, caviardez, signez, cherchez, allégez et protégez des PDF dans votre navigateur. Les fichiers restent sur votre appareil."
   },
   "common": {
     "cancel": "Annuler",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "Outils PDF · Fonctionne dans votre navigateur",
     "title": "Modifiez, signez et caviardez vos <accent>PDF.</accent>",
-    "lede": "Réorganisez, fusionnez et divisez des pages. Annotez-les, signez-les, masquez ce qui ne doit pas être vu et cherchez dedans, scans compris. Rien n’est envoyé : tout se passe sur votre appareil.",
+    "lede": "Réorganisez, fusionnez et découpez des pages, annotez-les et signez-les, masquez ce qui ne doit pas être vu et cherchez dans les numérisations. Allégez le résultat ou protégez-le par mot de passe. Rien n’est envoyé : tout se passe sur votre appareil.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG ou GIF · autant de fichiers que vous voulez",
     "points": {
       "private": "Rien n’est envoyé",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Chercher et numériser",
-      "text": "Cherchez dans le texte de toutes les pages à la fois. Les numérisations reçoivent une couche de texte grâce à un lecteur qui tourne sur votre appareil."
+      "text": "Cherchez dans le texte de toutes les pages à la fois. Les numérisations, même de travers, reçoivent une couche de texte grâce à un lecteur qui tourne sur votre appareil, en dix langues."
     },
     "redact": {
       "title": "Caviarder",
-      "text": "Masquez des noms, des numéros ou des zones entières. La page est aplatie au téléchargement : le texte sous le cadre disparaît vraiment."
+      "text": "Masquez des noms, des numéros ou des zones entières. Au téléchargement, la page devient une image : le texte sous le cadre disparaît vraiment. Les bords rognés peuvent aussi être supprimés."
     },
     "combine": {
       "title": "Assembler et finaliser",
-      "text": "Fusionnez des PDF, transformez des photos en pages, découpez en ZIP, exportez des images, allégez les gros fichiers et ajoutez numéros de page, filigrane ou mot de passe."
+      "text": "Fusionnez des PDF, transformez photos et dessins en pages, découpez en ZIP, exportez des images et ajoutez numéros de page, filigrane et informations."
+    },
+    "shrink": {
+      "title": "Alléger",
+      "text": "Les numérisations et photos lourdes sont réduites au téléchargement. Le texte reste aussi net."
+    },
+    "protect": {
+      "title": "Mots de passe",
+      "text": "Ouvrez un PDF protégé avec son mot de passe, ou mettez-en un sur le fichier téléchargé."
+    },
+    "anywhere": {
+      "title": "Prêt partout",
+      "text": "Fonctionne hors ligne, s’installe comme une application, garde votre travail si l’onglet se ferme et parle dix langues."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Téléchargez le résultat",
-      "text": "Un PDF, un ZIP de parties ou un ensemble d’images, créé sur votre appareil en un instant."
+      "text": "Un PDF, allégé ou protégé si vous voulez, un ZIP de parties ou une série d’images."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Supprimer les pages sélectionnées",
     "clear": "Effacer la sélection",
     "move": "Déplacer une page"
+  },
+  "demo": {
+    "invoice": "Facture",
+    "billedTo": "Client",
+    "item": "Article",
+    "amount": "Montant",
+    "design": "Conception",
+    "hosting": "Hébergement, 12 mois",
+    "photos": "Photographie",
+    "total": "Total",
+    "payTo": "Payer à",
+    "signature": "Signature",
+    "thanks": "Merci,"
   }
 }

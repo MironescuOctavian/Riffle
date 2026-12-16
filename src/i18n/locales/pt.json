@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Riffle: edite, assine e reorganize PDFs no navegador",
-    "description": "Reordene, una, divida, recorte, anote, oculte e assine páginas de PDF no navegador. Os arquivos nunca saem do seu dispositivo."
+    "description": "Reordene, junte, divida, corte, tarje, assine, pesquise, reduza e proteja PDFs com senha no navegador. Os arquivos não saem do seu dispositivo."
   },
   "common": {
     "cancel": "Cancelar",
@@ -27,7 +27,7 @@
   "hero": {
     "eyebrow": "Ferramentas de PDF · Roda no seu navegador",
     "title": "Edite, assine e oculte dados em <accent>PDFs.</accent>",
-    "lede": "Reordene, una e divida páginas. Anote, assine, tarje o que não deve ser visto e pesquise, inclusive em digitalizações. Nada é enviado: cada etapa acontece no seu dispositivo.",
+    "lede": "Reordene, junte e divida páginas, marque e assine, cubra o que não pode ser visto e pesquise digitalizações. Reduza o resultado ou proteja-o com senha. Nada é enviado: tudo acontece no seu dispositivo.",
     "formats": "PDF, JPG, PNG, WebP, HEIC, SVG ou GIF · quantos arquivos quiser",
     "points": {
       "private": "Nada é enviado",
@@ -60,15 +60,27 @@
     },
     "find": {
       "title": "Pesquisar e digitalizar",
-      "text": "Pesquise o texto de todas as páginas de uma vez. Digitalizações ganham uma camada de texto de um leitor que roda no seu dispositivo."
+      "text": "Pesquise o texto de todas as páginas de uma vez. Digitalizações, mesmo viradas, ganham uma camada de texto de um leitor que roda no seu dispositivo, em dez idiomas."
     },
     "redact": {
       "title": "Ocultar dados",
-      "text": "Tarje nomes, números ou áreas inteiras. A página é achatada no download, então o texto sob a caixa some de verdade."
+      "text": "Cubra nomes, números ou áreas inteiras. No download a página vira imagem, então o texto sob a tarja some de verdade. As bordas cortadas também podem ser removidas."
     },
     "combine": {
       "title": "Combinar e finalizar",
-      "text": "Junte PDFs, transforme fotos em páginas, divida em um ZIP, exporte imagens, reduza arquivos grandes e adicione números de página, marca d’água ou senha."
+      "text": "Junte PDFs, transforme fotos e desenhos em páginas, divida em um ZIP, exporte imagens e adicione números de página, marca d’água e dados do arquivo."
+    },
+    "shrink": {
+      "title": "Deixe menor",
+      "text": "Digitalizações e fotos pesadas são reduzidas no download. O texto continua nítido."
+    },
+    "protect": {
+      "title": "Senhas",
+      "text": "Abra um PDF protegido com a senha dele ou defina uma no arquivo que baixar."
+    },
+    "anywhere": {
+      "title": "Pronto em qualquer lugar",
+      "text": "Funciona offline, instala como um app, guarda seu trabalho se a aba fechar e fala dez idiomas."
     }
   },
   "privacy": {
@@ -385,7 +397,7 @@
     },
     "save": {
       "title": "Baixe o resultado",
-      "text": "Um PDF, um ZIP de partes ou um conjunto de imagens, criado no seu dispositivo em instantes."
+      "text": "Um PDF, menor ou com senha se quiser, um ZIP de partes ou um conjunto de imagens."
     }
   },
   "shortcuts": {
@@ -398,5 +410,18 @@
     "remove": "Excluir as páginas selecionadas",
     "clear": "Limpar a seleção",
     "move": "Mover uma página"
+  },
+  "demo": {
+    "invoice": "Fatura",
+    "billedTo": "Cliente",
+    "item": "Item",
+    "amount": "Valor",
+    "design": "Design",
+    "hosting": "Hospedagem, 12 meses",
+    "photos": "Fotografia",
+    "total": "Total",
+    "payTo": "Pagar a",
+    "signature": "Assinatura",
+    "thanks": "Obrigado,"
   }
 }

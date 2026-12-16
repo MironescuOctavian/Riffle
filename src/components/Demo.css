@@ -1,0 +1,938 @@
+/*
+ * The demo beside the hero. Everything inside the window is placed in em, and
+ * the window's font size follows its width, so the whole picture scales as one
+ * and the cursor keeps landing where it should. Without motion it shows the
+ * finished page.
+ */
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.demo-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.demo-step svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+
+/* How far through its turn the lit step is. */
+.demo-step::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.demo-frame {
+  width: 100%;
+  max-width: 28rem;
+  container-type: inline-size;
+}
+
+.demo-window {
+  position: relative;
+  height: 34em;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.8em;
+  background: var(--surface-2);
+  font-size: calc(100cqw / 28);
+  line-height: 1.45;
+  text-align: left;
+  user-select: none;
+  box-shadow:
+    0 1.5em 3em rgb(0 0 0 / 0.5),
+    var(--glow);
+}
+
+:root[data-theme='light'] .demo-window {
+  box-shadow:
+    0 1.2em 2.5em rgb(0 0 0 / 0.14),
+    var(--glow);
+}
+
+.demo-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  height: 2.8em;
+  padding: 0 0.8em;
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+
+.demo-bar i {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.demo-name {
+  margin-left: 0.6em;
+  color: var(--text-muted);
+  font-size: 0.72em;
+}
+
+.demo-download {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  width: 5.6em;
+  height: 1.8em;
+  margin-left: auto;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.demo-download svg,
+.demo-search svg,
+.demo-file svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* The other pages, down the side. */
+.demo-rail {
+  position: absolute;
+  top: 3.8em;
+  left: 1.2em;
+  display: grid;
+  gap: 1em;
+}
+
+.demo-thumb {
+  position: relative;
+  width: 3.8em;
+  height: 5.3em;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.25em;
+  background:
+    linear-gradient(#333 0 0) 0.5em 0.6em / 1.7em 0.3em no-repeat,
+    repeating-linear-gradient(to bottom, #ddd 0 0.2em, transparent 0.2em 0.6em) 0.5em 1.5em / 2.8em 2.9em no-repeat,
+    #fff;
+  opacity: 0.55;
+}
+
+.demo-thumb:first-child {
+  outline: 0.15em solid var(--accent);
+  opacity: 1;
+}
+
+.demo-thumb b {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50%;
+  color: var(--text-muted);
+  font-size: 0.55em;
+}
+
+/* The page itself, placed by the numbers the cursor's path uses. */
+.demo-paper {
+  position: absolute;
+  top: 3.8em;
+  left: 6.2em;
+  width: 20.4em;
+  height: 28.85em;
+  border-radius: 0.25em;
+  background: #fff;
+  color: #222;
+  box-shadow: 0 0.3em 1em rgb(0 0 0 / 0.3);
+}
+
+.demo-row,
+.demo-table,
+.demo-sign,
+.demo-thanks {
+  position: absolute;
+  left: 1.5em;
+  right: 1.5em;
+}
+
+.demo-row span,
+.demo-line span {
+  white-space: nowrap;
+}
+
+.demo-head {
+  top: 1.4em;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.demo-title {
+  font-size: 1.3em;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.demo-number {
+  color: #777;
+  font-size: 0.72em;
+}
+
+.demo-to {
+  top: 4.5em;
+  display: grid;
+  justify-items: start;
+}
+
+.demo-to span {
+  font-size: 0.78em;
+}
+
+.demo-to .demo-label,
+.demo-label {
+  color: #888;
+  font-size: 0.62em;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.demo-muted {
+  color: #777;
+}
+
+.demo-table {
+  top: 9.2em;
+}
+
+.demo-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  height: 1.6em;
+  border-bottom: 1px solid #ececec;
+  line-height: 1.6em;
+}
+
+.demo-line span {
+  font-size: 0.75em;
+}
+
+.demo-line--head {
+  border-color: #222;
+  color: #888;
+  text-transform: uppercase;
+}
+
+.demo-line--head span {
+  font-size: 0.62em;
+}
+
+.demo-line--total {
+  border: 0;
+  font-weight: 800;
+}
+
+/* The account number starts 19.7em down the page, where the cursor drags. */
+.demo-pay {
+  top: 18.6em;
+  height: 2.2em;
+}
+
+.demo-pay .demo-label {
+  position: absolute;
+  top: 0;
+}
+
+.demo-iban {
+  position: absolute;
+  top: 1.53em; /* 1.1em of the page, in this smaller size */
+  left: 0;
+  font-size: 0.72em;
+}
+
+/* The black box over it. */
+.demo-iban::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.1em;
+  background: #0a0a0a;
+  transform-origin: left;
+}
+
+.demo-hit {
+  position: relative;
+  z-index: 0;
+  background: none;
+  color: inherit;
+}
+
+.demo-hit::before {
+  content: '';
+  position: absolute;
+  inset: 0 -0.15em;
+  z-index: -1;
+  border-radius: 0.15em;
+  background: rgb(255 191 0 / 0.65);
+  transform-origin: left;
+}
+
+.demo-sign {
+  top: 22.6em;
+  right: auto;
+  width: 9em;
+}
+
+.demo-sign svg {
+  display: block;
+  width: 9em;
+  height: 3em;
+  border-bottom: 1px solid #999;
+  overflow: visible;
+}
+
+.demo-sign path {
+  stroke: #1a73e8;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* A gap longer than the line, so no dot shows before it is written. */
+  stroke-dasharray: 1 2;
+}
+
+.demo-sign .demo-label {
+  display: block;
+}
+
+/* The selection frame a placed signature gets. */
+.demo-handles {
+  position: absolute;
+  inset: 0 -0.3em auto;
+  height: 3em;
+  border: 1px dashed var(--accent-deep);
+  opacity: 0;
+}
+
+.demo-handles i {
+  position: absolute;
+  width: 0.55em;
+  height: 0.55em;
+  border: 1px solid var(--accent-deep);
+  background: #fff;
+}
+
+.demo-handles i:nth-child(1) {
+  top: -0.3em;
+  left: -0.3em;
+}
+
+.demo-handles i:nth-child(2) {
+  top: -0.3em;
+  right: -0.3em;
+}
+
+.demo-handles i:nth-child(3) {
+  bottom: -0.3em;
+  left: -0.3em;
+}
+
+.demo-handles i:nth-child(4) {
+  right: -0.3em;
+  bottom: -0.3em;
+}
+
+.demo-thanks {
+  bottom: 0.9em;
+  margin: 0;
+  color: #777;
+}
+
+.demo-thanks span,
+.demo-thanks mark {
+  font-size: 0.7em;
+}
+
+.demo-search {
+  position: absolute;
+  top: 3.3em;
+  right: 0.8em;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: 13.5em;
+  padding: 0.45em 0.8em;
+  border: 1px solid var(--accent-deep);
+  border-radius: 0.5em;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0.6em 1.5em rgb(0 0 0 / 0.35);
+}
+
+.demo-search svg {
+  color: var(--accent-text);
+}
+
+.demo-typed {
+  display: inline-block;
+  width: 8ch;
+  overflow: hidden;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+
+.demo-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.7em;
+}
+
+/* What comes out at the end. Only seen while it plays. */
+.demo-file {
+  position: absolute;
+  right: 1.2em;
+  bottom: 1.2em;
+  left: 7em;
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.8em;
+  border: 1px solid var(--accent-deep);
+  border-radius: 0.6em;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 0.8em 2em rgb(0 0 0 / 0.45);
+  opacity: 0;
+}
+
+.demo-file-icon {
+  display: grid;
+  place-items: center;
+  width: 3.4em;
+  height: 4em;
+  border-radius: 0.3em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.demo-file-text {
+  display: grid;
+  flex: 1;
+  gap: 0.25em;
+  min-width: 0;
+}
+
+.demo-file-text b,
+.demo-file-text span {
+  font-size: 0.75em;
+}
+
+.demo-file-text span.mono {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  color: var(--text-muted);
+}
+
+.demo-file-text .demo-progress {
+  height: 0.35em;
+  border-radius: 1em;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.demo-done {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 800;
+}
+
+.demo-cursor {
+  position: absolute;
+  top: 31em;
+  left: 24em;
+  width: 1.15em;
+  height: 1.45em;
+  fill: #fff;
+  stroke: #000;
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0.15em 0.2em rgb(0 0 0 / 0.4));
+  opacity: 0;
+}
+
+/*
+ * One 16 second loop, a quarter for each step:
+ * find 0-25%, redact 25-50%, sign 50-75%, download 75-100%.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-step,
+  .demo-step::after,
+  .demo-search,
+  .demo-typed,
+  .demo-count,
+  .demo-hit::before,
+  .demo-iban::after,
+  .demo-sign path,
+  .demo-handles,
+  .demo-download,
+  .demo-file,
+  .demo-progress,
+  .demo-done,
+  .demo-cursor {
+    animation-duration: 16s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+  }
+
+  .demo-step {
+    animation-name: demo-step;
+    animation-delay: calc(var(--i) * 4s);
+    animation-fill-mode: forwards;
+  }
+
+  .demo-step::after {
+    animation-name: demo-step-progress;
+    animation-delay: calc(var(--i) * 4s);
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+
+  .demo-search {
+    animation-name: demo-search;
+  }
+
+  .demo-typed {
+    animation-name: demo-typing;
+  }
+
+  .demo-count {
+    animation-name: demo-count;
+  }
+
+  .demo-hit--1::before {
+    animation-name: demo-hit-first;
+  }
+
+  .demo-hit--2::before {
+    animation-name: demo-hit-second;
+  }
+
+  .demo-iban::after {
+    animation-name: demo-redact;
+  }
+
+  .demo-sign path {
+    animation-name: demo-write;
+  }
+
+  .demo-handles {
+    animation-name: demo-handles;
+  }
+
+  .demo-download {
+    animation-name: demo-press;
+  }
+
+  .demo-file {
+    animation-name: demo-file;
+  }
+
+  .demo-progress {
+    animation-name: demo-progress;
+  }
+
+  .demo-done {
+    animation-name: demo-done;
+  }
+
+  .demo-cursor {
+    animation-name: demo-cursor;
+  }
+}
+
+@keyframes demo-step {
+  0%,
+  25%,
+  100% {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+
+  2%,
+  23% {
+    border-color: var(--accent);
+    background: var(--accent-wash);
+    color: var(--accent-text);
+  }
+}
+
+@keyframes demo-step-progress {
+  0% {
+    transform: scaleX(0);
+  }
+
+  24.9% {
+    transform: scaleX(1);
+  }
+
+  25%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes demo-search {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.8em);
+  }
+
+  2%,
+  23% {
+    opacity: 1;
+    transform: none;
+  }
+
+  26%,
+  100% {
+    opacity: 0;
+    transform: translateY(-0.8em);
+  }
+}
+
+@keyframes demo-typing {
+  0%,
+  3% {
+    width: 0;
+    animation-timing-function: steps(8, end);
+  }
+
+  10%,
+  100% {
+    width: 8ch;
+  }
+}
+
+@keyframes demo-count {
+  0%,
+  10% {
+    opacity: 0;
+  }
+
+  12%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes demo-hit-first {
+  0%,
+  10% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  14%,
+  24% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes demo-hit-second {
+  0%,
+  13% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+
+  17%,
+  24% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Linear, like the cursor over the same stretch, so the two stay together. */
+@keyframes demo-redact {
+  0%,
+  31% {
+    transform: scaleX(0);
+    animation-timing-function: linear;
+  }
+
+  41%,
+  96% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  99%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+@keyframes demo-write {
+  0%,
+  56% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+    animation-timing-function: linear;
+  }
+
+  67%,
+  96% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+
+  99%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes demo-handles {
+  0%,
+  68% {
+    opacity: 0;
+  }
+
+  69%,
+  74% {
+    opacity: 1;
+  }
+
+  76%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes demo-press {
+  0%,
+  80%,
+  84%,
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 0 transparent;
+  }
+
+  81.5% {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 0.5em rgb(255 191 0 / 0.3);
+  }
+}
+
+@keyframes demo-file {
+  0%,
+  81% {
+    opacity: 0;
+    transform: translateY(3em);
+  }
+
+  85%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+
+  99%,
+  100% {
+    opacity: 0;
+    transform: translateY(1em);
+  }
+}
+
+@keyframes demo-progress {
+  0%,
+  84% {
+    transform: scaleX(0);
+  }
+
+  92%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes demo-done {
+  0%,
+  91% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  93%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes demo-cursor {
+  0%,
+  23% {
+    top: 31em;
+    left: 24em;
+    opacity: 0;
+  }
+
+  /* To the account number, and drag along it. */
+  26% {
+    opacity: 1;
+  }
+
+  30% {
+    top: 24em;
+    left: 7.7em;
+    scale: 1;
+  }
+
+  31% {
+    top: 24em;
+    left: 7.7em;
+    scale: 0.85;
+    animation-timing-function: linear;
+  }
+
+  41% {
+    top: 24em;
+    left: 20.2em;
+    scale: 0.85;
+  }
+
+  43% {
+    scale: 1;
+  }
+
+  /* Down to the signature line, then along the strokes. */
+  54% {
+    top: 28.6em;
+    left: 8em;
+    scale: 1;
+  }
+
+  56% {
+    top: 28.6em;
+    left: 8em;
+    scale: 0.85;
+    animation-timing-function: linear;
+  }
+
+  58.5% {
+    top: 27em;
+    left: 9.3em;
+  }
+
+  60% {
+    top: 28.8em;
+    left: 9.7em;
+  }
+
+  62% {
+    top: 27.6em;
+    left: 10.8em;
+  }
+
+  63.5% {
+    top: 28.6em;
+    left: 11.5em;
+  }
+
+  65.5% {
+    top: 27.9em;
+    left: 13.3em;
+  }
+
+  67% {
+    top: 28.1em;
+    left: 14.8em;
+    scale: 0.85;
+  }
+
+  69% {
+    scale: 1;
+  }
+
+  /* Stay beside the signature while it shows as selected. */
+  74% {
+    top: 28.1em;
+    left: 14.8em;
+    scale: 1;
+  }
+
+  /* Up to the download button. */
+  79% {
+    top: 1.5em;
+    left: 23.6em;
+    scale: 1;
+  }
+
+  81.5% {
+    top: 1.5em;
+    left: 23.6em;
+    scale: 0.85;
+  }
+
+  83%,
+  88% {
+    top: 1.5em;
+    left: 23.6em;
+    scale: 1;
+    opacity: 1;
+  }
+
+  93%,
+  100% {
+    top: 8em;
+    left: 22em;
+    opacity: 0;
+  }
+}
