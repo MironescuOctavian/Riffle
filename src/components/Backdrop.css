@@ -113,7 +113,12 @@
   stroke-opacity: 0.6;
 }
 
-/* With pages open, the backdrop steps right back and holds still. */
+/* With pages open, the backdrop steps right back and holds still. The light
+   goes too, since it would show a seam around the toolbar as it sticks. */
+.backdrop.backdrop--quiet {
+  background: none;
+}
+
 .backdrop--quiet .sheet {
   opacity: 0.22;
 }
