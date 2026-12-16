@@ -1,3 +1,4 @@
+import type { Level } from './compress'
 import { inNoto } from './fontCoverage'
 
 export type NumberPosition =
@@ -32,6 +33,8 @@ export type ExportOptions = {
   }
   /** Needed to open whatever is exported. Empty for none. Never stored. */
   password: string
+  /** How hard to shrink the pictures in the file. */
+  compress: Level
 }
 
 export const DEFAULT_OPTIONS: ExportOptions = {
@@ -45,6 +48,7 @@ export const DEFAULT_OPTIONS: ExportOptions = {
   watermark: { enabled: false, text: '', opacity: 0.2, diagonal: true },
   properties: { title: '', author: '', subject: '', keywords: '' },
   password: '',
+  compress: 'off',
 }
 
 const MARGIN = 28
@@ -66,6 +70,7 @@ export function activeCount(options: ExportOptions): number {
     options.numbers.enabled,
     watermarkText(options) !== '',
     options.password !== '',
+    options.compress !== 'off',
     hasProperties(options),
   ].filter(Boolean).length
 }

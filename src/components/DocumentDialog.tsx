@@ -26,6 +26,8 @@ const POSITIONS: NumberPosition[] = [
 
 const FORMATS: NumberFormat[] = ['n', 'n-of-total', 'page-n-of-total']
 
+const LEVELS: ExportOptions['compress'][] = ['off', 'balanced', 'small']
+
 const MAX_START = 99999
 
 type Props = {
@@ -45,7 +47,7 @@ export function DocumentDialog({ open, onClose }: Props) {
   const [fromFile, setFromFile] = useState<string | null>(null)
   const [showPassword, setShowPassword] = useState(false)
 
-  const { numbers, watermark, properties, password } = draft
+  const { numbers, watermark, properties, password, compress } = draft
   const startValid = /^\d+$/.test(startText) && Number(startText) <= MAX_START
   const badCharacters = watermark.enabled ? unsupportedCharacters(watermark.text) : []
   const valid = startValid && badCharacters.length === 0
@@ -225,6 +227,22 @@ export function DocumentDialog({ open, onClose }: Props) {
                 />
                 <span>{t('document.diagonal')}</span>
               </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t('document.size')}</legend>
+              {LEVELS.map((level) => (
+                <label className="choice" key={level}>
+                  <input
+                    type="radio"
+                    name="compress"
+                    checked={compress === level}
+                    onChange={() => setDraft((d) => ({ ...d, compress: level }))}
+                  />
+                  <span>{t(`document.levels.${level}`)}</span>
+                </label>
+              ))}
+              <p className="field-note">{t('document.sizeNote')}</p>
             </fieldset>
 
             <fieldset>

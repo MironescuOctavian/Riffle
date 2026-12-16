@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Numbers, watermark, password",
+    "title": "Numbers, watermark, file size, password",
     "lede": "These apply to everything you download, extract or split. Split files each start counting again from the first number.",
     "numbers": "Page numbers",
     "numberPages": "Number the pages",
@@ -317,7 +317,14 @@
     "protect": "Password",
     "password": "Password to open the file",
     "showPassword": "Show password",
-    "passwordNote": "Leave empty for none. A file that had a password loses it unless you set one here."
+    "passwordNote": "Leave empty for none. A file that had a password loses it unless you set one here.",
+    "size": "File size",
+    "levels": {
+      "off": "Keep pictures as they are",
+      "balanced": "Smaller, still sharp",
+      "small": "Smallest"
+    },
+    "sizeNote": "Shrinks the scans and photos inside. Text stays as it is."
   },
   "images": {
     "title": "Export as images",

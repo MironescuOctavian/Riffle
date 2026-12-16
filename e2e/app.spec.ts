@@ -195,3 +195,36 @@ test('protects the download with a password that then opens it', async ({ page }
   await page.keyboard.press('Enter')
   await expect(page.locator('.grid-item')).toHaveCount(1)
 })
+
+test('makes a file of photos smaller when asked', async ({ page }) => {
+  await page.goto('/')
+  // A large noisy picture, drawn here, as a stand-in for a camera photo.
+  const photo = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 3000
+    canvas.height = 2000
+    const context = canvas.getContext('2d')!
+    for (let x = 0; x < 3000; x += 6) {
+      for (let y = 0; y < 2000; y += 6) {
+        context.fillStyle = `hsl(${(x * 7 + y * 13) % 360} 60% 50%)`
+        context.fillRect(x, y, 6, 6)
+      }
+    }
+    return canvas.toDataURL('image/jpeg', 0.95).split(',')[1]
+  })
+  await page.locator('input[type=file]').first().setInputFiles({
+    name: 'photo.jpg',
+    mimeType: 'image/jpeg',
+    buffer: Buffer.from(photo, 'base64'),
+  })
+  await expect(page.locator('.grid-item')).toHaveCount(1)
+  const before = await download(page)
+
+  await page.getByRole('button', { name: 'Document…' }).click()
+  await page.getByLabel('Smallest').check()
+  await page.getByRole('button', { name: 'Apply' }).click()
+  const after = await download(page)
+
+  expect(after.length).toBeLessThan(before.length / 2)
+  expect((await PDFDocument.load(after)).getPageCount()).toBe(1)
+})

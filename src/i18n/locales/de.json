@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Seitenzahlen, Wasserzeichen, Passwort",
+    "title": "Seitenzahlen, Wasserzeichen, Größe, Passwort",
     "lede": "Diese gelten für alles, was du herunterlädst, extrahierst oder teilst. Geteilte Dateien beginnen jeweils wieder bei der ersten Nummer.",
     "numbers": "Seitenzahlen",
     "numberPages": "Seiten nummerieren",
@@ -317,7 +317,14 @@
     "protect": "Passwort",
     "password": "Passwort zum Öffnen der Datei",
     "showPassword": "Passwort anzeigen",
-    "passwordNote": "Leer lassen für kein Passwort. Eine geschützte Datei verliert ihr Passwort, wenn hier keines gesetzt wird."
+    "passwordNote": "Leer lassen für kein Passwort. Eine geschützte Datei verliert ihr Passwort, wenn hier keines gesetzt wird.",
+    "size": "Dateigröße",
+    "levels": {
+      "off": "Bilder unverändert lassen",
+      "balanced": "Kleiner, noch scharf",
+      "small": "So klein wie möglich"
+    },
+    "sizeNote": "Verkleinert Scans und Fotos in der Datei. Text bleibt, wie er ist."
   },
   "images": {
     "title": "Als Bilder exportieren",

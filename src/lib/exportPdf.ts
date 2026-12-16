@@ -117,5 +117,9 @@ async function build(
   }
 
   await applyOptions(out, options, where, faces)
+  // Not for the preview, which shows one page and would only be slower.
+  if (options.compress !== 'off' && !where) {
+    await (await import('./compress')).compressImages(out, options.compress)
+  }
   return out.save()
 }

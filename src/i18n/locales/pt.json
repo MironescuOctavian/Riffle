@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Números, marca d’água, senha",
+    "title": "Números, marca d’água, tamanho, senha",
     "lede": "Valem para tudo que você baixar, extrair ou dividir. Cada arquivo dividido recomeça no primeiro número.",
     "numbers": "Números de página",
     "numberPages": "Numerar as páginas",
@@ -317,7 +317,14 @@
     "protect": "Senha",
     "password": "Senha para abrir o arquivo",
     "showPassword": "Mostrar senha",
-    "passwordNote": "Deixe vazio para não usar. Um arquivo que tinha senha a perde se você não definir uma aqui."
+    "passwordNote": "Deixe vazio para não usar. Um arquivo que tinha senha a perde se você não definir uma aqui.",
+    "size": "Tamanho do arquivo",
+    "levels": {
+      "off": "Manter as imagens como estão",
+      "balanced": "Menor, ainda nítido",
+      "small": "O menor possível"
+    },
+    "sizeNote": "Reduz digitalizações e fotos do arquivo. O texto não muda."
   },
   "images": {
     "title": "Exportar como imagens",

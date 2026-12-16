@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Numéros, filigrane, mot de passe",
+    "title": "Numéros, filigrane, taille, mot de passe",
     "lede": "Ces réglages s’appliquent à tout ce que vous téléchargez, extrayez ou divisez. Chaque fichier divisé recommence au premier numéro.",
     "numbers": "Numéros de page",
     "numberPages": "Numéroter les pages",
@@ -317,7 +317,14 @@
     "protect": "Mot de passe",
     "password": "Mot de passe pour ouvrir le fichier",
     "showPassword": "Afficher le mot de passe",
-    "passwordNote": "Laissez vide pour ne pas en mettre. Un fichier protégé perd son mot de passe si vous n’en définissez pas ici."
+    "passwordNote": "Laissez vide pour ne pas en mettre. Un fichier protégé perd son mot de passe si vous n’en définissez pas ici.",
+    "size": "Taille du fichier",
+    "levels": {
+      "off": "Garder les images telles quelles",
+      "balanced": "Plus léger, toujours net",
+      "small": "Le plus léger"
+    },
+    "sizeNote": "Réduit les numérisations et les photos du fichier. Le texte ne change pas."
   },
   "images": {
     "title": "Exporter en images",

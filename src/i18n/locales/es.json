@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Números, marca de agua, contraseña",
+    "title": "Números, marca de agua, tamaño, contraseña",
     "lede": "Se aplican a todo lo que descargues, extraigas o dividas. Cada archivo dividido vuelve a contar desde el primer número.",
     "numbers": "Números de página",
     "numberPages": "Numerar las páginas",
@@ -317,7 +317,14 @@
     "protect": "Contraseña",
     "password": "Contraseña para abrir el archivo",
     "showPassword": "Mostrar contraseña",
-    "passwordNote": "Déjalo vacío si no quieres ninguna. Un archivo que tenía contraseña la pierde si no pones una aquí."
+    "passwordNote": "Déjalo vacío si no quieres ninguna. Un archivo que tenía contraseña la pierde si no pones una aquí.",
+    "size": "Tamaño del archivo",
+    "levels": {
+      "off": "Dejar las imágenes como están",
+      "balanced": "Más pequeño, aún nítido",
+      "small": "Lo más pequeño"
+    },
+    "sizeNote": "Reduce los escaneos y fotos del archivo. El texto queda igual."
   },
   "images": {
     "title": "Exportar como imágenes",
