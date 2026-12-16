@@ -1,5 +1,7 @@
 # Riffle
 
+**Live:** https://riffle.omironescu.workers.dev
+
 A PDF toolkit that runs in the browser. Rearrange, merge and split pages, crop them, write, draw, highlight and redact them, sign them and search their text. Nothing is uploaded: the files are read, edited and saved on your own machine.
 
 ![The start page](docs/home.jpg)
