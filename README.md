@@ -52,4 +52,4 @@ How the pieces fit together is described in [docs/ARCHITECTURE.md](docs/ARCHITEC
 
 ---
 
-Made by [Octavian Mironescu](https://octavianmironescu.com).
+Made by [Octavian Mironescu](https://octavianmironescu.com). Released under the [MIT license](LICENSE).
