@@ -4,7 +4,7 @@ import { GitHubIcon } from './icons'
 import { Logo } from './Logo'
 import './Footer.css'
 
-const REPO = 'https://github.com/MironescuOctavian/riffle'
+const REPO = 'https://github.com/MironescuOctavian/Riffle'
 const YEAR = new Date().getFullYear()
 
 export function Footer() {

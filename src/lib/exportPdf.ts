@@ -81,8 +81,8 @@ async function build(
   where?: { first: number; total: number },
 ) {
   const out = await PDFDocument.create()
-  out.setProducer('riffle')
-  out.setCreator('riffle')
+  out.setProducer('Riffle')
+  out.setCreator('Riffle')
 
   const copies = new Map<string, Awaited<ReturnType<typeof out.copyPages>>>()
   const sourceIds = [...new Set(pages.map((p) => p.sourceId))]
