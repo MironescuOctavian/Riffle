@@ -52,4 +52,4 @@ One JSON file per language in `src/i18n/locales`, loaded when chosen. A test che
 
 ## Link previews
 
-Build with `SITE_URL` set to get an absolute address for the preview image in the Open Graph tags.
+The Open Graph tags need an absolute address for the preview image. A copy hosted elsewhere should be built with `SITE_URL` set to its own.

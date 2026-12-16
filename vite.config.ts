@@ -54,13 +54,12 @@ function offline(): Plugin {
   }
 }
 
-// Link previews need an absolute address for the image. Build with SITE_URL
-// set (for example https://riffle.example.com) to fill it in; without it the
-// path stays relative, which is fine for everything but the previews.
+// Link previews need an absolute address for the image. This is where the app
+// lives; a copy hosted elsewhere sets SITE_URL to its own address.
 function siteUrl(): Plugin {
   return {
     name: 'site-url',
-    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', (process.env.SITE_URL ?? '').replace(/\/$/, '')),
+    transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', (process.env.SITE_URL ?? 'https://riffle.omironescu.workers.dev').replace(/\/$/, '')),
   }
 }
 
