@@ -77,7 +77,8 @@ async function renderPage(
 // the pages as they are now.
 async function finishedDocument(all: PageItem[], sources: Record<string, Source>, options: ExportOptions) {
   const { exportPdf } = await import('./exportClient')
-  const bytes = await exportPdf(all, sources, options)
+  // Without the password, so that it can be drawn.
+  const bytes = await exportPdf(all, sources, { ...options, password: '' })
   const id = `images-${crypto.randomUUID()}`
   await openDocument(id, bytes)
   const pages = all.map((page, pageIndex) => ({ id: page.id, sourceId: id, pageIndex, rotation: 0 as const }))

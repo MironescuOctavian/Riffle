@@ -180,3 +180,18 @@ test('writes page numbers into exported images', async ({ page }) => {
   await page.getByRole('button', { name: 'Apply' }).click()
   expect((await image()).equals(plain)).toBe(false)
 })
+
+test('protects the download with a password that then opens it', async ({ page }) => {
+  await open(page, await makePdf(['secret']))
+  await page.getByRole('button', { name: 'Document…' }).click()
+  await page.getByLabel('Password to open the file').fill('parolă-test')
+  await page.getByRole('button', { name: 'Apply' }).click()
+  const saved = await download(page)
+
+  await page.goto('/')
+  const locked = { name: 'locked.pdf', mimeType: 'application/pdf', buffer: saved }
+  await page.locator('input[type=file]').first().setInputFiles(locked)
+  await page.getByLabel('Password', { exact: true }).fill('parolă-test')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.grid-item')).toHaveCount(1)
+})

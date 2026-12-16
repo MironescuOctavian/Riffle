@@ -130,7 +130,7 @@
     "find": "Pesquisar",
     "findTitle": "Pesquisar texto nas páginas (Ctrl+F)",
     "document": "Documento…",
-    "documentTitle": "Números de página, marca-d'água e dados do arquivo",
+    "documentTitle": "Números de página, marca d’água, senha e dados do arquivo",
     "documentOn": "{{count}} ativados",
     "split": "Dividir…",
     "images": "Imagens…",
@@ -245,7 +245,7 @@
     "label": "Senha",
     "show": "Mostrar a senha",
     "wrong": "Essa senha não funcionou. Confira e tente de novo.",
-    "note": "A senha é usada apenas nesta aba. O PDF que você baixar não será protegido.",
+    "note": "A senha é usada apenas nesta aba. Os downloads não são protegidos, a menos que você defina uma senha em Documento.",
     "skip": "Pular este arquivo",
     "skipMore": "Pular este arquivo ({{count}} aguardando)",
     "open": "Abrir"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Números, marca-d'água, dados",
+    "title": "Números, marca d’água, senha",
     "lede": "Valem para tudo que você baixar, extrair ou dividir. Cada arquivo dividido recomeça no primeiro número.",
     "numbers": "Números de página",
     "numberPages": "Numerar as páginas",
@@ -313,7 +313,11 @@
     "allOff": "Desativar tudo",
     "previewOf": "Prévia da página {{n}}",
     "previewFailed": "Não foi possível desenhar a prévia",
-    "previewCaption": "Página {{n}} de {{total}}"
+    "previewCaption": "Página {{n}} de {{total}}",
+    "protect": "Senha",
+    "password": "Senha para abrir o arquivo",
+    "showPassword": "Mostrar senha",
+    "passwordNote": "Deixe vazio para não usar. Um arquivo que tinha senha a perde se você não definir uma aqui."
   },
   "images": {
     "title": "Exportar como imagens",

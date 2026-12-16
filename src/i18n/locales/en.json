@@ -130,7 +130,7 @@
     "find": "Find",
     "findTitle": "Find text in the pages (Ctrl+F)",
     "document": "Document…",
-    "documentTitle": "Page numbers, watermark and file details",
+    "documentTitle": "Page numbers, watermark, password and file details",
     "documentOn": "{{count}} on",
     "split": "Split…",
     "images": "Images…",
@@ -245,7 +245,7 @@
     "label": "Password",
     "show": "Show the password",
     "wrong": "That password did not work. Check it and try again.",
-    "note": "The password is only used in this tab. The PDF you download will not be protected.",
+    "note": "The password is only used in this tab. Downloads are not protected unless you set a password under Document.",
     "skip": "Skip this file",
     "skipMore": "Skip this file ({{count}} more waiting)",
     "open": "Open"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Numbers, watermark, details",
+    "title": "Numbers, watermark, password",
     "lede": "These apply to everything you download, extract or split. Split files each start counting again from the first number.",
     "numbers": "Page numbers",
     "numberPages": "Number the pages",
@@ -313,7 +313,11 @@
     "allOff": "Turn all off",
     "previewOf": "Preview of page {{n}}",
     "previewFailed": "Could not draw the preview",
-    "previewCaption": "Page {{n}} of {{total}}"
+    "previewCaption": "Page {{n}} of {{total}}",
+    "protect": "Password",
+    "password": "Password to open the file",
+    "showPassword": "Show password",
+    "passwordNote": "Leave empty for none. A file that had a password loses it unless you set one here."
   },
   "images": {
     "title": "Export as images",

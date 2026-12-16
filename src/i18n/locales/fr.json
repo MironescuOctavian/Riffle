@@ -130,7 +130,7 @@
     "find": "Rechercher",
     "findTitle": "Rechercher du texte dans les pages (Ctrl+F)",
     "document": "Document…",
-    "documentTitle": "Numéros de page, filigrane et informations du fichier",
+    "documentTitle": "Numéros de page, filigrane, mot de passe et informations du fichier",
     "documentOn": "{{count}} activés",
     "split": "Diviser…",
     "images": "Images…",
@@ -245,7 +245,7 @@
     "label": "Mot de passe",
     "show": "Afficher le mot de passe",
     "wrong": "Ce mot de passe n’a pas fonctionné. Vérifiez-le et réessayez.",
-    "note": "Le mot de passe n’est utilisé que dans cet onglet. Le PDF que vous téléchargerez ne sera pas protégé.",
+    "note": "Le mot de passe ne sert que dans cet onglet. Les téléchargements ne sont pas protégés sauf si vous en définissez un sous Document.",
     "skip": "Ignorer ce fichier",
     "skipMore": "Ignorer ce fichier ({{count}} en attente)",
     "open": "Ouvrir"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Numéros, filigrane, informations",
+    "title": "Numéros, filigrane, mot de passe",
     "lede": "Ces réglages s’appliquent à tout ce que vous téléchargez, extrayez ou divisez. Chaque fichier divisé recommence au premier numéro.",
     "numbers": "Numéros de page",
     "numberPages": "Numéroter les pages",
@@ -313,7 +313,11 @@
     "allOff": "Tout désactiver",
     "previewOf": "Aperçu de la page {{n}}",
     "previewFailed": "Impossible d’afficher l’aperçu",
-    "previewCaption": "Page {{n}} sur {{total}}"
+    "previewCaption": "Page {{n}} sur {{total}}",
+    "protect": "Mot de passe",
+    "password": "Mot de passe pour ouvrir le fichier",
+    "showPassword": "Afficher le mot de passe",
+    "passwordNote": "Laissez vide pour ne pas en mettre. Un fichier protégé perd son mot de passe si vous n’en définissez pas ici."
   },
   "images": {
     "title": "Exporter en images",

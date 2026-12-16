@@ -61,7 +61,9 @@ export async function exportGroups(
 
   const results: Uint8Array[] = []
   for (const group of groups) {
-    results.push(await build(group, load, options))
+    let file = await build(group, load, options)
+    if (options.password) file = await (await import('./protect')).protect(file, options.password)
+    results.push(file)
     onProgress?.(results.length, groups.length)
     // Let the browser paint between files so progress can actually show.
     await yieldToBrowser()

@@ -43,8 +43,9 @@ export function DocumentDialog({ open, onClose }: Props) {
   const [draft, setDraft] = useState<ExportOptions>(() => useOptions.getState().options)
   const [startText, setStartText] = useState(() => String(draft.numbers.start))
   const [fromFile, setFromFile] = useState<string | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
 
-  const { numbers, watermark, properties } = draft
+  const { numbers, watermark, properties, password } = draft
   const startValid = /^\d+$/.test(startText) && Number(startText) <= MAX_START
   const badCharacters = watermark.enabled ? unsupportedCharacters(watermark.text) : []
   const valid = startValid && badCharacters.length === 0
@@ -224,6 +225,26 @@ export function DocumentDialog({ open, onClose }: Props) {
                 />
                 <span>{t('document.diagonal')}</span>
               </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>{t('document.protect')}</legend>
+              <label className="labelled">
+                {t('document.password')}
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  className="field"
+                  autoComplete="new-password"
+                  spellCheck={false}
+                  value={password}
+                  onChange={(e) => setDraft((d) => ({ ...d, password: e.target.value }))}
+                />
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={showPassword} onChange={(e) => setShowPassword(e.target.checked)} />
+                <span>{t('document.showPassword')}</span>
+              </label>
+              <p className="field-note">{t('document.passwordNote')}</p>
             </fieldset>
 
             <fieldset>

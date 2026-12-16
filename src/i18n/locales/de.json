@@ -130,7 +130,7 @@
     "find": "Suchen",
     "findTitle": "Text in den Seiten suchen (Strg+F)",
     "document": "Dokument…",
-    "documentTitle": "Seitenzahlen, Wasserzeichen und Dateiangaben",
+    "documentTitle": "Seitenzahlen, Wasserzeichen, Passwort und Dateiangaben",
     "documentOn": "{{count}} an",
     "split": "Teilen…",
     "images": "Bilder…",
@@ -245,7 +245,7 @@
     "label": "Passwort",
     "show": "Passwort anzeigen",
     "wrong": "Dieses Passwort hat nicht funktioniert. Prüfe es und versuche es erneut.",
-    "note": "Das Passwort wird nur in diesem Tab verwendet. Das PDF, das du herunterlädst, ist nicht geschützt.",
+    "note": "Das Passwort wird nur in diesem Tab verwendet. Downloads sind nicht geschützt, solange du unter Dokument keines festlegst.",
     "skip": "Diese Datei überspringen",
     "skipMore": "Diese Datei überspringen ({{count}} weitere warten)",
     "open": "Öffnen"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Nummern, Wasserzeichen, Angaben",
+    "title": "Seitenzahlen, Wasserzeichen, Passwort",
     "lede": "Diese gelten für alles, was du herunterlädst, extrahierst oder teilst. Geteilte Dateien beginnen jeweils wieder bei der ersten Nummer.",
     "numbers": "Seitenzahlen",
     "numberPages": "Seiten nummerieren",
@@ -313,7 +313,11 @@
     "allOff": "Alles ausschalten",
     "previewOf": "Vorschau von Seite {{n}}",
     "previewFailed": "Die Vorschau konnte nicht dargestellt werden",
-    "previewCaption": "Seite {{n}} von {{total}}"
+    "previewCaption": "Seite {{n}} von {{total}}",
+    "protect": "Passwort",
+    "password": "Passwort zum Öffnen der Datei",
+    "showPassword": "Passwort anzeigen",
+    "passwordNote": "Leer lassen für kein Passwort. Eine geschützte Datei verliert ihr Passwort, wenn hier keines gesetzt wird."
   },
   "images": {
     "title": "Als Bilder exportieren",

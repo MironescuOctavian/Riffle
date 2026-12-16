@@ -130,7 +130,7 @@
     "find": "查找",
     "findTitle": "在页面中搜索文字（Ctrl+F）",
     "document": "文档…",
-    "documentTitle": "页码、水印和文件信息",
+    "documentTitle": "页码、水印、密码和文件信息",
     "documentOn": "已开启 {{count}} 项",
     "split": "拆分…",
     "images": "图片…",
@@ -245,7 +245,7 @@
     "label": "密码",
     "show": "显示密码",
     "wrong": "密码不正确。请检查后重试。",
-    "note": "密码仅在此标签页中使用。你下载的 PDF 不会受保护。",
+    "note": "密码只在此标签页中使用。除非在“文档”中设置密码，否则下载的文件不受保护。",
     "skip": "跳过此文件",
     "skipMore": "跳过此文件（还有 {{count}} 个在等待）",
     "open": "打开"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "页码、水印、信息",
+    "title": "页码、水印、密码",
     "lede": "适用于你下载、提取或拆分的所有内容。每个拆分后的文件都会从第一个页码重新开始。",
     "numbers": "页码",
     "numberPages": "为页面编号",
@@ -313,7 +313,11 @@
     "allOff": "全部关闭",
     "previewOf": "第 {{n}} 页预览",
     "previewFailed": "无法绘制预览",
-    "previewCaption": "第 {{n}} 页，共 {{total}} 页"
+    "previewCaption": "第 {{n}} 页，共 {{total}} 页",
+    "protect": "密码",
+    "password": "打开文件所需的密码",
+    "showPassword": "显示密码",
+    "passwordNote": "留空则不设密码。原本有密码的文件，如果这里不设置，密码会被去掉。"
   },
   "images": {
     "title": "导出为图片",

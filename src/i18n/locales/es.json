@@ -130,7 +130,7 @@
     "find": "Buscar",
     "findTitle": "Buscar texto en las páginas (Ctrl+F)",
     "document": "Documento…",
-    "documentTitle": "Números de página, marca de agua y datos del archivo",
+    "documentTitle": "Números de página, marca de agua, contraseña y datos del archivo",
     "documentOn": "{{count}} activadas",
     "split": "Dividir…",
     "images": "Imágenes…",
@@ -245,7 +245,7 @@
     "label": "Contraseña",
     "show": "Mostrar la contraseña",
     "wrong": "Esa contraseña no funcionó. Compruébala e inténtalo de nuevo.",
-    "note": "La contraseña solo se usa en esta pestaña. El PDF que descargues no estará protegido.",
+    "note": "La contraseña solo se usa en esta pestaña. Las descargas no van protegidas salvo que pongas una contraseña en Documento.",
     "skip": "Omitir este archivo",
     "skipMore": "Omitir este archivo (esperan {{count}} más)",
     "open": "Abrir"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Números, marca de agua, datos",
+    "title": "Números, marca de agua, contraseña",
     "lede": "Se aplican a todo lo que descargues, extraigas o dividas. Cada archivo dividido vuelve a contar desde el primer número.",
     "numbers": "Números de página",
     "numberPages": "Numerar las páginas",
@@ -313,7 +313,11 @@
     "allOff": "Desactivar todo",
     "previewOf": "Vista previa de la página {{n}}",
     "previewFailed": "No se pudo dibujar la vista previa",
-    "previewCaption": "Página {{n}} de {{total}}"
+    "previewCaption": "Página {{n}} de {{total}}",
+    "protect": "Contraseña",
+    "password": "Contraseña para abrir el archivo",
+    "showPassword": "Mostrar contraseña",
+    "passwordNote": "Déjalo vacío si no quieres ninguna. Un archivo que tenía contraseña la pierde si no pones una aquí."
   },
   "images": {
     "title": "Exportar como imágenes",

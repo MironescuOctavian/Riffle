@@ -130,7 +130,7 @@
     "find": "Caută",
     "findTitle": "Caută text în pagini (Ctrl+F)",
     "document": "Document…",
-    "documentTitle": "Numere de pagină, filigran și detalii despre fișier",
+    "documentTitle": "Numere de pagină, filigran, parolă și detaliile fișierului",
     "documentOn": "{{count}} active",
     "split": "Împarte…",
     "images": "Imagini…",
@@ -245,7 +245,7 @@
     "label": "Parolă",
     "show": "Arată parola",
     "wrong": "Parola aceea nu a funcționat. Verific-o și încearcă din nou.",
-    "note": "Parola este folosită doar în această filă. PDF-ul pe care îl descarci nu va fi protejat.",
+    "note": "Parola este folosită doar în această filă. Descărcările nu sunt protejate decât dacă pui o parolă la Document.",
     "skip": "Sari peste acest fișier",
     "skipMore": "Sari peste acest fișier (mai așteaptă {{count}})",
     "open": "Deschide"
@@ -276,7 +276,7 @@
     }
   },
   "document": {
-    "title": "Numere, filigran, detalii",
+    "title": "Numere, filigran, parolă",
     "lede": "Se aplică la tot ce descarci, extragi sau împarți. Fiecare fișier împărțit reîncepe de la primul număr.",
     "numbers": "Numere de pagină",
     "numberPages": "Numerotează paginile",
@@ -313,7 +313,11 @@
     "allOff": "Dezactivează tot",
     "previewOf": "Previzualizare a paginii {{n}}",
     "previewFailed": "Previzualizarea nu a putut fi desenată",
-    "previewCaption": "Pagina {{n}} din {{total}}"
+    "previewCaption": "Pagina {{n}} din {{total}}",
+    "protect": "Parolă",
+    "password": "Parola de deschidere a fișierului",
+    "showPassword": "Arată parola",
+    "passwordNote": "Lasă gol dacă nu vrei parolă. Un fișier care avea parolă o pierde dacă nu pui una aici."
   },
   "images": {
     "title": "Exportă ca imagini",

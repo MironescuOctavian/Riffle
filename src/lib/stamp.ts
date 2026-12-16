@@ -30,6 +30,8 @@ export type ExportOptions = {
     subject: string
     keywords: string
   }
+  /** Needed to open whatever is exported. Empty for none. Never stored. */
+  password: string
 }
 
 export const DEFAULT_OPTIONS: ExportOptions = {
@@ -42,6 +44,7 @@ export const DEFAULT_OPTIONS: ExportOptions = {
   },
   watermark: { enabled: false, text: '', opacity: 0.2, diagonal: true },
   properties: { title: '', author: '', subject: '', keywords: '' },
+  password: '',
 }
 
 const MARGIN = 28
@@ -57,11 +60,14 @@ export function hasProperties(options: ExportOptions): boolean {
   return Object.values(options.properties).some((v) => v.trim() !== '')
 }
 
-/** How many of the three features will change the output. */
+/** How many of these features will change the output. */
 export function activeCount(options: ExportOptions): number {
-  return (
-    Number(options.numbers.enabled) + Number(watermarkText(options) !== '') + Number(hasProperties(options))
-  )
+  return [
+    options.numbers.enabled,
+    watermarkText(options) !== '',
+    options.password !== '',
+    hasProperties(options),
+  ].filter(Boolean).length
 }
 
 /* ---- Text the fonts can draw ---- */
