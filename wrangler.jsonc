@@ -1,0 +1,8 @@
+{
+  // Cloudflare serves the built files as they are; there is no server code.
+  "name": "riffle",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
