@@ -125,7 +125,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Backdrop />
+      <Backdrop quiet={hasPages} />
       <Header />
       <DropOverlay show={dragging} />
 

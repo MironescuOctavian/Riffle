@@ -5,82 +5,140 @@
   overflow: hidden;
   pointer-events: none;
   user-select: none;
-}
-
-/* The sheets are clearest on the right and die away towards the text. */
-.backdrop-fade {
-  position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(90deg, transparent 15%, rgb(0 0 0 / 0.5) 45%, #000 85%);
-}
-
-[dir='rtl'] .backdrop-fade {
-  mask-image: linear-gradient(270deg, transparent 15%, rgb(0 0 0 / 0.5) 45%, #000 85%);
-}
-
-.ghost {
-  --r: 0deg;
-  position: absolute;
-  width: 11rem;
-  aspect-ratio: 1 / 1.414;
-  padding: 1.2rem 1rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 6px;
+  /* Two pools of lamplight: one behind the demo, a fainter one low on the left. */
   background:
-    repeating-linear-gradient(to bottom, var(--line) 0 0.3rem, transparent 0.3rem 0.95rem) 1rem 3.3rem /
-      calc(100% - 2rem) calc(100% - 4.6rem) no-repeat,
-    var(--surface);
-  opacity: 0.4;
-  transform: rotate(var(--r));
+    radial-gradient(46rem 34rem at 82% 22%, rgb(255 191 0 / 0.11), transparent 70%),
+    radial-gradient(40rem 32rem at 4% 92%, rgb(255 191 0 / 0.07), transparent 70%);
 }
 
-:root[data-theme='light'] .ghost {
+[dir='rtl'] .backdrop {
+  background:
+    radial-gradient(46rem 34rem at 18% 22%, rgb(255 191 0 / 0.11), transparent 70%),
+    radial-gradient(40rem 32rem at 96% 92%, rgb(255 191 0 / 0.07), transparent 70%);
+}
+
+.sheet {
+  --turn: 0deg;
+  position: absolute;
+  height: auto;
   opacity: 0.6;
+  rotate: var(--turn);
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / 0.5));
 }
 
-.ghost-title {
-  display: block;
-  width: 50%;
-  height: 0.5rem;
-  border-radius: 2px;
-  background: var(--line-strong);
+/* Only where there is margin to spare, so they never sit behind the text. */
+.sheet--start {
+  display: none;
+  opacity: 0.4;
 }
 
-.ghost--1 {
-  --r: 8deg;
-  top: 5rem;
-  inset-inline-end: -2rem;
+@media (min-width: 84rem) {
+  .sheet--start {
+    display: block;
+  }
 }
 
-.ghost--2 {
-  --r: -6deg;
-  top: 14rem;
-  inset-inline-end: 13%;
-  width: 9.5rem;
+:root[data-theme='light'] .sheet {
+  opacity: 0.75;
+  filter: drop-shadow(0 8px 16px rgb(0 0 0 / 0.08));
 }
 
-.ghost--3 {
-  --r: 14deg;
-  top: 29rem;
-  inset-inline-end: 2%;
-  width: 12rem;
+:root[data-theme='light'] .sheet--start {
+  opacity: 0.55;
 }
 
-.ghost--4 {
-  --r: -10deg;
-  top: 41rem;
-  inset-inline-end: 20%;
+.sheet-paper {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 0.8;
 }
 
-.ghost--5 {
-  --r: 5deg;
-  top: 58rem;
-  inset-inline-end: -3rem;
-  width: 12.5rem;
+.sheet-fold {
+  fill: var(--surface-2);
+  stroke: var(--line-strong);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.sheet-title {
+  fill: var(--line-strong);
+}
+
+.sheet-ink {
+  fill: var(--line);
+}
+
+:root[data-theme='dark'] .sheet-ink {
+  fill: #222;
+}
+
+.sheet-rule {
+  fill: var(--line-strong);
+}
+
+.sheet-rule-line,
+.sheet-stamp {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+}
+
+.sheet-stamp {
+  stroke: var(--accent-deep);
+  stroke-opacity: 0.55;
+}
+
+.sheet-figure {
+  fill: var(--surface-2);
+}
+
+.sheet-mark {
+  fill: var(--accent);
+  fill-opacity: 0.28;
+}
+
+.sheet-redact {
+  fill: var(--line-strong);
+}
+
+:root[data-theme='dark'] .sheet-redact {
+  fill: #363636;
+}
+
+.sheet-pen {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-opacity: 0.6;
+}
+
+/* With pages open, the backdrop steps right back and holds still. */
+.backdrop--quiet .sheet {
+  opacity: 0.22;
+}
+
+/* The sheets stir a little, each in its own time. Only they move, and only
+   by transform, so it stays cheap. */
+@media (prefers-reduced-motion: no-preference) and (min-width: 56rem) {
+  .backdrop:not(.backdrop--quiet) .sheet {
+    animation: sheet-drift calc(14s + var(--i) * 2s) ease-in-out calc(var(--i) * -3s) infinite alternate;
+    will-change: transform;
+  }
+}
+
+@keyframes sheet-drift {
+  from {
+    transform: translateY(-0.6rem) rotate(-1.2deg);
+  }
+
+  to {
+    transform: translateY(0.6rem) rotate(1.2deg);
+  }
 }
 
 @media (max-width: 56rem) {
-  .ghost {
+  .sheet {
     opacity: 0.3;
   }
 }
